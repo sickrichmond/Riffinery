@@ -41,6 +41,7 @@ import com.riffinery.app.audio.waveformPeaks
 import com.riffinery.app.record.Take
 import com.riffinery.app.record.TakePlayer
 import com.riffinery.app.record.TakeRecorder
+import com.riffinery.app.record.takeTitle
 import com.riffinery.app.ui.MicDeniedCard
 import com.riffinery.app.ui.RecordScreen
 import com.riffinery.app.ui.ReviewScreen
@@ -133,9 +134,8 @@ private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit, 
         samples = data.samples
         peaks = withContext(Dispatchers.Default) { waveformPeaks(data.samples, 300) }
     }
-    val takeNumber = remember(take) { take.wav.parentFile?.listFiles { f -> f.extension == "wav" }?.size ?: 1 }
     ReviewScreen(
-        title = "Take $takeNumber",
+        title = takeTitle(take.wav.name),
         durationSeconds = take.sidecar.durationSeconds,
         peaks = peaks,
         clips = take.sidecar.clipEvents,

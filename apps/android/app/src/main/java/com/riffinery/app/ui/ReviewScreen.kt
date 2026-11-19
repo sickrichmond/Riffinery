@@ -78,7 +78,7 @@ fun ReviewScreen(
             OutlinedButton(onClick = onReRecord, modifier = Modifier.weight(1f)) { Text("Re-record") }
             Button(onClick = {}, enabled = false, modifier = Modifier.weight(1f)) { Text("Apply tone") }
         }
-        Text("Apply tone arrives with the DSP task (A3).", style = MaterialTheme.typography.bodySmall)
+        Text("Tone coming soon", style = MaterialTheme.typography.bodySmall)
     }
 }
 
