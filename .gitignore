@@ -24,6 +24,7 @@ checkpoints/
 *.pth
 
 # Datasets and local-only audio
-data/
+data/*
+!data/README.md
 datasets/
 local_data/
