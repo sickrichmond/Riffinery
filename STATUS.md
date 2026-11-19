@@ -79,3 +79,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 ## 2026-11-19 20:40 — A2b Audio ML half ACCEPTED (2bc92d2)
 - 5 Freesound phone clips (lossy HQ previews, uploader-processed); licences re-checked by PM (2x CC BY 4.0, 3x CC0); SHA256 OK; analysis rerun byte-identical (needs venv with soundfile). Shared clip = alomsound "Acoustic Guitar G-D-C" (CC BY 4.0).
 - Android Lead half running against revised criteria; detector JVM test on local clipped WAVs (skip if missing, report it ran: 24,822 and 32 runs).
+
+## 2026-11-19 21:45 — A2b ACCEPTED (Android 61802a0, Audio ML 2bc92d2); V5B opened
+- PM reran: clean clone 25 tests 0 fail (real-clip tests skip without data, as designed); in main repo ClipDetectorRealClipTest 2/2 ran, skipped=0. Meter vs saved WAV within 0.05 dB (±60 ms) on 14 frames; 0 clips on clean takes; Easy Soup latched ("Clipped at 0:12" take time).
+- Finding: A2's emulator audio evidence was recorded with host mic OFF (invalid audio). A2 code/tests stand; A2b supersedes A2's emulator evidence.
+- Open: rig scripts live in /tmp (move into riffinery-shots/a2b/scripts); Easy Soup measure take has ~0.75 s of zero gaps above the int16 baseline (possible dropouts) — re-check on real phone. Real-phone mic take still open pre-release.
+- Shared-box change by Android Lead: setfacl on /dev/kvm (non-persistent). Rule: ask PM before changing shared-system permissions.
+- V5B (tasks/TASK_V5B.md): v5 theme on Record + Review + launcher icon only; Sound/Tone/knobs stay out until A4/A5.

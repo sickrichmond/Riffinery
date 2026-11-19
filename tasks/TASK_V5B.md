@@ -1,0 +1,36 @@
+# TASK V5B — Build the v5 look into the screens that exist (Record, Review) + launcher icon
+
+Owner: Android Lead. Status: GO after PM review of A2b (2026-11-19).
+Source of truth: design/visual-language-v5.md, design/tokens-v5.json, design/v5/mockups-v5-{record,review}*.png,
+design/logo/5-half-print/v5/*, design/LICENSES.md.
+
+## In scope
+1. Theme: v5 colour tokens (light only), Archivo + renamed DSEG7 subset (Reserved Font Name: rename family and
+   files, ship OFL.txt for both). Archivo for all text; DSEG7 only for numerals (timer, times).
+2. Record screen to v5: processing banner as cream label, DSEG7 timer + meter as the hero (-60..0 dBFS, too-loud
+   zone from -3 with hatch as non-colour cue), latched "Clipped at m:ss" panel, crimson footswitch Stop/Record
+   bottom-right, tune-up hint. No knobs, no live waveform.
+3. Review screen to v5: waveform peaks as hero on the 48 dB log scale (change Waveform.kt + unit test for the
+   mapping: 0 dBFS -> full, -48 dBFS and below -> 0, -24 dBFS -> half), clip markers at real clip events, DSEG7
+   times, "Too loud in places" label when clips exist, Re-record. "Apply tone" shown disabled with honest copy
+   (tone is not built yet) — no fake processing.
+4. Launcher icon: adaptive icon from design/logo/5-half-print/v5 (foreground, background, monochrome), Play
+   Store 512 png not needed in the APK.
+
+## Out of scope (do NOT build)
+Sound and Tone screens, knobs, Original/Toned switch, export, presets, dark theme. These come with A4/A5.
+
+## Acceptance (all required)
+- Clean clone: `./gradlew assembleDebug test` passes; report test count; new Waveform log-scale test included.
+- Emulator screenshots (AVD rf34, host mic ON, rig from A2b) of Record (idle, recording with the shared strum,
+  clip latched with Easy Soup) and Review (strum take, Easy Soup take with markers), each at font scale 1.0 and
+  2.0, plus a side-by-side against the v5 mockups. Anything that differs from the mockup is listed, not hidden.
+- Nothing clipped or overlapping at 200% font; touch targets >= 48 dp.
+- TalkBack: screen-recording or screenshots with TalkBack on showing the timer, meter (value announced), clip
+  panel and Stop are reachable and labelled. Unlit DSEG7 ghost segments not announced.
+- Launcher: screenshots on the emulator home screen with circle and squircle masks (or the AVD default plus the
+  Pixel themed-icon setting showing the monochrome layer).
+- Font licences: APK assets list shows only Archivo + renamed DSEG7, each with OFL.txt.
+- A2 regression: the A2b measure take of the strum re-run once with the new UI; sidecar clip_events empty and
+  peak within 0.1 dB of the A2b take.
+- Report with the plan's end-of-run template. STOP for PM review.
