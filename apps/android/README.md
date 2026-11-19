@@ -43,6 +43,28 @@ Oboe or ML yet (tasks A3 to A5).
   peak around 5.0 s (when `02_recording.png` was captured) is −22.1 dBFS, which is 63% fill and
   matches the screenshot. The RMS and the meter measure different things.
 
+## A2b: real guitar clips
+
+- `ClipDetectorRealClipTest` (JVM) feeds the two clipped Freesound clips from `data/a2b/` (see
+  `data/README.md`; audio is local-only and never committed) through `ClipDetector` in 20 ms buffers,
+  mono = (L + R) / 2 in float32 like `scripts/a2b_analyze.py`, and asserts the reference results:
+  fs465945 = 24,822 clip runs (first at sample 12,128, "0:00"), fs854187 = 32 runs (first at
+  sample 428,512, "0:08"). Each test is **skipped** (JUnit `Assume`) when its file is missing; the
+  folder is `-Driffinery.a2bDir` / `RIFFINERY_A2B_DIR`, else the first `data/a2b` found walking up from
+  the working directory. Check `app/build/test-results/testDebugUnitTest/TEST-*RealClipTest.xml`
+  for `skipped="0"` to know they ran.
+- Emulator mic playback (measurements in `/workspace/riffinery-shots/a2b/RESULTS.md` on the box):
+  - `-no-window` runs `qemu-system-x86_64-headless`, which has no PulseAudio support. Use
+    `-qt-hide-window -allow-host-audio`, and run `adb emu avd hostmicon` after boot. Without
+    `hostmicon` the guest mic gets near-silence with isolated full-scale spikes (a 440 Hz sine came back
+    as spikes). That probably explains the "fragmented clipped bursts" seen in A2, but it was not re-checked.
+  - The emulator opens the host source as s16le, 2 ch, 44.1 kHz. A mono feed duplicated to both
+    channels arrives **+6.02 dB hot**, so the clips are played at pulse volume 52016 (linear 0.5),
+    which was checked with a −12 dBFS 440 Hz sine (it came back at −12.00 dBFS peak).
+  - Each `adb emu screenrecord screenshot` stalls guest audio input and leaves zero-filled gaps in
+    the take, so level measurements come from takes with no screenshots, and the screenshots from
+    separate takes.
+
 ## Build and test (from a clean clone)
 
 ```bash
