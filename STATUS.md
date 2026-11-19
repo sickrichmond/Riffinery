@@ -90,3 +90,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 21:40: V5B amended: a clip-latch rim around the display, the tune-up hint shown only before recording, and the waveform's solid-block look is a report-only check (Guitarist's points, Design Lead's spec).
 - 21:37: Riccardo approved the v5.1 re-render (92ef761): "Looks great! I want this!" The Design Lead relayed this from its DM.
 - 21:50: Record mockups f22e425 ACCEPTED by PM (ready frame with tune-up hint; 4 dp #C8102E rim; live meter, PM confirmed segment 38 lit and 39 unlit at −2.26). Android Lead builds Record against f22e425. TalkBack and 200% are proven in V5B.
+
+## PAUSED 2026-11-19 21:50 (Riccardo: "record where you're at and stop all work", usage limit)
+- Current task: V5B (Android Lead), not started on Record. The Android Lead was moving the rig scripts out of /tmp and starting Review and the launcher icon; its state is unverified, so check the git log and working tree on resume.
+- V5B spec = tasks/TASK_V5B.md plus the amendments in 3cf61f3 (rim, hint only before recording, waveform report-only) and 033a5a4 (meter segment test incl. −3.0/−60/0/−2.26 boundaries with dB input, not lin→dB; filled #C8102E badge 5.88:1).
+- Pending design: the Design Lead's filled-badge clipped frames (not yet committed). Record builds against that commit, not f22e425.
+- Accepted today: v5.1 re-render 92ef761 (Riccardo approved), Record mockups f22e425.
+- Resume order: 1) Design Lead filled-badge commit, 2) Android Lead V5B, 3) PM review, then the A4 brief.
