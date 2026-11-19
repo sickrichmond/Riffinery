@@ -6,7 +6,7 @@ _Last updated: 2026-11-19 16:35 (Europe/Rome)_
 - **A1 accepted by PM, 16:45** (commit `fadb77a`). **Waiting for Riccardo's go/no-go on A2** (recording).
 
 ## Design track
-- **V1 Visual language** (Design Lead, assigned 16:43): pastel + vibrant palette, non-"AI-app" open-licensed fonts, design skills installed. Brief: `tasks/TASK_V1.md`. Riccardo picks the final pairing.
+- **V1 Visual language: PM-accepted 16:58; waiting for Riccardo to pick a font pairing (A recommended).** PM checks: all 7 fonts have an OFL 1.1 `OFL.txt` with no Reserved Font Name declared, and the SHA-256 hashes match `LICENSES.md`. I independently recomputed the token contrast, and every on-role pair passes AA; light `outline` on `surface` is 4.21:1, which passes as UI. Condition: the waveform teal `#0F8A82` (4.0:1) and tangerine `#E04A12` (3.87:1) are for graphics/UI only and must never be used as text colour. Swap the `→`/`↔` glyphs for icons in the build. Design Lead's original brief (assigned 16:43): pastel + vibrant palette, non-"AI-app" open-licensed fonts, design skills installed. Brief: `tasks/TASK_V1.md`. Riccardo picks the final pairing.
 
 ## Android demo track (Riccardo, 2026-11-19: "the main platform is Android, reassign the tasks to have an Android demo")
 Demo = an honest DSP-only Android app: import or record, play, apply an amp-style preset, A/B and export a WAV. **No ML conversion.** The UI and copy must say "amp-style processing", not "acoustic-to-electric conversion" (plan §1, Key distinction).
