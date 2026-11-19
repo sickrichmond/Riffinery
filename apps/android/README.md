@@ -1,7 +1,31 @@
-# Riffinery Android demo (Task A1: app skeleton)
+# Riffinery Android demo (Tasks A1 and A2)
 
-A single-activity Kotlin + Jetpack Compose (Material 3) app that shows "Riffinery" and the build
-version. No audio, recording, import, DSP or ML yet (those are tasks A2 to A5).
+A single-activity Kotlin + Jetpack Compose (Material 3) app. A1 added the skeleton; A2 adds
+recording: Home, Record and Review screens, mic permission (with the v1.2 denial copy), a WAV
+take plus JSON sidecar per recording, and a latched clip light. No import, DSP, A/B, export,
+Oboe or ML yet (tasks A3 to A5).
+
+## A2: recording
+
+- `record/TakeRecorder.kt`: `AudioRecord`, mono `ENCODING_PCM_FLOAT` at the device's native rate
+  (`AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE`, no resampling). Source is `UNPROCESSED` when
+  `PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED` is true, else `VOICE_RECOGNITION`. If
+  `AutomaticGainControl` / `NoiseSuppressor` are available on the session they are disabled.
+  The "This phone may be processing your mic" banner shows when the fallback source is used or
+  an effect could not be disabled.
+- Takes go to `files/takes/take_yyyyMMdd_HHmmss[_n].wav` (IEEE float32 WAV, 58-byte header with
+  a `fact` chunk) plus `.json` sidecar (schema `riffinery.take.v1`: device, Android version,
+  sample rate and its source, audio source used, AGC/NS availability and whether disabled,
+  clip rule and clip events). An existing file is never overwritten (`createNewFile`).
+- `audio/ClipDetector.kt`: a clip is 3+ consecutive samples with |x| >= 0.99, timestamped at the
+  run's first sample (sample index / rate), detected once even across buffer boundaries. The
+  Record screen latches "Clipped at m:ss" until tapped or a new take starts; Review marks clips
+  on the waveform. Playback on Review is the untouched original (`AudioTrack`, float).
+- Tests: `ClipDetectorTest`, `WavFloat32Test`, `TakeSidecarTest`, `WaveformTest` (JVM);
+  `ClipLatchUiTest` (instrumented) renders the latch and Review from the real `ClipDetector`
+  fed a synthetic buffer and saves screenshots to the app's external files dir `a2-shots/`.
+- Emulator audio is synthetic and goes through the emulator's own processed mic path; it proves
+  nothing about real phones. A real-device check is still pending.
 
 - Package: `com.riffinery.app`, `minSdk` 26 (Android 8.0, the first version with AAudio, which the
   recorder in A2 and later Oboe rely on), `targetSdk`/`compileSdk` 35.

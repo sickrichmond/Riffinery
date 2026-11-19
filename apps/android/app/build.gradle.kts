@@ -13,8 +13,8 @@ android {
         // minSdk 26 (Android 8.0): AAudio is available from API 26, which Oboe and the A3 recorder rely on.
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.0.1-a1"
+        versionCode = 2
+        versionName = "0.0.2-a2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -46,6 +46,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     testImplementation(libs.junit)
+    testImplementation(libs.json)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
