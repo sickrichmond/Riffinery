@@ -34,3 +34,9 @@ Sound and Tone screens, knobs, Original/Toned switch, export, presets, dark them
 - A2 regression: the A2b measure take of the strum re-run once with the new UI; sidecar clip_events empty and
   peak within 0.1 dB of the A2b take.
 - Report with the plan's end-of-run template. STOP for PM review.
+
+## Amendment 2026-11-19 21:40 (PM)
+- Clip latch: a 4 dp record-red rim around the whole display housing, shown from the latch until Stop. The badge keeps the text and time. TalkBack announces it once, when it latches. Screenshot proof in the latched frames.
+- Tune-up hint: shown only before recording starts and hidden once the take begins. Screenshot proof: idle shows it, recording does not.
+- Review waveform: report-only check in V5B. State whether the strum reads as a solid block at 1.0 font scale. Don't add a loudness body in V5B; if it's needed, it goes in a later task.
+- Design Lead updates mockups-v5-record*.png for the rim and the hint first. The Android Lead builds against that commit.
