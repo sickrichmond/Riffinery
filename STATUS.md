@@ -58,3 +58,14 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 18:15: V3 fixes 1–4 PM-checked (60d5f02, e28ad12). Decisions: dropping the "Later: presets" line is OK (same rule). Tone ranges stay as the A4 provisional ones (gain ±12, drive 0–10, EQ ±12 dB) until A4 sets them. The Review/Sound waveform matches the build (linear). No history purge now, because the repo is local; purge 548d4c6/60d5f02 before any remote push. Open: the A/B switch is missing the "Level-matched" label (v1.2 decision).
 
 - 18:16: Reversed the waveform decision: use a 48 dB log scale (better for quiet fingerpicking and ring-out). The code changes in `Waveform.kt` plus a test, inside the build task for the picked direction. Knob ranges are placeholders until the A4 brief sets them.
+
+## 2026-11-19 19:40 — v5 confirmed, A2b opened
+- Riccardo confirmed in room: v5 = Stompbox layout on Sleeve pale blue + Half Print logo.
+- Riccardo prefers online recordings over his phone. A2b (guitar-audio check, NOT a phone check): Audio ML sources CC0/CC-BY clips (prefer phone-recorded; GuitarSet fallback, verify licence), credited once in LICENSES.md, no audio in git; set = quiet fingerpicking, hard strums, ringing chord, one clipped take. Android Lead plays them into emulator mic; Design Lead uses the same clip in mockups. Pass: clipped take latches, clean = 0 clips, meter peak within 1 dB of source, tests pass.
+- Open pre-release item: real-phone mic take (AGC/NS/limiter).
+
+## 2026-11-19 20:20 — v5 review (f6db92b, db3e5fb)
+- Direction ACCEPTED; all agreed fixes present; crimson icon + Archivo wordmark OK.
+- v5.1 required: (1) Tone needs transport + Level-matched Original/Toned; (2) chain labels collide ("SPEAKER EQ"); (3) undeclared Atkinson Hyperlegible Next font: declare+license or drop; (4) audit flags 1.5:1 text (unlit segments?) and repeating stripes, contradicting "0 failures"; (5) remove decorative knob dots on Sound; (6) brand sheet sample-screen buttons outside frames.
+- Then: build task for Android Lead (theme, log waveform + test, custom knobs + TalkBack, DSEG rename, emulator 200% + launcher masks).
+- History purge of 548d4c6/60d5f02 before any remote push (repo local only).
