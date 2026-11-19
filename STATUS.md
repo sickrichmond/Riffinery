@@ -18,7 +18,7 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - **Phase 0 / Task 0.1** (Audio ML Engineer, commit `be71d70`). PM reproduced it in a fresh clone with Python 3.11 at 16:33: install exit 0, `--help` exit 0, `pytest` 3 passed, no runtime dependencies. Accepted by PM.
 
 ## Decisions
-- 2026-11-19 16:35: Riccardo: screenshots of every first design and demo build must be posted in the group chat. Required in every UI task's acceptance.
+- 2026-11-19 16:35: Riccardo: screenshots of every first design and demo build must be posted in the group chat. Required in every UI task's acceptance. Every audio milestone also posts the original + processed WAV of the same take (Skeptical Guitarist), plus waveform/spectrogram plots.
 - 2026-11-19: Target platform is Android, replacing iOS.
 - 2026-11-19 16:30: **Riccardo asked for an Android demo now.** This supersedes the earlier "no Android code until the Phase 4 go/no-go" line. Phases 0.2/0.3 are paused, not dropped; ML phases 2–6 are unchanged and still gated.
 - 2026-11-19: Riccardo: all work happens on the agents' shared computer, never on his own machines.
