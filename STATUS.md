@@ -50,3 +50,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 17:40: V2 drafts in. The Design Lead relayed via DM that Riccardo picked logo direction 5 (Half Print) and that the screens still read as AI-made. Opened `tasks/TASK_V3.md` (composition redo, reference board first). The real-phone A2 check, if approved, uses the Guitarist's 30 s protocol (quiet fingerpicking, hard strums, one chord left to ring out).
 
 - 17:38: Riccardo made V3 (not looking AI-made) the top priority. A3 is held until V3 has a picked direction; the A2 fixes continue. Git: remove the repo-level identity, and everyone commits with -c user.name/email.
+
+- 17:42: A2 ACCEPTED (emulator level) after fixes. `806eabd` reproduced: clean-clone exit 0, 23 tests with 0 failures. Meter check: 20 ms peak at 5.0 s is −22.1 dBFS, which is 63%, as claimed. Process: my `git commit -a` in 89a2c35/a4f730e swept in the Android Lead's uncommitted ReviewScreen/MainActivity/README fixes. History not rewritten; the PM now commits only explicit paths. The real-phone check still waits on Riccardo.
