@@ -1,0 +1,20 @@
+# Task V2: V1 visual revision + logo exploration (Design Lead)
+
+**Status:** DRAFT. Waiting for Riccardo to confirm this direction in the group chat or to the PM. It was relayed from a DM the PM can't see.
+
+## Part 1: V1 revision ("less AI-generated")
+- Start by listing the specific tells in V1 that read as generic or AI-made (for example even pastel gradients, rounded cards everywhere, centred hero layouts, emoji-like icons). Name each one and say what replaces it. Don't just say "vibes".
+- Keep these: the v1.2 layouts, the OFL-only rule, WCAG AA, and the M3 role mapping. Colours stay generated from `palette_v2.py`, never hand-edited.
+- Deliverables: Record, Sound and Tone screens, before and after, for the recommended pairing only, plus an updated contrast table.
+
+## Part 2: Logo exploration
+- 4–6 directions, each drawn as vector by you (SVG in `design/logo/`). No stock art, generated images, traced artwork, or third-party marks.
+- Show each one as an adaptive icon at 48 dp and 192 dp (inside the 66 dp safe zone), as a monochrome themed icon, and as a wordmark on light and dark backgrounds.
+- One sentence per direction explaining the idea.
+- Any font used in a wordmark must be OFL and listed in `LICENSES.md`, or the wordmark must be outlined custom lettering.
+- Add a quick check for obvious collisions with existing music-app icons (name the apps you checked).
+
+## Acceptance
+- One overview PNG per part, posted in the group.
+- SVGs and PNGs committed. Contrast numbers come from the script, not by eye.
+- Riccardo picks. Then STOP.
