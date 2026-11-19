@@ -1,0 +1,15 @@
+# v5 rendered contrast audit (src/render_mockups_v5.py)
+
+Text nodes checked: 152 (4 screens × 1x/200 %). Distinct fg/bg pairs: 8. Failing: 0. Text in teal/tangerine/meter colours: 0.
+"Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x), #0E1420 on #DCE9FF = 15.04:1 (200 %).
+
+| screen | sample | fg | bg | ratio | need |
+|---|---|---|---|---|---|
+| record | Recording | #FF5A6A | #0C1220 | 6.16 | 4.5 |
+| sound | Original | #4C5463 | #DCE9FF | 6.22 | 4.5 |
+| review | Apply tone | #FFFFFF | #A3164D | 7.56 | 3.0 |
+| record | New take | #3B4351 | #DCE9FF | 8.13 | 4.5 |
+| review | 0:09 | #AAB0BC | #0C1220 | 8.59 | 4.5 |
+| record | Tune up first, drive exaggerates sour no | #0E1420 | #DCE9FF | 15.04 | 4.5 |
+| record | 9:41 | #0E1420 | #FFE9A8 | 15.33 | 4.5 |
+| record | Clipped at 0:04 | #EEF4FF | #0C1220 | 16.94 | 4.5 |

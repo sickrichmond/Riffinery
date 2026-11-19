@@ -1,0 +1,218 @@
+{
+ "v5-record": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-review": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-sound": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-tone": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ],
+  "knob_room": [
+   {
+    "name": "Gain",
+    "cy": 280.03125,
+    "above": 280.03125,
+    "below": 495.96875,
+    "need_up_dp": 96.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Drive",
+    "cy": 280.03125,
+    "above": 280.03125,
+    "below": 495.96875,
+    "need_up_dp": 64.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 160.0,
+    "fits": true
+   },
+   {
+    "name": "Bass",
+    "cy": 466.65625,
+    "above": 466.65625,
+    "below": 309.34375,
+    "need_up_dp": 96.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Mid",
+    "cy": 466.65625,
+    "above": 466.65625,
+    "below": 309.34375,
+    "need_up_dp": 88.0,
+    "need_down_dp": 104.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Treble",
+    "cy": 466.65625,
+    "above": 466.65625,
+    "below": 309.34375,
+    "need_up_dp": 104.0,
+    "need_down_dp": 88.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   }
+  ]
+ },
+ "v5-record-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 919,
+  "sh": 919,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-review-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 948,
+  "sh": 948,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-sound-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 937,
+  "sh": 937,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "v5-tone-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1014,
+  "sh": 1014,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ],
+  "knob_room": [
+   {
+    "name": "Gain",
+    "cy": 463.90625,
+    "above": 463.90625,
+    "below": 550.484375,
+    "need_up_dp": 96.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Drive",
+    "cy": 495.09375,
+    "above": 495.09375,
+    "below": 519.296875,
+    "need_up_dp": 64.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 160.0,
+    "fits": true
+   },
+   {
+    "name": "Bass",
+    "cy": 776.765625,
+    "above": 776.765625,
+    "below": 237.625,
+    "need_up_dp": 96.0,
+    "need_down_dp": 96.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Mid",
+    "cy": 776.765625,
+    "above": 776.765625,
+    "below": 237.625,
+    "need_up_dp": 88.0,
+    "need_down_dp": 104.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   },
+   {
+    "name": "Treble",
+    "cy": 776.765625,
+    "above": 776.765625,
+    "below": 237.625,
+    "need_up_dp": 104.0,
+    "need_down_dp": 88.0,
+    "full_sweep_dp": 192.0,
+    "fits": true
+   }
+  ]
+ }
+}
