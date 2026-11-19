@@ -8,6 +8,7 @@ The layouts of Record, Sound and Tone may change. The flow, the copy and the scr
 
 ## Steps
 1. **Reference board:** about 20 real hardware, music-software and print references (including the Guitarist's: Strymon/Chase Bliss, OP-1/Elektron, the Quad Cortex chain view), each credited with its source and with one line on what we take from it. The board is for reference only; no assets get copied. Post it and STOP for PM review.
+   - **At least 8 successful shipping apps** (Riccardo, 17:39), using real store screenshots credited with source and date. Include Moises, GuitarTuna, Koala Sampler and BandLab as models, and Tonebridge, Deplike and Spark as anti-references (photoreal amp skins, preset overload). For each, note what we take and what we avoid.
 2. Draw 2–3 distinct directions, each a full rethink of Record, Review/Sound and Tone (composition, type scale, controls). Riccardo picks one, then you polish it.
    - Record: the meter and timer are the hero. No live waveform, which would need new recorder work.
    - Review and Sound: the waveform peaks are the hero.

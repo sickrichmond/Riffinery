@@ -32,6 +32,17 @@ Oboe or ML yet (tasks A3 to A5).
 - Toolchain: Gradle 8.9 (wrapper, pinned), Android Gradle Plugin 8.7.3, Kotlin 2.0.21,
   Compose BOM 2024.12.01, JDK 17.
 
+### Level meter scale
+
+- The value is the **sample peak** (max |x|) of each ~20 ms `AudioRecord` buffer (960 frames at
+  48 kHz), in dBFS, `20·log10(peak)`, floored at −60 dBFS (`audio/Waveform.kt` `peakDbfs`). It is
+  not RMS and has no smoothing or peak hold yet, so it jumps buffer to buffer.
+- The bar is linear in dB from −60 dBFS (empty) to 0 dBFS (full): fill = (dBFS + 60) / 60.
+  The hatched too-loud zone starts at −3 dBFS and turns solid red while a clip is latched.
+- Check against take `take_20261119_173510.wav`: its overall RMS is −44.4 dBFS, but the buffer
+  peak around 5.0 s (when `02_recording.png` was captured) is −22.1 dBFS, which is 63% fill and
+  matches the screenshot. The RMS and the meter measure different things.
+
 ## Build and test (from a clean clone)
 
 ```bash
