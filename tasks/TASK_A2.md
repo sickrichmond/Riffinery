@@ -1,6 +1,6 @@
 # Task A2: Record a take (Android demo track, step 2 of 5)
 
-**Status:** BRIEF ONLY. Don't start until the PM posts that Riccardo has said go.
+**Status:** GO. Riccardo said "ok let's go" in the group at 17:18 on 2026-11-19.
 **Owner:** Android Lead. **Reviewer:** PM. **Advisory:** Skeptical Guitarist (listening).
 Work only in `apps/android/`, on the shared box.
 

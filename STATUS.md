@@ -42,3 +42,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 
 ## Blockers
 - None for A1.
+
+- 17:18: Riccardo gave go. A2 (Android Lead) and V2 (Design Lead: V1 revision + logo) are running in parallel in separate dirs. The font pairing pick is deferred until V2 is done.
