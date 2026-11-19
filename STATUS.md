@@ -5,6 +5,9 @@ _Last updated: 2026-11-19 16:35 (Europe/Rome)_
 ## Current phase / task
 - **Android demo track, Task A1: Android app skeleton.** Brief: `tasks/TASK_A1.md`. Owner: Android Lead. Assigned 16:35.
 
+## Design track
+- **V1 Visual language** (Design Lead, assigned 16:43): pastel + vibrant palette, non-"AI-app" open-licensed fonts, design skills installed. Brief: `tasks/TASK_V1.md`. Riccardo picks the final pairing.
+
 ## Android demo track (Riccardo, 2026-11-19: "the main platform is Android, reassign the tasks to have an Android demo")
 Demo = an honest DSP-only Android app: import or record, play, apply an amp-style preset, A/B and export a WAV. **No ML conversion.** The UI and copy must say "amp-style processing", not "acoustic-to-electric conversion" (plan §1, Key distinction).
 - A1 App skeleton that builds an APK (Android Lead)
