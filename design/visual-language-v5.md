@@ -97,3 +97,15 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
 - The take has 0 clip events, so the "Clipped at 0:04" state and the clip markers are illustrative.
 - The knob haptic constants and TalkBack behaviour are not checked on a device.
 - No device renders yet.
+
+## Logo and brand (milestone 2)
+
+- **Icon colours:** the bg layer is crimson primary #A3164D and the Half Print mark is v5 surface blue #DCE9FF, at **6.17:1**. I tried a blue bg layer first and dropped it because the icon had no edge on light wallpapers. The geometry is the unchanged `_v2` Half Print (outline-to-outline gap 6.5 dp, inside the 66 dp safe circle).
+- **Layers:** `logo/5-half-print/v5/ic_launcher_{background,foreground,monochrome}.svg`. The monochrome layer is one flat colour, so Android 13+ tints it for themed icons. The tints in the mockups are examples only.
+- **Launcher mockups:** `launcher_48dp_light.png` and `launcher_48dp_dark.png`. The Play Store icon is `play_store_512.png`, 512 × 512.
+- **Lockups:** `wordmark_lockup_{light,dark,mono}.svg`, with the type outlined in Archivo 800 at 75 % width. Clear space is ¼ of the lockup height.
+  - Light: crimson mark and ink on blue (15.04:1).
+  - Dark: blue mark and #EEF4FF on #0C1220 (15.26:1 and 16.94:1).
+- **Archivo vs DSEG7 for the wordmark:** Archivo wins. DSEG7 has no real lowercase, so "riffinery" reads as error-code segments. It also looks like a clock rather than a name and loses the descender rhythm. DSEG7 stays for numerals only (timer and times). The comparison is on the logo sheet.
+- **Brand sheet:** `brand-v5.png` (source `src/build_brand_v5.py`). It covers palette swatches with roles and contrast, type, the logo and clear space, the icon at 512 / 96 / 48 / 24, five don'ts and three do's, and Sound and Record as the sample screens.
+- **Detector:** the impeccable detector on `v5/mockups-v5-fs1.html` flags `--display-line` #2C323F on #0C1220 at 1.5:1. That colour is the unlit ghost segments behind the DSEG7 timer, which are decorative and carry no text, so it's intentionally low. The detector's other flags are padding and leading heuristics on the mockup frame. The tight-leading flag (1.2×) is on the single-line titles.

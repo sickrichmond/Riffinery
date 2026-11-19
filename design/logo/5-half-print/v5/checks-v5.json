@@ -1,0 +1,13 @@
+{
+ "icon_mark_on_bg": 6.17,
+ "dark_mark_on_bg": 15.26,
+ "wordmark_ink_on_surface": 15.04,
+ "lockup_mark_on_surface": 6.17,
+ "wordmark_ondisplay_on_display": 16.94,
+ "play_store_px": [
+  512,
+  512
+ ],
+ "play_store_kb": 12,
+ "mono_48px_gap_px": 5
+}
