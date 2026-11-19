@@ -43,3 +43,7 @@ Board: `board-v4.png` (built by `../src/build_refboard_v4.py` + `render_refboard
 - Copy like “Transform your sound”
 - Stock Material layout (top app bar, card stack, rounded sheet)
 - Fake amp skins / photoreal hardware
+
+## Git (since 2026-11-19, after the V3 review)
+The image files described here are **not in git**: `design/.gitignore` excludes them, and they were removed from the index with `git rm --cached`. They stay on the Design Lead's box for internal reference. This README, with links and credits, is the record. They are still present in the earlier commit `548d4c6`, because history was not rewritten. The PM decides whether to purge that.
+A text-only credits version of the board, safe for git, is `board-v4-credits.png` (built by `../src/build_refcredits_v4.py`). `board-v4.png` and `board-v4.html` embed the screenshots, so they stay local.

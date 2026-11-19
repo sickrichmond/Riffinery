@@ -18,3 +18,6 @@ Downloaded 2026-11-19 (Europe/Rome) with `curl`, from the stores' public listing
 | `ultimate-guitar.png` | Ultimate Guitar: Chords & Tabs | Ultimate Guitar | https://play.google.com/store/apps/details?id=com.ultimateguitar.tabs | https://play-lh.googleusercontent.com/H-HOKybOnWDJaGleTjN7YTiPpp1uy-UrbR8pmMlVwbeE0QtmbKQWUcKjb6ufeIRsZbPVKcDlRC2ZfQso_VLY3Q=s512 | `37cdd91e566b1039` |
 
 BIAS FX 2 has no Google Play listing (`com.positivegrid.biasfx2` returns Not Found), so its App Store icon is used. GarageBand is iOS-only.
+
+## Git (since 2026-11-19, after the V3 review)
+The image files described here are **not in git**: `design/.gitignore` excludes them, and they were removed from the index with `git rm --cached`. They stay on the Design Lead's box for internal reference. This README, with links and credits, is the record. They are still present in the earlier commit `548d4c6`, because history was not rewritten. The PM decides whether to purge that.

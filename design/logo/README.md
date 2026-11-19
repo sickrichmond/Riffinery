@@ -46,3 +46,6 @@ Checked: GarageBand, BandLab, Fender Tune (Fender Guitar Tuner), Fender Tone, Gu
 - I haven't converted these to Android vector drawables or seen them on a real launcher. The masks are simulated: circle, n=4 superellipse squircle, and a teardrop with three 36 dp corners and one 8 dp corner.
 - The themed-icon tints in the previews come from our own tokens. On a real phone Android derives them from the wallpaper.
 - No trademark search was done beyond this visual check of 10 icons.
+
+## Git note (2026-11-19)
+`*/compare_real_apps.png` and `../overview-logo-v3.png` show real store icons next to our marks, so they are kept local and out of git (see `design/.gitignore`). `overview-logo-v3.html` stays in git: it only links to `reference/` by path and embeds no third-party image.

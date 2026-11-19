@@ -44,7 +44,7 @@ Each direction ships in one theme, the one that fits its scene. The other theme 
     - Stompbox: meterHot on meterTrack, 3.99.
     - Sleeve: meterHot on meterTrack, 3.60.
     - Grid: outline on cell, 5.43.
-- **Rendered contrast** (`audit_contrast_v4.py` → `contrast-v4-rendered.md`): 544 text nodes, 0 failing, and 0 set in a wave colour.
+- **Rendered contrast** (`audit_contrast_v4.py` → `contrast-v4-rendered.md`): 460 text nodes after the PM fixes (544 before the Later rows were removed), 0 failing, and 0 set in a wave colour. The meter scale labels are aria-hidden, so the audit skips them; checked separately against their backgrounds: Stompbox 8.76, Sleeve 8.13, Grid 9.11.
   - Lowest rendered text pair:
     - Stompbox: #FF4D5E on #16100E, 5.81.
     - Sleeve: #FFFFFF on #B0174F, 6.81.
@@ -57,6 +57,71 @@ Each direction ships in one theme, the one that fits its scene. The other theme 
   - Stompbox's unlit "8:88" ghost segments trigger "low contrast". They are decorative and aria-hidden.
   - A few cramped-padding notes on flush rules.
 - **200 % font scale** uses Android 14's non-linear table, taken from AOSP from memory and not checked on a device. Text at 100 sp or larger is not scaled, which is why the big timers keep their size.
+
+## PM review fixes (19 Nov, after the V3 review)
+
+### 1 · Meter scale: matches the built meter
+- **What the meter shows, as built** (`RecordScreen.LevelMeter`, `TakeRecorder`, `peakDbfs`):
+  - Range −60 to 0 dBFS, linear in dB.
+  - Each reading is the loudest sample in one 20 ms buffer (`sampleRate / 50` samples).
+  - It's a peak meter: no RMS, no smoothing, no hold.
+  - The floor is −60 dBFS.
+- **Too-loud zone:** starts at −3 dBFS (`TOO_LOUD_DB`). It's hatched while nothing is latched and solid while a clip is latched. The latched state is the one shown on Record, with the label "too loud zone, lit".
+- **Segments:** all three directions use 40 segments of 1.5 dB each, so −3 dBFS falls exactly on a segment edge; the last 2 segments are the zone. A segment is lit when the level is above its lower edge. The built meter is a continuous bar, and the segments are only a drawing of the same scale, so the steps are at most 1.5 dB coarse.
+- **Ticks:** −60, −48, −36, −24, −12, −6, 0, positioned linearly; at 200 % font −48 and −6 are hidden so the labels don't collide. In Grid the meter is vertical, with 0 dB at the top.
+- **Value shown:** −17.8 dBFS. That's the take's own 20 ms peak at 0:07 (`take-v4.json` → `meter_20ms_dbfs[350]`), the time shown on the timer. TalkBack reads it as "Input level −17 dB, too loud zone lit", which matches the built `contentDescription`, where `toInt()` truncates.
+- **Not changed, flagged:** the Review/Sound waveforms in the mockups are still drawn on a 48 dB log display. The built `ReviewScreen` draws linear peaks (0–1). One of the two has to change before build.
+
+### 2 · No teasing of unbuilt features
+- Removed from Tone in all three directions: the "Coming later: Echo / Chorus / Room" row.
+- Also removed from Sound in all three: the line "Later (not in Demo v0): Clean / Crunch / Ambient presets · …sliders (Phase 9)". It was v1.2 copy, so the PM may want to confirm.
+- Tone now ends after Output guard. In Grid, Close moved up next to Reset.
+
+### 3 · Knobs and other drag controls: interaction spec
+Annotated sheet: `v4/knob-spec-v4.png`.
+
+The spec applies to the Stompbox knobs. The Sleeve tick rulers and Grid step rows follow it too, with horizontal drag (right = more) and the same dp per step. The small knobs on the Sound screen are read-only indicators: not focusable, not draggable.
+
+**Ranges.** These are a design proposal; the Tone parameters are not yet in app code.
+
+| Param | Range | Step | Preset default | Coarse dp/step | Fine dp/step | Full sweep (coarse) |
+|---|---|---|---|---|---|---|
+| Gain | −12 to +12 dB | 1 dB | 0 dB | 8 | 32 | 192 dp |
+| Drive | 0 to 10 | 1 | 6 | 16 | 64 | 160 dp |
+| Bass / Mid / Treble | −6 to +6 dB | 1 dB | 0 / +1 / 0 dB | 14 | 56 | 168 dp |
+
+- **Vertical drag:**
+  - Up = more.
+  - The drag starts after the system touch slop (about 8 dp, `ViewConfiguration.scaledTouchSlop`) in the vertical direction. The knob then consumes the drag, so the screen does not scroll under the finger. Scroll the screen by dragging outside a knob.
+  - It's relative: the value never jumps to where the finger lands. Values snap to steps and stop at the ends.
+- **Fine mode:** 4× the distance per step. Turn it on by putting a second finger down anywhere during the drag, or by long-pressing 400 ms before moving. The readout shows FINE, and it ends when the finger lifts.
+- **Readout above the thumb:**
+  - While dragging, a bubble with the name and value sits with its bottom edge 72 dp above the touch point. It's centred on the finger's x and clamped 8 dp from the screen edges.
+  - If there is less than 120 dp above the touch point, it moves beside the finger instead: left, or right near the left edge. It's never under the finger.
+  - It fades 600 ms after lift. The value under the knob updates live.
+- **Tap to type:**
+  - A tap on the value opens an inline numeric field at once. A tap on the knob opens it after the double-tap timeout (300 ms), so the tap and the reset gesture can be told apart.
+  - The value is pre-selected. Numeric keyboard, plus a ± key for signed values.
+  - Done rounds to the step and clamps. Out of range shows the limit for 2 s ("Max +6 dB"). Back or a tap outside cancels.
+- **Touch target:** the whole knob cell (knob, name and value) is at least 48 × 48 dp, with 8 dp between cells. The visible knob is at least 40 dp; it's 64 dp on Tone. Ruler and step rows are at least 44 dp tall, and the full row is the target.
+- **Default notch:**
+  - A filled wedge outside the tick ring marks the **preset default**, not the middle of the range. Rulers use a longer tick with a dot under it; step rows use a mark above the default cell.
+  - Double-tap resets to the default.
+- **Haptics:** only at the default and at the ends. Nothing on the other steps.
+  - Default tick: each time the value lands on or crosses the default. `HapticFeedbackConstants.SEGMENT_TICK` on API 34+, `CLOCK_TICK` below.
+  - End tick: once when the value reaches the minimum or maximum, not repeated while pushing past. `GESTURE_THRESHOLD_ACTIVATE` on API 34+, `CONFIRM` on 30–33, `LONG_PRESS` below.
+  - Always through `performHapticFeedback`, so the system Touch feedback setting is respected.
+- **TalkBack:**
+  - One merged node per knob: `contentDescription` is the name, `stateDescription` is the value ("plus 1 decibel" for dB).
+  - `progressBarRangeInfo = ProgressBarRangeInfo(value, min..max, steps = n − 1)` with `setProgress`, so it is exposed as an adjustable range.
+  - Swipe up/down, or the volume keys while focused, moves exactly one step.
+  - TalkBack's double-tap activates, which opens the type-a-value field. Reset is a custom action: "Reset to 6". After a reset it announces "Drive reset to 6".
+  - Tick marks and the notch are hidden from accessibility services.
+- **Unverified:**
+  - The exact haptic constants and their API levels.
+  - TalkBack's swipe and volume-key behaviour on a custom `progressBarRangeInfo` node.
+  - The dp per step values.
+  - These are written from documentation knowledge, so they need a device pass.
 
 ## Recommendation
 **Stompbox.** It is the only direction whose metaphor comes from the guitarist's own world without faking an amp. The display window gives the take a hero frame, the footswitch is a real affordance for a phone propped on a music stand, and its knobs make the Tone screen feel like gear instead of a settings form.

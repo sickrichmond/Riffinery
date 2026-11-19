@@ -1,0 +1,21 @@
+# Third-party images: other people's products, store artwork and photos.
+# They are kept on the Design Lead's box for internal reference only and never committed.
+# Credits and source links stay in refs/README.md, refs/board-v4-credits.png and logo/reference/README.md.
+refs/apps/*.jpg
+refs/apps/*.jpeg
+refs/apps/*.png
+refs/apps/*.webp
+refs/hw/*.jpg
+refs/hw/*.jpeg
+refs/hw/*.png
+refs/hw/*.webp
+# the board and its HTML embed those images
+refs/board-v4.png
+refs/board-v4.html
+logo/reference/*.jpg
+logo/reference/*.jpeg
+logo/reference/*.png
+logo/reference/*.webp
+# renders that show real store icons next to our marks
+logo/*/compare_real_apps.png
+overview-logo-v3.png

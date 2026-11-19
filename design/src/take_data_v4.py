@@ -26,5 +26,9 @@ for t in hot_t:
 out = {"hot_samples": len(hot_t), "hot_regions_s": regions, "source": str(SRC), "note": "emulator take, synthetic signal; peaks are real values from this file, not a guitar",
        "sample_rate": sr, "duration_s": round(len(x) / sr, 3), "clips_s": [round(c, 3) for c in clips],
        "peaks_48": peaks(48), "peaks_96": peaks(96), "peaks_160": peaks(160), "rms_48": rms(48)}
+# built meter (RecordScreen.LevelMeter / TakeRecorder): peak of each 20 ms buffer in dBFS, floor -60, no smoothing
+blk = sr // 50; nb = len(x) // blk
+m20 = [round(max(-60.0, 20 * float(np.log10(max(np.abs(x[k*blk:(k+1)*blk]).max(), 1e-9)))), 2) for k in range(nb)]
+out["meter_20ms_dbfs"] = m20; out["meter_note"] = "peak per 20 ms slice, dBFS, floor -60, as TakeRecorder/peakDbfs"
 (D / "take-v4.json").write_text(json.dumps(out) + "\n")
-print(out["duration_s"], out["clips_s"][:10], len(out["clips_s"]))
+print("meter@7.0s", m20[int(7.0*50)], "max", max(m20), "min", min(m20)); print(out["duration_s"], out["clips_s"][:10], len(out["clips_s"]))

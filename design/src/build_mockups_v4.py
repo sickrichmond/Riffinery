@@ -79,15 +79,45 @@ def matrix(peaks, cols, rows_half, cell, gap, mode, played=0.0):
         x = played * W; o.append(f'<rect class="ph" x="{x - 1:.1f}" y="-6" width="2" height="{H + 12}"/>')
     return f'<svg class="matrix" viewBox="0 -6 {W} {H + 12}" width="{W}" height="{H + 12}" role="img" aria-label="Waveform of the take">{"".join(o)}</svg>'
 
-def knob(v, size=64, label=""):
+# Tone parameter ranges: design proposal for the knob spec (not yet defined in app code). name: (min, max, step, preset default, unit)
+PARAMS = {"Gain": (-12, 12, 1, 0, " dB"), "Drive": (0, 10, 1, 6, ""), "Bass": (-6, 6, 1, 0, " dB"), "Mid": (-6, 6, 1, 1, " dB"), "Treble": (-6, 6, 1, 0, " dB")}
+CUR = {"Gain": 0, "Drive": 6, "Bass": 0, "Mid": 1, "Treble": -1}   # Treble -1 = a user edit, so it sits off its default notch
+def frac(name, val=None):
+    lo, hi, st, d, u = PARAMS[name]; val = CUR[name] if val is None else val; return (val - lo) / (hi - lo)
+def fmt(name, val=None):
+    lo, hi, st, d, u = PARAMS[name]; val = CUR[name] if val is None else val
+    return (("+" if val > 0 and lo < 0 else ("\u2212" if val < 0 else "")) + str(abs(val)) + u)
+def knob(v, size=64, label="", dflt=None):
     a0, a1 = -135, 135; a = a0 + (a1 - a0) * v; c = size / 2; r = size * 0.30; tk = ""
     for i in range(11):
         t = math.radians(a0 + 27 * i - 90); r1, r2 = size * 0.40, size * (0.47 if i in (0, 5, 10) else 0.44)
         tk += f'<line x1="{c + r1*math.cos(t):.1f}" y1="{c + r1*math.sin(t):.1f}" x2="{c + r2*math.cos(t):.1f}" y2="{c + r2*math.sin(t):.1f}" class="tick"/>'
+    if dflt is not None:   # default notch: a filled wedge just outside the tick ring
+        td = math.radians(a0 + (a1 - a0) * dflt - 90); rr = size * 0.485; w = math.radians(7)
+        pts = [(c + size*0.405*math.cos(td), c + size*0.405*math.sin(td)), (c + rr*math.cos(td - w), c + rr*math.sin(td - w)), (c + rr*math.cos(td + w), c + rr*math.sin(td + w))]
+        tk += '<path class="notch" d="M' + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + ' Z"/>'
     t = math.radians(a - 90)
     return (f'<svg class="knob" width="{size}" height="{size}" viewBox="0 0 {size} {size}" role="img" aria-label="{label}">{tk}'
             f'<circle cx="{c}" cy="{c}" r="{r}" class="kb"/><line x1="{c + r*0.15*math.cos(t):.1f}" y1="{c + r*0.15*math.sin(t):.1f}" x2="{c + r*0.95*math.cos(t):.1f}" y2="{c + r*0.95*math.sin(t):.1f}" class="kp"/></svg>')
 
+METER_FLOOR, TOO_LOUD, NSEG = -60.0, -3.0, 40     # 40 segments x 1.5 dB; -3 dBFS falls exactly on a segment edge
+REC_LEVEL = TK["meter_20ms_dbfs"][int(7.0 * 50)]  # the take's 20 ms peak at 0:07 (-17.83 dBFS)
+def seg_classes(level=None, latched=True):
+    level = REC_LEVEL if level is None else level; out = []
+    for k in range(NSEG):
+        lo = METER_FLOOR + k * 60 / NSEG
+        if lo >= TOO_LOUD: out.append("hl" if latched else ("h on" if level > lo else "h"))
+        else: out.append("s" if level > lo else "o")
+    return out
+METER_TICKS = [-60, -48, -36, -24, -12, -6, 0]
+def mpos(db): return (db - METER_FLOOR) / -METER_FLOOR * 100
+def mscale(cls="scale", vertical=False):
+    prop = "bottom" if vertical else "left"
+    return f'<div class="{cls}" aria-hidden="true">' + "".join(f'<span data-db="{d}" style="{prop}:{mpos(d):.2f}%">{"0" if d == 0 else "\u2212" + str(-d)}</span>' for d in METER_TICKS) + "</div>"
+METER_ARIA = f"Input level {int(REC_LEVEL)} dB, too loud zone lit"
+def sl_attrs(name):
+    lo, hi, st, d, u = PARAMS[name]
+    return f'role="slider" aria-label="{name}" aria-valuemin="{lo}" aria-valuemax="{hi}" aria-valuenow="{CUR[name]}" aria-valuetext="{fmt(name)}"'
 def status(cls=""): return f'<div class="sb {cls}"><span>9:41</span><span class="sbi"><i></i><i></i><b></b></span></div>'
 def gesture(): return '<div class="gest"><span></span></div>'
 def seg7(txt, ghost=True):
@@ -116,9 +146,9 @@ def st_record():
  <div class="disp rec">
    <div class="row"><span class="ledw"><i class="led on"></i>Recording</span><button class="latch" aria-label="Clipped at {CLIP_T}, tap to clear"><i class="led on"></i>Clipped at {CLIP_T}</button></div>
    <div class="timer">{seg7(REC_T)}</div>
-   <div class="ml"><span>Input level</span><span class="hot">too loud zone {ic("down", 14)}</span></div>
-   <div class="ladder">{"".join(f'<i class="{"h" if i >= 22 else ("s" if i < 15 else "o")}"></i>' for i in range(28))}</div>
-   <div class="scale" aria-hidden="true"><span>−48</span><span>−24</span><span>−12</span><span>−6</span><span>0</span></div>
+   <div class="ml"><span>Input level</span><span class="hot">too loud zone, lit {ic("down", 14)}</span></div>
+   <div class="ladder" role="img" aria-label="{METER_ARIA}">{"".join(f'<i class="{c}"></i>' for c in seg_classes())}</div>
+   {mscale()}
  </div>
  <div class="hint">{ic("fork", 18)}<span>{COPY["hint"]}</span><button class="x" aria-label="Dismiss hint">{ic("close", 18)}</button></div>
  <div class="foot">
@@ -154,12 +184,11 @@ def st_sound():
    <button class="fsw sm on" aria-label="Pause">{ic("pause", 26)}</button>
    <div class="tp"><span class="caps">Tone</span><b>Amp-style preset</b><span class="sub">{COPY["sub"]}</span><span class="minis">{"".join(knob(v, 26) for v in (0.5, 0.6, 0.5, 0.55, 0.45))}</span></div>
    {ic("chev", 22)}</div>
- <p class="later">{later_line()}</p>
  <div class="foot2 r"><button class="blk pri">Export</button></div>
 </div>{gesture()}'''
 
 def st_tone():
-    def kb(name, v, val): return f'<div class="kc">{knob(v, 64, name)}<span class="caps">{name}</span><span class="kv">{val}</span></div>'
+    def kb(name): return f'<div class="kc" {sl_attrs(name)}>{knob(frac(name), 64, name, frac(name, PARAMS[name][3]))}<span class="caps">{name}</span><span class="kv">{fmt(name)}</span></div>'
     def hdr(name, sub, sw):
         r = (f'<span class="aon">{ic("lock", 13)}<i class="led on"></i>Always on</span>' if sw == "lock" else f'<span class="sw"><i class="led on"></i>{toggle()}<b>On</b></span>')
         return f'<div class="mh"><div><b>{name}</b><span class="sub">{sub}</span></div>{r}</div>'
@@ -169,14 +198,12 @@ def st_tone():
  <div class="row hd2"><h1 class="t1 s">Amp-style preset</h1><span class="rr"><button class="tb sm">Reset</button><button class="x" aria-label="Close">{ic("close", 20)}</button></span></div>
  <div class="flow" role="img" aria-label="{CHAIN_ARIA}">{flow}</div>
  <div class="panel">
-  <div class="mod">{hdr("Input gain", "level going into the amp", "sw")}<div class="ks">{kb("Gain", .5, "0 dB")}</div></div>
-  <div class="mod">{hdr("Drive", "how hard the amp is pushed", "sw")}<div class="ks">{kb("Drive", .6, "6")}</div></div>
+  <div class="mod">{hdr("Input gain", "level going into the amp", "sw")}<div class="ks">{kb("Gain")}</div></div>
+  <div class="mod">{hdr("Drive", "how hard the amp is pushed", "sw")}<div class="ks">{kb("Drive")}</div></div>
   <div class="mod w">{hdr("Speaker", "the amp’s speaker cabinet", "lock")}</div>
-  <div class="mod w">{hdr("EQ", "", "sw")}<div class="ks">{kb("Bass", .5, "0")}{kb("Mid", .55, "+1")}{kb("Treble", .45, "−1")}</div></div>
+  <div class="mod w">{hdr("EQ", "", "sw")}<div class="ks">{kb("Bass")}{kb("Mid")}{kb("Treble")}</div></div>
   <div class="mod w">{hdr("Output guard", "stops the export from clipping", "lock")}</div>
  </div>
- <div class="caps cl">Coming later</div>
- <div class="later3">{"".join(f'<div class="lk"><span class="dk"></span><b>{n}</b><span class="sub">{s}</span><span class="caps">Later</span></div>' for n, s in (("Echo", "delay"), ("Chorus", ""), ("Room", "reverb")))}</div>
 </div>{gesture()}'''
 
 CSS_ST = lambda: f"""
@@ -197,10 +224,12 @@ CSS_ST = lambda: f"""
 .d-stompbox .seg .g{{color:var(--display-line);position:absolute;left:0;top:0}}.d-stompbox .seg .v{{position:relative}}
 .d-stompbox .timer .seg{{font-size:{S(104)};letter-spacing:2px}}
 .d-stompbox .ml{{display:flex;justify-content:space-between;font:700 {S(12)}/1.2 'Archivo';letter-spacing:.6px;margin-top:10px}}.d-stompbox .hot{{color:var(--led);display:inline-flex;align-items:center;gap:2px}}
-.d-stompbox .ladder{{display:grid;grid-template-columns:repeat(28,1fr);gap:3px;height:72px;margin-top:6px}}
+.d-stompbox .ladder{{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;height:72px;margin-top:6px}}
 .d-stompbox .ladder i{{background:var(--meter-track)}}.d-stompbox .ladder i.s{{background:var(--meter-safe)}}
 .d-stompbox .ladder i.h{{background:repeating-linear-gradient(-45deg,var(--meter-hot) 0 3px,var(--meter-track) 3px 6px)}}
-.d-stompbox .scale{{display:flex;justify-content:space-between;font:600 {S(11)}/1 'Archivo';color:var(--on-display-variant);margin-top:5px}}
+.d-stompbox .scale{{position:relative;height:{S(14)};font:600 {S(11)}/1 'Archivo';color:var(--on-display-variant);margin:5px 6px 0 4px}}
+.d-stompbox .scale span{{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}}.d-stompbox .scale span:first-child{{transform:none}}.d-stompbox .scale span:last-child{{transform:translateX(-100%)}}
+.d-stompbox .ladder i.hl{{background:var(--meter-hot)}}
 .d-stompbox .hint{{display:flex;align-items:center;gap:10px;padding:2px 4px 2px 16px;border-bottom:1.5px solid var(--on-surface);font:600 {S(13)}/1.3 'Archivo';min-height:52px}}.d-stompbox .hint span{{flex:1}}
 .d-stompbox .x{{width:48px;height:48px;border:none;background:none;color:inherit;display:flex;align-items:center;justify-content:center;flex:none}}
 .d-stompbox .foot{{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 24px 18px 16px}}
@@ -233,6 +262,7 @@ CSS_ST = lambda: f"""
 .d-stompbox .cap{{margin:2px 16px 0;font-size:{S(12)};color:var(--on-surface-variant)}}
 .d-stompbox .row.tone{{padding:18px 8px 0 22px;gap:16px;align-items:center}}.d-stompbox .tp{{flex:1;display:flex;flex-direction:column;gap:2px;border-top:1.5px solid var(--on-surface);padding-top:8px}}
 .d-stompbox .tp b{{font:800 {S(18)}/1.1 'Archivo'}}.d-stompbox .sub{{font-size:{S(12)};line-height:1.3;color:var(--on-surface-variant)}}.d-stompbox .minis{{display:flex;gap:2px;margin-top:2px}}
+.d-stompbox .notch{{fill:var(--on-surface)}}.d-stompbox .kc{{min-width:48px;min-height:48px}}
 .d-stompbox .tick{{stroke:var(--tick);stroke-width:1.5}}.d-stompbox .kb{{fill:var(--knob)}}.d-stompbox .kp{{stroke:var(--knob-pointer);stroke-width:2.5;stroke-linecap:round}}
 .d-stompbox .later{{margin:14px 16px 0;font-size:{S(12)};line-height:1.35;color:var(--on-surface-variant)}}.d-stompbox .later b{{color:var(--on-surface)}}
 .d-stompbox .ico.rg{{vertical-align:-2px;margin:0 1px}}
@@ -264,8 +294,9 @@ def sl_record():
   <div class="giant" role="timer">{digits(REC_T)}</div>
   <button class="latch" aria-label="Clipped at {CLIP_T}, tap to clear">{ic("warn", 18)}Clipped at {CLIP_T}</button>
  </div>
- <div class="mlab"><span class="caps">Input level</span><span class="caps hot">too loud zone {ic("down", 14)}</span></div>
- <div class="mband">{"".join(f'<i class="{"h" if i >= 25 else ("s" if i < 20 else "o")}"></i>' for i in range(32))}</div>
+ <div class="mlab"><span class="caps">Input level</span><span class="caps hot">too loud zone, lit {ic("down", 14)}</span></div>
+ <div class="mband" role="img" aria-label="{METER_ARIA}">{"".join(f'<i class="{c}"></i>' for c in seg_classes())}</div>
+ {mscale("mscale")}
  <div class="cols">
   <div class="c1">{ic("info", 18)}<p><b>{COPY["banner_b"]}</b><br>{COPY["banner"]}</p></div>
   <div class="c2 tape"><span>{COPY["hint"]}</span><button class="x" aria-label="Dismiss hint">{ic("close", 18)}</button></div>
@@ -297,14 +328,15 @@ def sl_sound():
  <p class="cap">{COPY["cap"]}</p>
  <div class="row tr2"><button class="play on" aria-label="Pause">{ic("pause", 28)}</button>
   <div class="tonerow"><span class="caps">Tone</span><b>Amp-style preset</b><span class="sub">{COPY["sub"]}</span></div>{ic("chev", 22)}</div>
- <p class="later">{later_line()}</p>
  <div class="foot r"><button class="cta">Export</button></div>
 {gesture()}'''
 
 def sl_tone():
-    def ruler(v): return '<div class="ruler" aria-hidden="true">' + "".join(f'<i class="{"on" if i / 20 <= v else ""}{" mj" if i % 5 == 0 else ""}"></i>' for i in range(21)) + "</div>"
+    def ruler(name):
+        lo, hi, st, d, u = PARAMS[name]; n = int((hi - lo) / st)
+        return '<div class="ruler" aria-hidden="true">' + "".join(f'<i class="{"on" if lo + i * st <= CUR[name] else ""}{" mj" if (lo + i * st) % 5 == 0 or lo + i * st in (lo, hi) else ""}{" df" if lo + i * st == d else ""}"></i>' for i in range(n + 1)) + "</div>"
     def row(n, name, sub, ctrl, rows=()):
-        rr = "".join(f'<div class="pr"><span class="pn">{a}</span>{ruler(v)}<span class="pv">{t}</span></div>' for a, v, t in rows)
+        rr = "".join(f'<div class="pr" {sl_attrs(a)}><span class="pn">{a}</span>{ruler(a)}<span class="pv">{fmt(a)}</span></div>' for a in rows)
         return f'<div class="tr3"><span class="no">{n:02d}</span><div class="nm"><b>{name}</b><span class="sub">{sub}</span></div>{ctrl}</div>{rr}'
     on = f'<span class="onb">{toggle()}On</span>'; lock = f'<span class="lk">{ic("lock", 13)}Always on</span>'
     flow = ic("chain", 14, "ico ch").join(f"<span>{x}</span>" for x in CHAIN)
@@ -312,13 +344,12 @@ def sl_tone():
  <div class="row th"><h1 class="giant3">Amp-style preset</h1><span class="rr"><button class="tb sm">Reset</button><button class="x" aria-label="Close">{ic("close", 20)}</button></span></div>
  <div class="flowl" aria-label="{CHAIN_ARIA}">{flow}</div>
  <div class="list">
-  {row(1, "Input gain", "level going into the amp", on, [("Gain", .5, "0 dB")])}
-  {row(2, "Drive", "how hard the amp is pushed", on, [("Drive", .6, "6")])}
+  {row(1, "Input gain", "level going into the amp", on, ["Gain"])}
+  {row(2, "Drive", "how hard the amp is pushed", on, ["Drive"])}
   {row(3, "Speaker", "the amp’s speaker cabinet", lock)}
-  {row(4, "EQ", "", on, [("Bass", .5, "0"), ("Mid", .55, "+1"), ("Treble", .45, "−1")])}
+  {row(4, "EQ", "", on, ["Bass", "Mid", "Treble"])}
   {row(5, "Output guard", "stops the export from clipping", lock)}
  </div>
- <div class="soon"><span class="caps">Coming later</span>{"".join(f'<span class="sn"><b>{n}</b> {s}<em>Later</em></span>' for n, s in (("Echo", "delay"), ("Chorus", ""), ("Room", "reverb")))}</div>
 {gesture()}'''
 
 CSS_SL = lambda: f"""
@@ -332,7 +363,9 @@ CSS_SL = lambda: f"""
 .d-sleeve .dg{{display:inline-flex}}.d-sleeve .dg i{{font-style:normal;display:inline-block;text-align:center}}.d-sleeve .dg i.d{{width:0.5em}}.d-sleeve .dg i.c{{width:0.22em}}
 .d-sleeve .latch{{position:relative;margin:0 0 -22px auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:none;background:var(--surface);color:var(--on-surface);font:700 {S(14)}/1 'Atkinson Hyperlegible Next';right:0;box-shadow:0 0 0 2px var(--on-surface)}}
 .d-sleeve .mlab{{display:flex;justify-content:space-between;padding:34px 16px 6px}}.d-sleeve .hot{{display:inline-flex;align-items:center;gap:2px}}
-.d-sleeve .mband{{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;height:64px}}
+.d-sleeve .mband{{display:grid;grid-template-columns:repeat(40,1fr);gap:2px;height:64px}}.d-sleeve .mband i.hl{{background:var(--meter-hot)}}
+.d-sleeve .mscale{{position:relative;height:{S(14)};margin:4px 16px 0;font:700 {S(11)}/1 'Atkinson Hyperlegible Next';color:var(--on-surface-variant)}}
+.d-sleeve .mscale span{{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}}.d-sleeve .mscale span:first-child{{transform:none}}.d-sleeve .mscale span:last-child{{transform:translateX(-100%)}}
 .d-sleeve .mband i{{background:var(--meter-track)}}.d-sleeve .mband i.s{{background:var(--meter-safe)}}.d-sleeve .mband i.h{{background:repeating-linear-gradient(-45deg,var(--meter-hot) 0 3px,var(--meter-track) 3px 6px)}}
 .d-sleeve .cols{{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 16px 0}}
 .d-sleeve .c1{{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--rule);padding-top:8px}}.d-sleeve .c1 p{{margin:0;font-size:{S(12)};line-height:1.35}}
@@ -379,6 +412,7 @@ CSS_SL = lambda: f"""
 .d-sleeve .lk{{display:inline-flex;align-items:center;gap:4px;font:700 {S(11)}/1 'Atkinson Hyperlegible Next';letter-spacing:1px;text-transform:uppercase;border:1.5px solid var(--on-surface);padding:4px 6px;white-space:nowrap}}
 .d-sleeve .pr{{display:grid;grid-template-columns:44px minmax(52px,auto) 1fr minmax(44px,auto);column-gap:10px;align-items:center;gap:0;min-height:28px}}.d-sleeve .pr::before{{content:""}}
 .d-sleeve .pn{{font-size:{S(12)};color:var(--on-surface-variant)}}.d-sleeve .pv{{text-align:right;font:900 {S(22)}/1 'Big Shoulders Display'}}
+.d-sleeve .pr{{min-height:44px}}.d-sleeve .ruler i.df{{box-shadow:0 -7px 0 -0px var(--surface),0 9px 0 0 var(--on-surface);height:16px}}
 .d-sleeve .ruler{{padding:0 2px 0 6px;display:flex;align-items:center;justify-content:space-between;height:22px}}.d-sleeve .ruler i{{width:2px;height:8px;background:var(--outline)}}.d-sleeve .ruler i.mj{{height:14px}}.d-sleeve .ruler i.on{{background:var(--on-surface);width:3px}}
 .d-sleeve .soon{{margin:10px 16px 0;padding-top:8px;border-top:3px solid var(--rule);display:flex;flex-direction:column;gap:2px;color:var(--on-surface-variant);font-size:{S(13)}}}
 .d-sleeve .sn{{display:flex;gap:6px;align-items:baseline}}.d-sleeve .sn b{{color:var(--on-surface-variant)}}.d-sleeve .sn em{{margin-left:auto;font-style:normal;font-size:{S(11)};letter-spacing:1.4px;text-transform:uppercase;font-weight:700}}
@@ -388,12 +422,12 @@ CSS_SL = lambda: f"""
 
 # ================================================================ 3 · GRID
 def gr_record():
-    lad = "".join(f'<i class="{"h" if i < 5 else ("s" if i >= 9 else "o")}"></i>' for i in range(22))
+    lad = "".join(f'<i class="{c}"></i>' for c in reversed(seg_classes()))
     return f'''{status()}
  <div class="g4 hdr"><span class="caps span2">New take</span><span class="caps span2 r pk"><i class="led"></i>Recording</span></div>
  <div class="recgrid">
   <div class="tcell"><span class="caps">Take time</span><span class="tnum">{REC_T}</span></div>
-  <div class="vmeter"><span class="caps hot">too loud zone {ic("down", 12)}</span><div class="vl">{lad}</div><span class="caps">Input level</span></div>
+  <div class="vmeter"><span class="caps hot">too loud zone, lit {ic("down", 12)}</span><div class="vwrap">{mscale("vscale", True)}<div class="vl" role="img" aria-label="{METER_ARIA}">{lad}</div></div><span class="caps">Input level</span></div>
   <button class="cell latch" aria-label="Clipped at {CLIP_T}, tap to clear">{ic("warn", 18)}<span>Clipped at {CLIP_T}</span></button>
   <div class="cell butter info">{ic("info", 18)}<p><b>{COPY["banner_b"]}</b><br>{COPY["banner"]}</p></div>
   <div class="cell lilac hint">{ic("fork", 18)}<span>{COPY["hint"]}</span><button class="x" aria-label="Dismiss hint">{ic("close", 18)}</button></div>
@@ -422,28 +456,27 @@ def gr_sound():
  <p class="cap">{COPY["cap"]}</p>
  <div class="g4 tr"><button class="cell mint pbtn" aria-label="Pause">{ic("pause", 30)}</button>
   <div class="cell span3 tonec"><span class="caps">Tone</span><b>Amp-style preset</b><span class="minic">{"".join(f'<i class="{c}"></i>' for c in cols)}</span><span class="sub">{COPY["sub"]}</span></div></div>
- <p class="later">{later_line()}</p>
  <div class="g4 bot"><span class="span2"></span><button class="cta span2">Export</button></div>
 {gesture()}'''
 
 def gr_tone():
     cols = dict(zip(CHAIN, ["lilac", "peach", "butter", "mint", "sky"]))
-    def steps(v): return '<span class="steps" aria-hidden="true">' + "".join(f'<i class="{"on" if i < round(v * 10) else ""}"></i>' for i in range(10)) + "</span>"
+    def steps(name):
+        lo, hi, st, d, u = PARAMS[name]; n = int((hi - lo) / st)
+        return f'<span class="steps" style="grid-template-columns:repeat({n},1fr)" aria-hidden="true">' + "".join(f'<i class="{"on" if lo + (i + 1) * st <= CUR[name] else ""}{" df" if lo + (i + 1) * st == d or (d == lo and i == 0) else ""}"></i>' for i in range(n)) + "</span>"
     def mod(name, sub, kind, rows=()):
-        rr = "".join(f'<div class="pr"><span class="pn">{a}</span>{steps(v)}<span class="pv">{t}</span></div>' for a, v, t in rows)
+        rr = "".join(f'<div class="pr" {sl_attrs(a)}><span class="pn">{a}</span>{steps(a)}<span class="pv">{fmt(a)}</span></div>' for a in rows)
         ctl = (f'<span class="aon">{ic("lock", 13)}Always on</span>' if kind == "lock" else f'<span class="onc"><i class="led"></i>On</span>')
         return f'<div class="mrow"><div class="cell {cols[name]} mh"><b>{name}</b><span>{sub}</span></div><div class="cell mc">{ctl}{rr}</div></div>'
     chain = "".join(f'<span class="cb {cols[n]}"><em>{n}</em></span>' for n in CHAIN)
     return f'''{status()}
- <div class="g4 hdr2"><h1 class="t s span3">Amp-style preset</h1><span class="rr"><button class="cell ghost rs">Reset</button></span></div>
+ <div class="g4 hdr2"><h1 class="t s span2">Amp-style preset</h1><button class="cell ghost rs">Reset</button><button class="cell ghost x" aria-label="Close">{ic("close", 20)}</button></div>
  <div class="chain" role="img" aria-label="{CHAIN_ARIA}">{chain}</div>
- {mod("Input gain", "level going into the amp", "sw", [("Gain", .5, "0 dB")])}
- {mod("Drive", "how hard the amp is pushed", "sw", [("Drive", .6, "6")])}
+ {mod("Input gain", "level going into the amp", "sw", ["Gain"])}
+ {mod("Drive", "how hard the amp is pushed", "sw", ["Drive"])}
  {mod("Speaker", "the amp’s speaker cabinet", "lock")}
- {mod("EQ", "", "sw", [("Bass", .5, "0"), ("Mid", .55, "+1"), ("Treble", .45, "−1")])}
+ {mod("EQ", "", "sw", ["Bass", "Mid", "Treble"])}
  {mod("Output guard", "stops the export from clipping", "lock")}
- <div class="g4 soonh"><span class="caps span4">Coming later</span></div>
- <div class="g4 soon">{"".join(f'<span class="cell off"><b>{n}</b><span>{s}</span><em>Later</em></span>' for n, s in (("Echo", "delay"), ("Chorus", ""), ("Room", "reverb")))}<button class="cell ghost x" aria-label="Close">{ic("close", 20)}</button></div>
 {gesture()}'''
 
 CSS_GR = lambda: f"""
@@ -459,7 +492,9 @@ CSS_GR = lambda: f"""
 .d-grid .tcell{{grid-column:span 3;background:var(--cell);padding:10px 10px 6px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}}
 .d-grid .tnum{{font:900 {S(96)}/0.85 'Chivo';letter-spacing:-4px;font-variant-numeric:tabular-nums}}
 .d-grid .vmeter{{grid-row:span 4;background:var(--cell);padding:8px 8px;display:flex;flex-direction:column;gap:6px}}.d-grid .vmeter .caps{{font-size:{S(11)};letter-spacing:.6px;line-height:1.15}}
-.d-grid .hot{{color:var(--meter-hot)}}.d-grid .vl{{flex:1;display:grid;grid-template-rows:repeat(22,1fr);gap:3px;min-height:300px}}
+.d-grid .hot{{color:var(--meter-hot)}}.d-grid .vwrap{{flex:1;display:flex;gap:4px;min-height:340px}}.d-grid .vl{{flex:1;display:grid;grid-template-rows:repeat(40,1fr);gap:2px}}.d-grid .vl i.hl{{background:var(--meter-hot)}}
+.d-grid .vscale{{position:relative;width:{S(20)};font:700 {S(11)}/1 'Chivo Mono';color:var(--on-surface-variant)}}.d-grid .vscale span{{position:absolute;right:0;transform:translateY(50%)}}
+.d-grid .vscale span:first-child{{transform:none}}.d-grid .vscale span:last-child{{transform:translateY(100%)}}
 .d-grid .vl i{{background:var(--cell-off)}}.d-grid .vl i.s{{background:var(--meter-safe)}}.d-grid .vl i.h{{background:repeating-linear-gradient(-45deg,var(--meter-hot) 0 3px,var(--cell-off) 3px 6px)}}
 .d-grid .latch{{grid-column:span 3;background:var(--record);color:var(--on-record);display:flex;align-items:center;gap:8px;font:800 {S(15)}/1.1 'Chivo';min-height:52px;text-align:left}}
 .d-grid .info{{grid-column:span 3;display:flex;gap:8px}}.d-grid .info p{{margin:0;font-size:{S(12)};line-height:1.35}}.d-grid .info .ico{{flex:none}}
@@ -495,7 +530,8 @@ CSS_GR = lambda: f"""
 .d-grid .mc{{padding:6px 8px;display:flex;flex-direction:column;gap:4px;justify-content:center}}
 .d-grid .onc,.d-grid .aon{{display:inline-flex;align-items:center;gap:6px;font:800 {S(12)}/1 'Chivo';color:var(--on-surface)}}
 .d-grid .pr{{display:grid;grid-template-columns:minmax(46px,auto) 1fr minmax(44px,auto);white-space:nowrap;align-items:center;gap:6px}}.d-grid .pn{{font-size:{S(12)};color:var(--on-surface-variant)}}.d-grid .pv{{text-align:right;font:700 {S(13)}/1 'Chivo Mono'}}
-.d-grid .steps{{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;height:14px}}.d-grid .steps i{{background:var(--cell-off)}}.d-grid .steps i.on{{background:var(--primary)}}
+.d-grid .pr{{min-height:44px}}.d-grid .steps i.df{{box-shadow:0 -5px 0 -1px var(--on-surface)}}
+.d-grid .steps{{display:grid;gap:2px;height:14px}}.d-grid .steps i{{background:var(--cell-off)}}.d-grid .steps i.on{{background:var(--primary)}}
 .d-grid .soonh{{margin-top:10px}}.d-grid .soon{{padding-top:4px}}.d-grid .soon .off{{display:flex;flex-direction:column;gap:2px;color:var(--on-surface-variant);font-size:{S(12)}}}.d-grid .soon .off b{{font:800 {S(13)}/1.1 'Chivo';color:var(--on-surface-variant)}}
 .fs2 .d-grid .mrow{{grid-template-columns:1fr}}.fs2 .d-grid .bot .ghost,.fs2 .d-grid .bot .cta{{grid-column:1/-1}}.fs2 .d-grid .bot>span{{display:none}}
 .fs2 .d-grid .chain{{flex-wrap:wrap;row-gap:6px}}.fs2 .d-grid .cb{{flex:1 0 28%}}.fs2 .d-grid .cb:nth-child(3)::after{{display:none}}
@@ -509,6 +545,7 @@ body{{margin:0;background:#D9D4CC;font-family:'Atkinson Hyperlegible Next';color
 .fs2 .screen{{height:auto;min-height:776px;overflow:visible}}
 .sb{{height:28px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 20px 0;font:600 12px/1 'Atkinson Hyperlegible Next';color:var(--on-surface)}}
 .sbi{{display:flex;gap:4px;align-items:center}}.sbi i{{width:12px;height:9px;background:currentColor;opacity:.8}}.sbi b{{width:18px;height:9px;border:1.5px solid currentColor}}
+.fs2 [data-db="-48"],.fs2 [data-db="-6"]{{display:none}}
 .gest{{height:22px;flex:none;display:flex;justify-content:center;align-items:center}}.gest span{{width:108px;height:4px;border-radius:2px;background:var(--on-surface);opacity:.45}}
 .ico{{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}}.ico .f{{fill:currentColor;stroke:none}}
 .wrap{{background:#D9D4CC;display:flex;gap:28px;padding:28px;align-items:flex-start}}

@@ -1,10 +1,10 @@
 # v4 rendered contrast audit
 
-Text nodes checked: 544 (3 directions × 4 screens × 1x/200 %). Distinct fg/bg pairs: 31. Failing: 0. Text in wave/teal/tangerine colours: 0.
+Text nodes checked: 460 (3 directions × 4 screens × 1x/200 %). Distinct fg/bg pairs: 31. Failing: 0. Text in wave/teal/tangerine colours: 0.
 
 | direction | screen | sample | fg | bg | ratio | need |
 |---|---|---|---|---|---|---|
-| grid | record | too loud zone | #FF6B9D | #1F1C24 | 6.27 | 4.5 |
+| grid | record | too loud zone, lit | #FF6B9D | #1F1C24 | 6.27 | 4.5 |
 | grid | record | Recording | #FF6B9D | #131116 | 7.01 | 4.5 |
 | grid | record | Clipped at 0:04 | #131116 | #FF6B9D | 7.01 | 4.5 |
 | grid | tone | level going into the amp | #3A3540 | #CDBFFF | 7.09 | 4.5 |
