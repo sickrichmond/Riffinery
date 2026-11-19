@@ -9,7 +9,8 @@
 
 ## Part 2: Logo exploration
 - 4–6 directions, each drawn as vector by you (SVG in `design/logo/`). No stock art, generated images, traced artwork, or third-party marks.
-- Show each one as an adaptive icon at 48 dp and 192 dp (inside the 66 dp safe zone), as a monochrome themed icon, and as a wordmark on light and dark backgrounds.
+- Draw each one as an adaptive icon: separate foreground and background layers on a 108 dp canvas, with the mark inside the central 66 dp safe zone. Preview it under circle, squircle and teardrop masks at 48 dp and 192 dp. Include a single-colour themed-icon version and a wordmark on light and dark backgrounds.
+- Decide the font pairing together with this revision; the pick waits until it's done.
 - One sentence per direction explaining the idea.
 - Any font used in a wordmark must be OFL and listed in `LICENSES.md`, or the wordmark must be outlined custom lettering.
 - Add a quick check for obvious collisions with existing music-app icons (name the apps you checked).
