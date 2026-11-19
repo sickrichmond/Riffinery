@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Generated audio (test fixtures are allowed)
+outputs/
+*.wav
+*.flac
+*.mp3
+!tests/fixtures/**/*.wav
+
+# ML artifacts
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+
+# Datasets and local-only audio
+data/
+datasets/
+local_data/
