@@ -1,0 +1,47 @@
+[
+  {
+    "n": 1,
+    "slug": "take-line",
+    "name": "Take Line",
+    "bg": "primary #B4235A",
+    "fg": "surface #FFF7FA",
+    "fg_on_bg": 5.99,
+    "line": "One pen stroke: a loose cursive loop, the idea you hum into the phone, runs straight into a single ruled line, the take that’s done."
+  },
+  {
+    "n": 2,
+    "slug": "rough-ring",
+    "name": "Rough Ring",
+    "bg": "onSurface #221A1F",
+    "fg": "meterHot #FF4D5E",
+    "fg_on_bg": 5.24,
+    "line": "A ring sketched by hand, overshooting where the pen started, around a solid pressed disc: the rough idea circled, the record at its centre."
+  },
+  {
+    "n": 3,
+    "slug": "inked-r",
+    "name": "Inked r",
+    "bg": "tertiaryContainer #FFDBC9",
+    "fg": "onSurface #221A1F",
+    "fg_on_bg": 13.13,
+    "line": "A lowercase r whose stem is still three pencil strokes while its shoulder is already inked and cut square, a letter caught between sketch and print."
+  },
+  {
+    "n": 4,
+    "slug": "torn-tape",
+    "name": "Torn Tape",
+    "bg": "secondary #00696B",
+    "fg": "tape #FFF0B3",
+    "fg_on_bg": 5.68,
+    "line": "The strip of masking tape you label a demo with, torn by hand on one end and cut clean on the other, with a stencilled R like a road case."
+  },
+  {
+    "n": 5,
+    "slug": "half-print",
+    "name": "Half Print",
+    "bg": "primaryContainer #FFD9E4",
+    "fg": "primary #B4235A",
+    "fg_on_bg": 4.9,
+    "line": "Level bars split at the playhead: the ones already played are crisp solid blocks, the ones still to come are wobbly hand-drawn outlines, so the mark reads as a sketch being printed."
+  }
+]

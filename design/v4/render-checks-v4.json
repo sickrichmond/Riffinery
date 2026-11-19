@@ -1,0 +1,344 @@
+{
+ "stompbox-record": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-review": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-sound": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-tone": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-record-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 886,
+  "sh": 886,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-review-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 948,
+  "sh": 948,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-sound-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1078,
+  "sh": 1078,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "stompbox-tone-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1146,
+  "sh": 1146,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "Atkinson Hyperlegible Next",
+   "DSEG7"
+  ]
+ },
+ "sleeve-record": {
+  "overflowX": [],
+  "overlap": [
+   "New take | 0",
+   "Recording | 7",
+   "0 | Clipped at 0:04",
+   "7 | Clipped at 0:04"
+  ],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-review": {
+  "overflowX": [],
+  "overlap": [
+   "Take 3 | Original \u00b7 untouched"
+  ],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-sound": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-tone": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-record-fs200": {
+  "overflowX": [],
+  "overlap": [
+   "New take | 0",
+   "New take | :",
+   "Recording | 0",
+   "Recording | 7",
+   "0 | Clipped at 0:04",
+   "7 | Clipped at 0:04"
+  ],
+  "clipped": [],
+  "small": [],
+  "h": 933,
+  "sh": 933,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-review-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 964,
+  "sh": 964,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-sound-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1132,
+  "sh": 1132,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "sleeve-tone-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1202,
+  "sh": 1202,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Big Shoulders Display"
+  ]
+ },
+ "grid-record": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-review": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-sound": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-tone": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-record-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 986,
+  "sh": 986,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-review-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 937,
+  "sh": 937,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-sound-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1003,
+  "sh": 1003,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ },
+ "grid-tone-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 1229,
+  "sh": 1229,
+  "overflowY": false,
+  "fonts": [
+   "Atkinson Hyperlegible Next",
+   "Chivo",
+   "Chivo Mono"
+  ]
+ }
+}

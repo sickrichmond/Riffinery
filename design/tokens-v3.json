@@ -1,0 +1,390 @@
+{
+  "meta": {
+    "name": "Riffinery visual language",
+    "version": "3.0",
+    "date": "2026-11-19",
+    "dynamicColor": false,
+    "notes": "Material 3. M3 roles identical to v2; v3 adds derived extended roles under 'v3' (computed in src/palette_v3.py by mix()). Dynamic colour off."
+  },
+  "color": {
+    "light": {
+      "scheme": {
+        "primary": "#B4235A",
+        "onPrimary": "#FFFFFF",
+        "primaryContainer": "#FFD9E4",
+        "onPrimaryContainer": "#3E0019",
+        "secondary": "#00696B",
+        "onSecondary": "#FFFFFF",
+        "secondaryContainer": "#BDF3EC",
+        "onSecondaryContainer": "#00201F",
+        "tertiary": "#A13D00",
+        "onTertiary": "#FFFFFF",
+        "tertiaryContainer": "#FFDBC9",
+        "onTertiaryContainer": "#351000",
+        "error": "#BA1A1A",
+        "onError": "#FFFFFF",
+        "errorContainer": "#FFDAD6",
+        "onErrorContainer": "#410002",
+        "background": "#FFF7FA",
+        "onBackground": "#221A1F",
+        "surface": "#FFF7FA",
+        "onSurface": "#221A1F",
+        "surfaceVariant": "#F6E1E6",
+        "onSurfaceVariant": "#54434A",
+        "surfaceTint": "#B4235A",
+        "surfaceDim": "#E4D2DB",
+        "surfaceBright": "#FFF7FA",
+        "surfaceContainerLowest": "#FFFFFF",
+        "surfaceContainerLow": "#FCEFF5",
+        "surfaceContainer": "#F8E8F0",
+        "surfaceContainerHigh": "#F2E1EA",
+        "surfaceContainerHighest": "#ECDBE4",
+        "outline": "#85737A",
+        "outlineVariant": "#D8C2C9",
+        "inverseSurface": "#382E33",
+        "inverseOnSurface": "#FDEEF1",
+        "inversePrimary": "#FFB0CA",
+        "scrim": "#000000"
+      },
+      "extended": {
+        "waveOriginal": "#0F8A82",
+        "waveToned": "#E04A12",
+        "playhead": "#221A1F",
+        "record": "#D0102F",
+        "onRecord": "#FFFFFF",
+        "meterPanel": "#221A1F",
+        "meterPanelBorder": "#221A1F",
+        "meterTrack": "#3D3337",
+        "meterSafe": "#7BE495",
+        "meterHot": "#FF4D5E",
+        "onMeterPanel": "#FFFFFF",
+        "hintContainer": "#FFF0B3",
+        "onHintContainer": "#3D2E00",
+        "infoContainer": "#D9E8FF",
+        "onInfoContainer": "#0A2A55",
+        "infoAccent": "#2F5DA8",
+        "warnContainer": "#FFE6A8",
+        "onWarnContainer": "#3D2E00",
+        "warnAccent": "#8A5A00",
+        "pastelLilac": "#E9DDFF",
+        "pastelSky": "#D6ECFF",
+        "pastelButter": "#FFF0B3",
+        "pastelMint": "#C9F5DD"
+      },
+      "v3": {
+        "grilleWeave": "#383135",
+        "grilleWeaveAlt": "#2D252A",
+        "tape": "#FFF0B3",
+        "onTape": "#3D2E00",
+        "tapeEdge": "#D7C998",
+        "ruleStrong": "#221A1F",
+        "rule": "#D8C2C9",
+        "faderTick": "#54434A",
+        "faderCap": "#221A1F",
+        "faderCapLine": "#FFF7FA",
+        "ledOn": "#B4235A",
+        "ledOff": "#85737A",
+        "ledToned": "#E04A12",
+        "stamp": "#B4235A"
+      }
+    },
+    "dark": {
+      "scheme": {
+        "primary": "#FFB0CA",
+        "onPrimary": "#650030",
+        "primaryContainer": "#8E1747",
+        "onPrimaryContainer": "#FFD9E4",
+        "secondary": "#80D5CF",
+        "onSecondary": "#003735",
+        "secondaryContainer": "#00504F",
+        "onSecondaryContainer": "#BDF3EC",
+        "tertiary": "#FFB68F",
+        "onTertiary": "#571E00",
+        "tertiaryContainer": "#7B2E00",
+        "onTertiaryContainer": "#FFDBC9",
+        "error": "#FFB4AB",
+        "onError": "#690005",
+        "errorContainer": "#93000A",
+        "onErrorContainer": "#FFDAD6",
+        "background": "#1A1216",
+        "onBackground": "#F0DEE3",
+        "surface": "#1A1216",
+        "onSurface": "#F0DEE3",
+        "surfaceVariant": "#54434A",
+        "onSurfaceVariant": "#D8C2C9",
+        "surfaceTint": "#FFB0CA",
+        "surfaceDim": "#1A1216",
+        "surfaceBright": "#42373B",
+        "surfaceContainerLowest": "#140D10",
+        "surfaceContainerLow": "#231A1E",
+        "surfaceContainer": "#271E22",
+        "surfaceContainerHigh": "#32282C",
+        "surfaceContainerHighest": "#3D3337",
+        "outline": "#A08C93",
+        "outlineVariant": "#54434A",
+        "inverseSurface": "#F0DEE3",
+        "inverseOnSurface": "#382E33",
+        "inversePrimary": "#B4235A",
+        "scrim": "#000000"
+      },
+      "extended": {
+        "waveOriginal": "#5ED3C8",
+        "waveToned": "#FF8A5C",
+        "playhead": "#F0DEE3",
+        "record": "#FF5A6B",
+        "onRecord": "#2A0008",
+        "meterPanel": "#000000",
+        "meterPanelBorder": "#A08C93",
+        "meterTrack": "#3D3337",
+        "meterSafe": "#7BE495",
+        "meterHot": "#FF5A6B",
+        "onMeterPanel": "#FFFFFF",
+        "hintContainer": "#4A3F00",
+        "onHintContainer": "#FFE57A",
+        "infoContainer": "#13325C",
+        "onInfoContainer": "#D9E8FF",
+        "infoAccent": "#9DC1FF",
+        "warnContainer": "#4F3800",
+        "onWarnContainer": "#FFDEA0",
+        "warnAccent": "#F5BE48",
+        "pastelLilac": "#3A2F52",
+        "pastelSky": "#1F3550",
+        "pastelButter": "#4A3F00",
+        "pastelMint": "#1E4632"
+      },
+      "v3": {
+        "grilleWeave": "#1F1F1F",
+        "grilleWeaveAlt": "#0F0F0F",
+        "tape": "#4A3F00",
+        "onTape": "#FFE57A",
+        "tapeEdge": "#685C29",
+        "ruleStrong": "#F0DEE3",
+        "rule": "#54434A",
+        "faderTick": "#D8C2C9",
+        "faderCap": "#F0DEE3",
+        "faderCapLine": "#1A1216",
+        "ledOn": "#FFB0CA",
+        "ledOff": "#A08C93",
+        "ledToned": "#FF8A5C",
+        "stamp": "#FFB0CA"
+      }
+    }
+  },
+  "fonts": {
+    "display": {
+      "family": "Bricolage Grotesque",
+      "file": "fonts/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf",
+      "licence": "SIL OFL 1.1",
+      "licenceFile": "fonts/bricolagegrotesque/OFL.txt"
+    },
+    "text": {
+      "family": "Atkinson Hyperlegible Next",
+      "file": "fonts/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf",
+      "licence": "SIL OFL 1.1",
+      "licenceFile": "fonts/atkinsonhyperlegiblenext/OFL.txt"
+    },
+    "numeric": {
+      "family": "Atkinson Hyperlegible Mono",
+      "file": "fonts/atkinsonhyperlegiblemono/AtkinsonHyperlegibleMono[wght].ttf",
+      "licence": "SIL OFL 1.1",
+      "licenceFile": "fonts/atkinsonhyperlegiblemono/OFL.txt"
+    }
+  },
+  "displayAxes": {
+    "wdth": 75,
+    "opsz": "auto"
+  },
+  "typography": {
+    "displayLarge": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 57,
+      "lineHeightSp": 64,
+      "weight": 700,
+      "letterSpacingSp": -0.5,
+      "wdth": 75
+    },
+    "displayMedium": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 45,
+      "lineHeightSp": 52,
+      "weight": 700,
+      "letterSpacingSp": -0.25,
+      "wdth": 75
+    },
+    "displaySmall": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 40,
+      "lineHeightSp": 40,
+      "weight": 800,
+      "letterSpacingSp": -0.6,
+      "wdth": 75
+    },
+    "headlineLarge": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 34,
+      "lineHeightSp": 34,
+      "weight": 800,
+      "letterSpacingSp": -0.5,
+      "wdth": 75
+    },
+    "headlineMedium": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 28,
+      "lineHeightSp": 30,
+      "weight": 800,
+      "letterSpacingSp": -0.3,
+      "wdth": 75
+    },
+    "headlineSmall": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 24,
+      "lineHeightSp": 28,
+      "weight": 750,
+      "letterSpacingSp": -0.2,
+      "wdth": 75
+    },
+    "titleLarge": {
+      "font": "display",
+      "family": "Bricolage Grotesque",
+      "sizeSp": 22,
+      "lineHeightSp": 26,
+      "weight": 750,
+      "letterSpacingSp": -0.1,
+      "wdth": 75
+    },
+    "titleMedium": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 700,
+      "letterSpacingSp": 0.1
+    },
+    "titleSmall": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 700,
+      "letterSpacingSp": 0.1
+    },
+    "bodyLarge": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 400,
+      "letterSpacingSp": 0.15
+    },
+    "bodyMedium": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 400,
+      "letterSpacingSp": 0.2
+    },
+    "bodySmall": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 12,
+      "lineHeightSp": 16,
+      "weight": 400,
+      "letterSpacingSp": 0.3
+    },
+    "labelLarge": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 14,
+      "lineHeightSp": 20,
+      "weight": 700,
+      "letterSpacingSp": 0.1
+    },
+    "labelMedium": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 12,
+      "lineHeightSp": 16,
+      "weight": 700,
+      "letterSpacingSp": 0.4
+    },
+    "labelSmall": {
+      "font": "text",
+      "family": "Atkinson Hyperlegible Next",
+      "sizeSp": 12,
+      "lineHeightSp": 16,
+      "weight": 700,
+      "letterSpacingSp": 1.2
+    },
+    "numericTimer": {
+      "font": "numeric",
+      "family": "Atkinson Hyperlegible Mono",
+      "sizeSp": 56,
+      "lineHeightSp": 64,
+      "weight": 500,
+      "letterSpacingSp": 0
+    },
+    "numericLarge": {
+      "font": "numeric",
+      "family": "Atkinson Hyperlegible Mono",
+      "sizeSp": 16,
+      "lineHeightSp": 24,
+      "weight": 600,
+      "letterSpacingSp": 0
+    },
+    "numericSmall": {
+      "font": "numeric",
+      "family": "Atkinson Hyperlegible Mono",
+      "sizeSp": 12,
+      "lineHeightSp": 16,
+      "weight": 500,
+      "letterSpacingSp": 0
+    }
+  },
+  "shape": {
+    "none": {
+      "cornerDp": 0
+    },
+    "extraSmall": {
+      "cornerDp": 2
+    },
+    "small": {
+      "cornerDp": 3
+    },
+    "medium": {
+      "cornerDp": 4
+    },
+    "large": {
+      "cornerDp": 6
+    },
+    "extraLarge": {
+      "cornerDp": 8
+    },
+    "full": {
+      "cornerDp": 999
+    }
+  },
+  "component": {
+    "recordButtonDp": 72,
+    "recordButtonRingDp": 4,
+    "minTouchTargetDp": 48,
+    "meterHeightDp": 20,
+    "waveformBarDp": 3,
+    "waveformGapDp": 2,
+    "playheadDp": 2,
+    "faderCapDp": [
+      12,
+      22
+    ],
+    "faderTickEveryPct": 10,
+    "ledDp": 8,
+    "ruleStrongDp": 2,
+    "ruleDp": 1
+  }
+}

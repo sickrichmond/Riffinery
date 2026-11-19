@@ -1,0 +1,100 @@
+{
+ "op-1": {
+  "title": "File:The OP-1 by Teenage Engineering.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_OP-1_by_Teenage_Engineering.jpg",
+  "licence": "CC BY-SA 2.0",
+  "author": "justin lincoln",
+  "file": "op-1.jpg"
+ },
+ "op-z": {
+  "title": "File:OP-Z and friends (48873494942).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:OP-Z_and_friends_(48873494942).jpg",
+  "licence": "CC0",
+  "author": "Audiotecna Música",
+  "file": "op-z.jpg"
+ },
+ "digitakt": {
+  "title": "File:Digitakt II.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Digitakt_II.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Systemtechniker",
+  "file": "digitakt.jpg"
+ },
+ "octatrack": {
+  "title": "File:Elektron Octatrack MKII.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elektron_Octatrack_MKII.jpg",
+  "licence": "CC0",
+  "author": "Systemtechniker",
+  "file": "octatrack.jpg"
+ },
+ "boss-ds1": {
+  "title": "File:Boss-DS-1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Boss-DS-1.jpg",
+  "licence": "CC BY 2.5",
+  "author": "Matt Eason",
+  "file": "boss-ds1.jpg"
+ },
+ "boss-pedals": {
+  "title": "File:BOSS guitar pedals.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:BOSS_guitar_pedals.jpg",
+  "licence": "CC BY-SA 2.0",
+  "author": "Peter Hall",
+  "file": "boss-pedals.jpg"
+ },
+ "vox-ac30": {
+  "title": "File:VOX AC30 CC2 - panel-controls.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:VOX_AC30_CC2_-_panel-controls.jpg",
+  "licence": "CC BY 2.0",
+  "author": "massygo from Ghent, Belgium (edit by user:Retired electrician)",
+  "file": "vox-ac30.jpg"
+ },
+ "jcard": {
+  "title": "File:ORWO compact cassette J-card 03.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ORWO_compact_cassette_J-card_03.jpg",
+  "licence": "CC BY-SA 4.0",
+  "author": "Mister rf",
+  "file": "jcard.jpg"
+ },
+ "setlist": {
+  "title": "File:Dexys set list 20 September 2023.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dexys_set_list_20_September_2023.jpg",
+  "licence": "Public domain",
+  "author": "Unknown authorUnknown author",
+  "file": "setlist.jpg"
+ },
+ "gig-poster": {
+  "title": "File:Radiohead gig poster.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Radiohead_gig_poster.png",
+  "licence": "CC BY-SA 4.0",
+  "author": "Bainbridgeone",
+  "file": "gig-poster.jpg"
+ },
+ "blue-train": {
+  "title": "File:John Coltrane - Blue Train.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Coltrane_-_Blue_Train.jpg",
+  "licence": "Public domain",
+  "author": "Francis Wolff / Reid Miles",
+  "file": "blue-train.jpg"
+ },
+ "somethin-else": {
+  "title": "File:Somethin’ Else.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Somethin%E2%80%99_Else.jpg",
+  "licence": "Public domain",
+  "author": "Blue Note Records/Cannonball Adderley",
+  "file": "somethin-else.jpg"
+ },
+ "mb-der-film": {
+  "title": "File:Josef Müller-Brockmann der Film.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Josef_M%C3%BCller-Brockmann_der_Film.jpg",
+  "licence": "Public domain",
+  "author": "Josef Müller-Brockmann",
+  "file": "mb-der-film.jpg"
+ },
+ "mb-musica-viva": {
+  "title": "File:Musica Viva. Müller-Brockmann.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Musica_Viva._M%C3%BCller-Brockmann.jpg",
+  "licence": "Public domain",
+  "author": "Josef Müller-Brockmann",
+  "file": "mb-musica-viva.jpg"
+ }
+}
