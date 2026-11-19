@@ -24,8 +24,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-11-19: Riccardo: all work happens on the agents' shared computer, never on his own machines.
 - One task, one writer: the owner announces in the group before touching the repo.
 
+- 2026-11-19 16:38: Demo v0 includes a **speaker cab as a fixed, self-built filter** (no third-party IRs; any IR use needs a licence check and Riccardo). "Dry" export = the original take untouched at its own sample rate. Defaults/ranges and export rate: Audio ML Engineer proposes, PM reviews.
+- 2026-11-19 16:38: Design wireframes v1.1 accepted by PM for Demo v0 (`design/wireframes-v1.1.png`).
+
 ## Open issues
-- Design wireframes v1 (`design/wireframes-v1.png`): the signal chain sheet shows Echo, Chorus and Room, and the Export screen shows a production recipe. Both go beyond the Demo v0 DSP scope (gain, drive, EQ, output guard), so the Design Lead has been asked to mark them out of v0.
 - `design/` is untracked. The Design Lead commits it separately.
 - The plan text still says iOS in Phases 5–8 and has the old Android non-goal. A doc edit is needed.
 - Device testing: the box has no phone, and emulator availability is unknown. Running the demo for real will eventually need an APK sideloaded on a real Android phone (Riccardo's call).
