@@ -18,6 +18,8 @@ Audio, recording, file import, DSP, ML, navigation and extra screens, any Gradle
 - `./gradlew test` passes.
 - `aapt2 dump badging` (or `apkanalyzer`) shows the package name, `minSdk` and `targetSdk`.
 - Report whether an emulator can boot on the box (KVM yes or no). Don't fake a device run.
+- **A screenshot of the screen, posted in the group chat** (Riccardo's request). Use an emulator if one boots. Otherwise use a JVM-rendered Compose screenshot (Roborazzi or Paparazzi) and say which you used.
+- Installing the JDK and Android SDK on the box is approved, since they're free tools. List every licence you accepted.
 - Exactly one commit scoped to `apps/android/` (plus `.gitignore` additions for build outputs), and `git status` is clean afterwards.
 
 Report using the plan's template, then STOP.
