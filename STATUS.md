@@ -75,3 +75,7 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Next: A2b (Android Lead, waiting on Audio ML clips), then v5 build task (theme, log waveform + test, custom knobs + TalkBack, DSEG7 rename, emulator 200% + launcher masks, re-render with A2b clip).
 - A2b criteria revised: meter vs saved WAV within 1 dB; clipped clip latches in detector unit test; source-vs-saved gap and emulator latch reported as measurements, no pass/fail.
 - Untracked root LICENSES.md + scripts/ — owner to commit or remove.
+
+## 2026-11-19 20:40 — A2b Audio ML half ACCEPTED (2bc92d2)
+- 5 Freesound phone clips (lossy HQ previews, uploader-processed); licences re-checked by PM (2x CC BY 4.0, 3x CC0); SHA256 OK; analysis rerun byte-identical (needs venv with soundfile). Shared clip = alomsound "Acoustic Guitar G-D-C" (CC BY 4.0).
+- Android Lead half running against revised criteria; detector JVM test on local clipped WAVs (skip if missing, report it ran: 24,822 and 32 runs).
