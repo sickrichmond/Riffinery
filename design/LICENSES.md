@@ -37,6 +37,17 @@ Glyph notes: DSEG7 has no accented letters, no typographic minus (U+2212), plus,
 ## Considered and rejected for licence reasons
 - **Fontshare "Closed Source" fonts (ITF Free Font License v2.0, 17 Aug 2026)**: app embedding is allowed, but the licence forbids subsetting, format conversion and modification, and it is terminable by ITF (https://www.fontshare.com/licenses/itf-ffl). That's a poor fit for an APK that may need subset fonts, and it isn't OFL, which the Android Lead requires. None was used.
 
+## Audio used as visual data (v5.1, A2b)
+
+Used as visual data only, no audio shipped and no audio committed. The mockups' waveforms, timers, meter values and clip stamp are derived from these recordings (decoded from Freesound's HQ preview, played into the Android emulator mic and saved by the app; see `data/README.md` and `src/take_data_v5.py`).
+
+| Title | Author | Source | Licence | Used for |
+|---|---|---|---|---|
+| "Acoustic Guitar G-D-C" | alomsound | https://freesound.org/people/alomsound/sounds/765330/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | v5.1 clean frames (Record, Review, Sound, Tone) |
+| "Easy Soup" | Evandro.Meneses | https://freesound.org/people/Evandro.Meneses/sounds/854187/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | v5.1 clipped Record frame |
+
+Attribution text: "Acoustic Guitar G-D-C" by alomsound (https://freesound.org/people/alomsound/sounds/765330/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); "Easy Soup" by Evandro.Meneses (https://freesound.org/people/Evandro.Meneses/sounds/854187/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: decoded from Ogg Vorbis to float WAV, re-recorded through the emulator mic by the app; only peak and level numbers are used here.
+
 ## v5.1 (2026-11-19): what v5 actually renders
 
 v5 (Stompbox on blue: screens, overview, comparison, knob spec, brand sheet, logo sheet) uses **only Archivo and DSEG7 Classic Bold**, both listed above. Atkinson Hyperlegible Next and the other fonts above belong to earlier directions and are not embedded in any v5 page. Proof: `v5/fonts-rendered-sheets-v5.json`, made by `src/fonts_proof_v5.py`, lists the fonts Chrome drew each page with (DevTools `CSS.getPlatformFontsForNode`): Archivo and DSEG7 Classic only. The v4 column of `v5/compare-v4-v5.png` is a picture of the v4 screens. For the APK, ship Archivo and a renamed DSEG7 subset (Reserved Font Name), each with its `OFL.txt`.

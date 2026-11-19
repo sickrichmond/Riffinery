@@ -5,8 +5,8 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 2276,
-   "DSEG7 Classic": 88
+   "Archivo SemiBold": 3383,
+   "DSEG7 Classic": 104
   }
  },
  "v5/mockups-v5-fs2.html": {
@@ -15,8 +15,8 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 2321,
-   "DSEG7 Classic": 88
+   "Archivo SemiBold": 3432,
+   "DSEG7 Classic": 104
   }
  },
  "v5/overview-v5.html": {
@@ -25,7 +25,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 2688
+   "Archivo SemiBold": 5142
   }
  },
  "v5/compare-v4-v5.html": {
@@ -34,7 +34,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 1572
+   "Archivo SemiBold": 1880
   }
  },
  "v5/knob-spec-v5.html": {
@@ -53,7 +53,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 5640,
+   "Archivo SemiBold": 6088,
    "DSEG7 Classic": 39
   }
  },

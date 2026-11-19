@@ -65,7 +65,7 @@ Only a light scheme exists so far. The dark scheme is still to design.
 
   The meter is drawn as 40 segments of 1.5 dB, with ticks at −60/−48/−36/−24/−12/−6/0. At 200 %, −48 and −6 are hidden.
 
-  The value shown, −17.8 dBFS, is the take's real 20 ms peak at 0:07.
+  Since v5.1 (A2b) the values come from real app takes; see "v5.1 A2b real takes" below.
 - **Waveform:** a 48 dB log display. The team agreed to change `Waveform.kt` to match, not the mockups.
 - **No "Coming later" rows** and no "Later: presets" line.
 - **Knob interaction spec:** see `v5/knob-spec-v5.png`, which has the same rules as `visual-language-v4.md` §3.
@@ -102,8 +102,8 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
 - It has **not** been checked on the emulator, because there's no adb or emulator on the design box. The Android Lead should do that check in the build task.
 
 ## Still illustrative or unverified
-- The take is the synthetic A2 emulator signal. A licensed real recording may replace it once the PM scopes that.
-- The take has 0 clip events, so the "Clipped at 0:04" state and the clip markers are illustrative.
+- The Toned waveform is the same strum take, captioned "illustrative until A4 DSP exists".
+- The clean frames are emulator takes of a phone recording played into the emulator mic, not a recording made on a real phone.
 - The knob haptic constants and TalkBack behaviour are not checked on a device.
 - No device renders yet.
 
@@ -134,8 +134,24 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
    - Frame captions (outside the phone) are sentence case now; the hint row on Record has 6 dp vertical padding.
 5. **Brand sheet:** the sample screens (now Record, Sound and Tone) sit in phone frames that clip to the 360 × 776 dp screen, so Stop and Export read as inside the phone.
 
-**Impeccable after v5.1** (`v5/impeccable-v5.json`, 7 flags per file, both files the same):
+**Impeccable after v5.1 A2b** (`v5/impeccable-v5.json`, 5 flags per file, both files the same; the two tight-leading flags went away when the frame captions moved to 1.4 line height):
 - low-contrast 1.5:1 #2c323f on #0c1220: the ghost segments, a documented exception above.
 - repeating-stripes-gradient (advisory): the meter hatch, kept because it carries meaning.
 - cramped-padding × 3 "screen … flush on bottom": the screen's last child (gesture bar / footer blocks) meets the phone's bottom edge by design.
-- tight-leading × 2 (1.2×): single-line caps labels and tags; no multi-line body text uses 1.2.
+
+## v5.1 A2b real takes (PM, 19 Nov evening)
+
+The synthetic A2 take is gone from v5: `src/build_mockups_v5.py` no longer reads `take-v4.json`. All values come from `src/take_data_v5.py`, which reads the WAVs the app saved on the emulator (audio stays local in `/workspace/riffinery-shots/a2b/`, never committed) and writes only derived numbers to `take-v5-strum.json` and `take-v5-clipped.json`. It uses the app's own rules: meter = peak of each 20 ms buffer (rate/50 samples), dBFS, floor −60 (`TakeRecorder`/`peakDbfs`); timer = floor(frames written / rate) after that buffer (`formatMinSec`); clip = first sample of ≥ 3 consecutive samples with |x| ≥ 0.99 on the mono signal the app wrote (`ClipDetector`, `CHANNEL_IN_MONO`).
+
+**Clean state (Record, Review, Sound, Tone, 1x and 200 %):** "Acoustic Guitar G-D-C" by alomsound, app take `strum/measure/take_20261119_210850.wav`: 2024640 frames at 48000 Hz = **42.18 s, shown as 0:42**; 0 clip events in the WAV and in the sidecar.
+- Record: timer **0:12** and meter **-8.41 dBFS** from the same buffer #600 (12.00–12.02 s). No clip light; the too-loud zone stays hatched and unlit, its label is "too loud zone" in the secondary display colour. TalkBack: "Input level -8 dB".
+- Review: no clip markers, and **the "Too loud in places" card is omitted**. v1.2 shows that card only "if detected" and has no clean-state card copy, so nothing replaces it. Position 0:13 of 0:42.
+- Sound and Tone: position 0:21 of 0:42. **Toned waveform: the same take's peaks, captioned "Toned waveform illustrative until A4 DSP exists"** on the frame. No gain stand-in and no invented distortion shape.
+- Waveforms: 48 dB log display; each of the 96 bars is the max |sample| over its 1/96 of the take (the max of its per-pixel peaks). The first ~4 s are the real lead-in before the clip was played into the emulator mic.
+
+**Clipped Record frame ("from app capture (emulator)"):** "Easy Soup" by Evandro.Meneses, app take `clipped/screens/take_20261119_212223.wav` (231.48 s).
+- Clip stamp verified from the WAV with the app rule: first clip at sample 621524 = **12.948 s take time → "Clipped at 0:12"**. The WAV gives 28 events, identical to the sidecar's 28. (0:08 is source time; the take has about 4 s of lead-in.)
+- Timer **0:13** and meter **-2.26 dBFS** from buffer #661 (13.22–13.24 s), the buffer the A2b analysis matched to the real screenshot `clipped/screens/frames/f0000_at9.30s.png` (which shows 0:13, "Clipped at 0:12" and the lit zone; its bar reads −3.01 dB from the fill).
+- The latch, the solid too-loud zone and the "too loud zone, lit" label appear only on this frame.
+
+Credits for both clips: `LICENSES.md` (design) and the overview footer.

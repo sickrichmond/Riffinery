@@ -19,3 +19,10 @@ logo/reference/*.webp
 # renders that show real store icons next to our marks
 logo/*/compare_real_apps.png
 overview-logo-v3.png
+
+# audio never goes in git (A2b clips stay local)
+*.wav
+*.ogg
+*.flac
+*.mp3
+*.m4a

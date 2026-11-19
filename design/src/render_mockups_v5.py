@@ -32,7 +32,7 @@ TPORT = r"""(id)=>{const s=document.getElementById(id),R=s.getBoundingClientRect
   playSize:[parts.playPause.offsetWidth,parts.playPause.offsetHeight],visibleAtTop:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]))};
  if(sc){sc.scrollTop=sc.scrollHeight;res.visibleAtEnd=Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]));sc.scrollTop=0}return res}"""
 GHOST = r"""(id)=>[...document.getElementById(id).querySelectorAll('.seg .g')].map(g=>({t:g.textContent,hidden:!!g.closest('[aria-hidden=true]'),fg:getComputedStyle(g).color}))"""
-SCR = ["record", "review", "sound", "tone"]
+SCR = ["record", "review", "sound", "tone", "record-clipped"]
 def hx(c): v = [int(float(x)) for x in re.findall(r"[\d.]+", c)[:3]]; return "#%02X%02X%02X" % tuple(v)
 def platform_fonts(pg):
     """Every element under .wrap -> the platform fonts Chrome actually used to draw its text (CDP), summed by family."""
@@ -88,7 +88,7 @@ def main():
     lm = [r for r in rows if r[2].startswith("Level-matched")]
     gh_pairs = sorted({(g[3], P5.SCHEME["display"].upper()) for g in ghosts})
     md = ["# v5.1 rendered contrast audit (src/render_mockups_v5.py)", "",
-          f"Text nodes checked: {len(rows)} (4 screens × 1x/200 %). Distinct fg/bg pairs: {len(uniq)}. Failing among checked text: {len(fails)}. Text in teal/tangerine/meter colours: {len(wv)}.",
+          f"Text nodes checked: {len(rows)} (5 frames × 1x/200 %: Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: {len(uniq)}. Failing among checked text: {len(fails)}. Text in teal/tangerine/meter colours: {len(wv)}.",
           f"\"Level-matched\" label: {', '.join(f'{r[3]} on {r[4]} = {r[5]}:1 ({'1x' if r[1]==1 else '200 %'}, {r[0]})' for r in lm) or 'NOT FOUND'}.", "",
           "## Exception: decorative ghost segments (not counted above)", "",
           f"The unlit \"8\" segments behind every DSEG7 readout are drawn in {', '.join(f'{a} on {b} = {ratio(a, b):.2f}:1' for a, b in gh_pairs)}. "

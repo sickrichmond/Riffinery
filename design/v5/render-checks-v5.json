@@ -186,13 +186,27 @@
    }
   ]
  },
+ "v5-record-clipped": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "chain_gaps": []
+ },
  "v5-record-fs200": {
   "overflowX": [],
   "overlap": [],
   "clipped": [],
   "small": [],
-  "h": 927,
-  "sh": 927,
+  "h": 883,
+  "sh": 883,
   "overflowY": false,
   "fonts": [
    "Archivo",
@@ -205,8 +219,8 @@
   "overlap": [],
   "clipped": [],
   "small": [],
-  "h": 944,
-  "sh": 944,
+  "h": 776,
+  "sh": 776,
   "overflowY": false,
   "fonts": [
    "Archivo",
@@ -381,6 +395,20 @@
   "h": 776,
   "sh": 776,
   "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-record-clipped-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 927,
+  "sh": 927,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
   "chain_gaps": []
  }
 }

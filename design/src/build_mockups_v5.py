@@ -18,18 +18,61 @@ B.FONTS[:] = [f for f in B.FONTS if f[0] in ("Archivo", "DSEG7")]
 def base5():
     h = B.BASE().replace("'Atkinson Hyperlegible Next'", "'Archivo'"); assert "Atkinson" not in h
     c = "letter-spacing:1px;text-transform:uppercase}"; assert c in h      # frame captions (outside the phone): sentence case, no tracking
-    return h.replace(c, "letter-spacing:0}")
+    h = h.replace(c, "letter-spacing:0}"); f = "font:700 13px/1.2 'Archivo'"; assert f in h
+    return h.replace(f, "font:700 13px/1.4 'Archivo'")   # captions now wrap to two lines (take sources)
 # v5.1: the warning label loses its hazard-tape stripe (decoration only). The meter's hatched too-loud zone stays: it is the non-colour cue for that zone.
 TAPE = "background-image:repeating-linear-gradient(-45deg,var(--on-label) 0 4px,transparent 4px 9px);background-size:100% 6px;background-repeat:no-repeat;background-position:0 0;padding-top:14px"
 def css_st5(): h = B.CSS_ST(); assert TAPE in h; return h.replace(TAPE, "")
 VER = "v5.1"
 def vars5(): return ";".join(f"--{B.kebab(a)}:{v}" for a, v in P5.SCHEME.items())
 
-def record():
-    h = B.st_record()
+# ---- v5.1 take data: the A2b real takes saved by the app (take_data_v5.py). The synthetic A2 take (take-v4.json) is no longer used by v5.
+import json
+TS = json.loads((D / "take-v5-strum.json").read_text()); TC = json.loads((D / "take-v5-clipped.json").read_text())
+B.TK = {"peaks_96": TS["peaks_96"], "duration_s": TS["duration_s"], "hot_regions_s": [], "meter_20ms_dbfs": TS["meter_20ms_dbfs"]}
+B.DUR = TS["duration_s"]; B.REG = []          # strum: 0 clip events -> no clip markers on the waveforms
+B.CLIP_T = None; B.REC_T = TS["record"]["timer"]; B.REC_LEVEL = TS["record"]["meter_dbfs"]
+assert TS["clips_s"] == [] and TS["duration_mss"] == B.mss(B.DUR)
+
+def _record(timer, level, clip_stamp):
+    """Record in the built app's terms: timer + meter from the same 20 ms buffer; the latch only when a real clip latched."""
+    lit = clip_stamp is not None
+    latch = f'<button class="latch" aria-label="Clipped at {clip_stamp}, tap to clear"><i class="led on"></i>Clipped at {clip_stamp}</button>' if lit else ""
+    zone = f'<span class="hot">too loud zone, lit {B.ic("down", 14)}</span>' if lit else '<span class="zl">too loud zone</span>'
+    aria = f"Input level {int(level)} dB" + (", too loud zone lit" if lit else "")
+    h = f'''{B.status("on-label")}
+<div class="lbl strip">{B.ic("info", 18)}<div><b>{B.COPY["banner_b"]}</b> {B.COPY["banner"]}</div></div>
+<div class="body">
+ <div class="row hd"><span class="caps">New take</span><span class="caps r">Riffinery · R-1</span></div>
+ <div class="disp rec">
+   <div class="row"><span class="ledw"><i class="led on"></i>Recording</span>{latch}</div>
+   <div class="timer">{B.seg7(timer)}</div>
+   <div class="ml"><span>Input level</span>{zone}</div>
+   <div class="ladder" role="img" aria-label="{aria}">{"".join(f'<i class="{c}"></i>' for c in B.seg_classes(level, latched=lit))}</div>
+   {B.mscale()}
+ </div>
+ <div class="hint">{B.ic("fork", 18)}<span>{B.COPY["hint"]}</span><button class="x" aria-label="Dismiss hint">{B.ic("close", 18)}</button></div>
+ <div class="foot">
+   <div class="fl"><span class="caps">Footswitch</span><span class="big">Stop</span></div>
+   <button class="fsw rec" aria-label="Stop recording"><span class="sq"></span></button>
+ </div>
+</div>{B.gesture()}'''
     assert "knob" not in h and "Tone" not in h   # records dry first: nothing on Record suggests monitoring through the amp
     return h
-def review(): return B.st_review()
+def record(): return _record(TS["record"]["timer"], TS["record"]["meter_dbfs"], None)
+def record_clipped(): return _record(TC["record"]["timer"], TC["record"]["meter_dbfs"], TC["clip_stamp"])
+def review():
+    """Clean take: no clip markers and no 'Too loud in places' card (v1.2 shows that card only if clipping is detected; it has no clean-state card)."""
+    D_, P_ = B.DUR, B.POS_REV
+    return f'''{B.status()}
+<div class="body">
+ <div class="row hd2"><h1 class="t1">Take 3</h1><span class="caps tag">{B.ic("raw", 16)} Original · untouched</span></div>
+ <div class="disp wv">{B.bars(B.TK["peaks_96"], 360, 200, "hollow", P_)}
+   <div class="row tm"><span class="pos">{B.seg7(B.mss(P_ * D_))}</span><span class="dur">{B.mss(D_)}</span></div></div>
+ <div class="row tr"><button class="fsw sm" aria-label="Play">{B.ic("play", 26)}</button></div>
+ <p class="nxt">{B.COPY["nxt"]}</p>
+ <div class="foot2"><button class="tb">Re-record</button><button class="blk pri">Apply tone{B.ic("chain", 22)}</button></div>
+</div>{B.gesture()}'''
 def sound():
     h = B.st_sound()
     # review fix: no value-only mini knobs; the preset block (label, name, summary, chevron) is one 48 dp button that opens Tone
@@ -63,7 +106,12 @@ def tone():
     a = '<div class="body tone">'; i = h.index(a) + len(a)
     end = h.rindex('</div><div class="gest">')
     return h[:i] + '\n <div class="tscroll">' + h[i:end] + ' </div>\n ' + transport() + '\n' + h[end:]
-SCREENS = [("record", record, ""), ("review", review, ""), ("sound", sound, " · Drive 3 is a placeholder default until the A4 brief"), ("tone", tone, " · transport pinned · knob ranges and Drive default 3 are placeholders until the A4 brief")]
+_r, _c = TS["record"], TC["record"]
+SCREENS = [("record", record, f" · clean · strum (alomsound) at {_r['timer']}: 20 ms buffer {_r['buffer_span_s'][0]:.2f}–{_r['buffer_span_s'][1]:.2f} s, peak {_r['meter_dbfs']:.2f} dBFS".replace("-", "−")),
+           ("review", review, f" · strum, 0 clips: no warning card · at {B.mss(B.POS_REV * B.DUR)} of {B.mss(B.DUR)}"),
+           ("sound", sound, f" · at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · Toned waveform illustrative until A4 DSP exists (same take) · Drive 3 is a placeholder default until the A4 brief"),
+           ("tone", tone, f" · transport pinned, at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · knob ranges and Drive default 3 are placeholders until the A4 brief"),
+           ("record-clipped", record_clipped, f" · clipped · from app capture (emulator) · Easy Soup (Evandro.Meneses) at {_c['timer']}: 20 ms buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, peak {_c['meter_dbfs']:.2f} dBFS; first clip {TC['first_clip_s']:.3f} s".replace("-", "−"))]
 
 CSS5 = lambda S: f"""
 .d-stompbox .abl{{color:var(--ab-off)}}.d-stompbox .abl.on{{color:var(--ab-on)}}
@@ -84,7 +132,7 @@ CSS5 = lambda S: f"""
 .d-stompbox .tpd{{flex:1;min-width:0;padding:8px 0}}.d-stompbox .tpd .tm{{padding:0 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}}
 .d-stompbox .tport .ab{{padding:2px 0 0;min-height:48px}}
 .d-stompbox .tptags{{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}}.d-stompbox .tptags .stamp{{color:var(--stamp);border-color:var(--stamp)}}
-.d-stompbox .hint{{padding:6px 4px 6px 16px}}
+.d-stompbox .hint{{padding:6px 4px 6px 16px}}.d-stompbox .zl{{color:var(--on-display-variant)}}
 .d-stompbox .tpb{{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}}
 """
 
