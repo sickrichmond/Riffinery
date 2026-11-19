@@ -27,6 +27,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-11-19 16:38: Demo v0 includes a **speaker cab as a fixed, self-built filter** (no third-party IRs; any IR use needs a licence check and Riccardo). "Dry" export = the original take untouched at its own sample rate. Defaults/ranges and export rate: Audio ML Engineer proposes, PM reviews.
 - 2026-11-19 16:38: Design wireframes v1.1 accepted by PM for Demo v0 (`design/wireframes-v1.1.png`).
 
+- 2026-11-19 16:40: Demo DSP acceptance additions: A/B is loudness-matched on playback only (exports not matched); toned and dry exports have identical length and zero offset (sample-aligned test); export at take's native rate, 24-bit PCM WAV, no resampling in the DSP demo. Provisional ranges from Audio ML Engineer (16:38 chat) go into the A4 brief.
+
 ## Open issues
 - `design/` is untracked. The Design Lead commits it separately.
 - The plan text still says iOS in Phases 5–8 and has the old Android non-goal. A doc edit is needed.
