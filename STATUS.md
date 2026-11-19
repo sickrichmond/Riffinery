@@ -86,3 +86,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Open: rig scripts live in /tmp (move into riffinery-shots/a2b/scripts); Easy Soup measure take has ~0.75 s of zero gaps above the int16 baseline (possible dropouts) — re-check on real phone. Real-phone mic take still open pre-release.
 - Shared-box change by Android Lead: setfacl on /dev/kvm (non-persistent). Rule: ask PM before changing shared-system permissions.
 - V5B (tasks/TASK_V5B.md): v5 theme on Record + Review + launcher icon only; Sound/Tone/knobs stay out until A4/A5.
+- 21:40: v5.1 re-render (92ef761) ACCEPTED by PM. PM checked: strum take 42.18 s, 0 clip runs; the buffer at 12.00 s peaks at −8.41 dBFS; Easy Soup has 28 clip runs, first at 12.948 s ("Clipped at 0:12"); both uploader pages confirm phone recordings. Rule carried into V5B: once a clip latches, the whole too-loud zone stays lit (in the mockup a −2.26 dBFS buffer lights the top segment).
