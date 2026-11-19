@@ -3,7 +3,7 @@
 _Last updated: 2026-11-19 16:35 (Europe/Rome)_
 
 ## Current phase / task
-- **Android demo track, Task A1: Android app skeleton.** Brief: `tasks/TASK_A1.md`. Owner: Android Lead. Assigned 16:35.
+- **A1 accepted by PM, 16:45** (commit `fadb77a`). **Waiting for Riccardo's go/no-go on A2** (recording).
 
 ## Design track
 - **V1 Visual language** (Design Lead, assigned 16:43): pastel + vibrant palette, non-"AI-app" open-licensed fonts, design skills installed. Brief: `tasks/TASK_V1.md`. Riccardo picks the final pairing.
@@ -18,6 +18,7 @@ Demo = an honest DSP-only Android app: import or record, play, apply an amp-styl
 Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds A2–A5.
 
 ## Done
+- **A1 Android skeleton** (Android Lead, `fadb77a`). PM reproduced it in a clean clone at 16:44: `assembleDebug` + `test` exit 0, APK 9.4 MB, package `com.riffinery.app`, minSdk 26 / targetSdk 35, 2 JVM tests with 0 failures. The emulator (AVD `rf34`, API 34, KVM) boots, and the Android Lead's log shows the Compose UI test passing. Screenshot: `/workspace/riffinery-shots/a1_emulator_home.png`. Process notes: the raw report and screenshot weren't posted in chat by the owner, and `sdkmanager --licenses` was piped `yes`, accepting all 8 SDK licences; the 7 unneeded ones were deleted straight away and nothing was installed under them (disclosed in `apps/android/README.md`).
 - **Phase 0 / Task 0.1** (Audio ML Engineer, commit `be71d70`). PM reproduced it in a fresh clone with Python 3.11 at 16:33: install exit 0, `--help` exit 0, `pytest` 3 passed, no runtime dependencies. Accepted by PM.
 
 ## Decisions
