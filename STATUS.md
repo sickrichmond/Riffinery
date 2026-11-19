@@ -69,3 +69,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - v5.1 required: (1) Tone needs transport + Level-matched Original/Toned; (2) chain labels collide ("SPEAKER EQ"); (3) undeclared Atkinson Hyperlegible Next font: declare+license or drop; (4) audit flags 1.5:1 text (unlit segments?) and repeating stripes, contradicting "0 failures"; (5) remove decorative knob dots on Sound; (6) brand sheet sample-screen buttons outside frames.
 - Then: build task for Android Lead (theme, log waveform + test, custom knobs + TalkBack, DSEG rename, emulator 200% + launcher masks).
 - History purge of 548d4c6/60d5f02 before any remote push (repo local only).
+
+## 2026-11-19 20:30 — v5.1 ACCEPTED (e6569da, after fda8ea3)
+- All 6 PM fixes + Guitarist's 3 (Drive default 3, 0.5 steps, Edit-tone row) verified. Fonts proof: Archivo + DSEG7 only. Ghost segments = decorative exception; meter hatch kept as non-colour cue.
+- Next: A2b (Android Lead, waiting on Audio ML clips), then v5 build task (theme, log waveform + test, custom knobs + TalkBack, DSEG7 rename, emulator 200% + launcher masks, re-render with A2b clip).
+- A2b criteria revised: meter vs saved WAV within 1 dB; clipped clip latches in detector unit test; source-vs-saved gap and emulator latch reported as measurements, no pass/fail.
+- Untracked root LICENSES.md + scripts/ — owner to commit or remove.
