@@ -26,6 +26,8 @@ DONT = [("Mark in teal or tangerine", f'<div class="ic" style="background:{S["pr
 DO = [("Crimson icon, blue mark", f'<div class="ic" style="background:{S["primary"]}"><img src="{svgsrc(L / "ic_launcher_foreground.svg")}"></div>', "6.17:1, reads on light and dark wallpapers."),
       ("Times in DSEG7", f'<div class="ic" style="background:{S["display"]};color:{S["onDisplay"]};font:400 26px/72px DSEG7;text-align:center;width:150px">0:07</div>', "Pedal display voice."),
       ("Cream label for warnings", f'<div class="ic" style="background:{S["label"]};color:{S["onLabel"]};font:700 12px/1.25 Archivo;padding:10px;width:150px;text-align:left">Too loud in places</div>', "Ink on cream, 14+:1.")]
+def phone(name):   # v5.1: each sample sits in a device frame that clips to the 360 x 776 dp screen, so nothing reads as outside the phone
+    return f'<figure class="phone"><img src="data:image/png;base64,{b64(D / f"v5/mockups-v5-{name}.png")}" width="360" height="776" alt=""><figcaption>{name} · 1x</figcaption></figure>'
 def card(t, art, n, ok): return f'<div class="dd {"ok" if ok else "no"}">{art}<b>{"Do" if ok else "Don’t"}: {t}</b><span>{n}</span></div>'
 html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{F}*{{box-sizing:border-box}}body{{margin:0;width:1600px;background:{S['surface']};color:{S['onSurface']};font-family:'Archivo'}}
 .pg{{padding:40px 44px}}h1{{font:800 72px/0.9 'Archivo';font-stretch:72%;margin:0}}h2{{font:800 26px/1 'Archivo';font-stretch:80%;margin:0 0 12px}}p{{font-size:15px;line-height:1.4;margin:6px 0;max-width:1400px}}
@@ -36,8 +38,9 @@ html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{F}*{{box-siz
 .g{{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}}.c{{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600}}
 .dds{{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}}.dd{{display:flex;flex-direction:column;gap:5px;font-size:12.5px;padding-top:8px;border-top:4px solid}}.dd.ok{{border-color:{S['onSurface']}}}.dd.no{{border-color:{S['record']}}}
 .dd b{{font-size:14px}}.ic{{width:72px;height:72px;display:flex;align-items:center;justify-content:center;overflow:hidden}}.ic img{{width:72px;height:72px}}
-.sample{{display:flex;gap:30px;align-items:flex-start}}</style></head><body><div class="pg">
-<h1>Riffinery · brand v5</h1><p>The phone is the pedal: a pale-blue enclosure, a black seven-segment display window for the take, a cream warning label, crimson for the one forward action and record red for recording. Flat colour fields, tiny exact labels, nothing glossy.</p>
+code{{font-family:'Archivo';font-weight:600;font-stretch:87%;background:{S['surfaceContainerHigh']};padding:0 3px}}.sample{{display:flex;gap:36px;align-items:flex-start;margin-top:12px}}.phone{{margin:0;display:flex;flex-direction:column;gap:8px;font:700 12px/1 'Archivo'}}
+.phone img{{display:block;width:360px;height:776px;object-fit:cover;object-position:top;border:10px solid {S['onSurface']};border-radius:34px;box-sizing:content-box;background:{S['surface']};overflow:hidden}}</style></head><body><div class="pg">
+<h1>Riffinery · brand v5.1</h1><p>The phone is the pedal: a pale-blue enclosure, a black seven-segment display window for the take, a cream warning label, crimson for the one forward action and record red for recording. Flat colour fields, tiny exact labels, nothing glossy.</p>
 <div class="sec"><h2>Palette · roles and contrast</h2><div class="grid">{sw}</div><p>Text pairs ≥ 4.5:1, UI ≥ 3:1, checked by <code>src/palette_v5.py</code> (34 pairs, 0 failing; lowest text 5.88:1, lowest UI 4.24:1). Teal and tangerine never carry text.</p></div>
 <div class="sec two"><div><h2>Type</h2><div class="ty">
  <div><em>DSEG7 Classic Bold · numerals only (timer, times)</em><span style="font:400 64px/1 DSEG7">0:07</span><span style="font:400 28px/1 DSEG7">0:03 0:09</span></div>
@@ -51,8 +54,7 @@ html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{F}*{{box-siz
  <img src="{svgsrc(L / 'wordmark_lockup_dark.svg')}" height="90" style="margin-top:8px"></div></div>
 <div class="sec"><h2>Icon at its sizes</h2><div class="g">{icons}<div class="c"><img src="data:image/png;base64,{b64(L / 'launcher_48dp_light.png')}" width="400"><span>launcher, light</span></div><div class="c"><img src="data:image/png;base64,{b64(L / 'launcher_48dp_dark.png')}" width="400"><span>launcher, dark (themed icon = mono layer)</span></div></div></div>
 <div class="sec"><h2>Do · don’t</h2><div class="dds">{"".join(card(*d, True) for d in DO)}{"".join(card(*d, False) for d in DONT)}</div></div>
-<div class="sec"><h2>Sample screen</h2><div class="sample"><img src="data:image/png;base64,{b64(D / 'v5/mockups-v5-sound.png')}" width="360"><img src="data:image/png;base64,{b64(D / 'v5/mockups-v5-record.png')}" width="360">
- <p style="max-width:520px">Sound and Record at 360 × 776 dp. The waveform is the hero on Sound (48 dB log display, Original hollow / Toned filled), the meter and timer are the hero on Record (−60 to 0 dBFS, 20 ms peak). One forward action per screen, as a crimson block bottom-right.</p></div></div>
+<div class="sec"><h2>Sample screen</h2><p style="max-width:1400px">Record, Sound and Tone at 360 × 776 dp, each inside its phone frame. The meter and timer are the hero on Record (−60 to 0 dBFS, 20 ms peak). The waveform is the hero on Sound (48 dB log display, Original hollow / Toned filled). Tone keeps listening in reach: a transport pinned to the bottom with play/pause, position, the Original/Toned switch with its Level-matched tag and the AMP-SIM PREVIEW stamp. One forward action per screen, as a crimson block bottom-right.</p><div class="sample">{phone('record')}{phone('sound')}{phone('tone')}</div></div>
 </div></body></html>"""
 (D / "brand-v5.html").write_text(html, encoding="utf-8")
 with sync_playwright() as p:

@@ -32,10 +32,10 @@ table{{border-collapse:collapse;font-size:12px;width:100%}}td{{white-space:nowra
 .hz{{position:absolute;top:0;font:800 11px/1 'Archivo';letter-spacing:1px;transform:translateX(-50%);white-space:nowrap}}
 .say{{border-left:4px solid {S['onSurface']};padding:6px 10px;margin:8px 0;font-size:14px;line-height:1.35;background:{S['surfaceContainerLow']}}}.say b{{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;display:block}}
 .kbd{{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}}.kbd span{{border:1.5px solid {S['onSurface']};text-align:center;padding:7px 0;font:700 15px/1 'Archivo'}}
-.foot{{font-size:13px;line-height:1.4;margin-top:16px;max-width:1400px;color:{S['onSurfaceVariant']}}}
+code{{font-family:'Archivo';font-weight:600;font-stretch:87%;background:{S['surfaceContainerHigh']};padding:0 3px}}.foot{{font-size:13px;line-height:1.4;margin-top:16px;max-width:1400px;color:{S['onSurfaceVariant']}}}
 </style></head><body><div class="pg">
-<h1>Knob interaction spec · v5</h1>
-<p class="lead">This sheet applies to every Tone knob in v5 (Stompbox on blue). The Sound screen has no knobs: its preset row is one “Edit tone” button that opens Tone. <b>Ranges, steps and the Drive default are placeholders until the A4 brief</b> (gain ±12 dB, drive 0–10 in 0.5 steps with default 3, EQ ±12 dB per band). Every knob is 8 dp per step: Gain and EQ sweep 192 dp, Drive (20 steps) 160 dp.</p>
+<h1>Knob interaction spec · v5.1</h1>
+<p class="lead">This sheet applies to every Tone knob in v5.1 (Stompbox on blue). At 200 % the Tone controls scroll above a pinned transport; a drag that starts on a knob is captured by the knob and may travel over the transport. The Sound screen has no knobs: its preset row is one “Edit tone” button that opens Tone. <b>Ranges, steps and the Drive default are placeholders until the A4 brief</b> (gain ±12 dB, drive 0–10 in 0.5 steps with default 3, EQ ±12 dB per band). Every knob is 8 dp per step: Gain and EQ sweep 192 dp, Drive (20 steps) 160 dp.</p>
 <div class="grid">
 
 <div class="p"><span class="n">1 · Anatomy and target</span><h2>48 dp minimum, notch at the default</h2>
@@ -72,7 +72,7 @@ table{{border-collapse:collapse;font-size:12px;width:100%}}td{{white-space:nowra
  <div style="position:absolute;left:0;top:0">{K(F('Mid'), 80, 'Mid', F('Mid', 1))}</div>
  <div class="fld" style="left:100px;top:18px">+1<i></i> <span style="font-size:15px">dB</span></div>
 </div>
-<div class="kbd" style="position:static;margin-bottom:12px"><span>1</span><span>2</span><span>3</span><span>⌫</span><span>4</span><span>5</span><span>6</span><span>±</span><span>7</span><span>8</span><span>9</span><span>Done</span><span></span><span>0</span><span>.</span><span></span></div>
+<div class="kbd" style="position:static;margin-bottom:12px"><span>1</span><span>2</span><span>3</span><span aria-label="Backspace"><svg width="22" height="15" viewBox="0 0 22 15" style="vertical-align:-2px"><path d="M7 1.5 H20.5 V13.5 H7 L1.5 7.5 Z M10.5 4.5 L16 10.5 M16 4.5 L10.5 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span>4</span><span>5</span><span>6</span><span>±</span><span>7</span><span>8</span><span>9</span><span>Done</span><span></span><span>0</span><span>.</span><span></span></div>
 <ul><li>A tap on the value opens the field at once. A tap on the knob opens it after the double-tap window (300 ms), so it doesn't fire when you double-tap to reset. The whole value is pre-selected.</li>
 <li>Numeric keyboard. For signed values (Gain, EQ) there is a ± key next to the field, because many number pads lack a minus sign.</li><li><b>Done</b> commits, rounding to the step and clamping to the range. A value out of range shows the limit (“Max +12 dB”) for 2 s. Back or a tap outside cancels.</li></ul></div>
 

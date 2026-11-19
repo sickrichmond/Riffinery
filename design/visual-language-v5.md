@@ -1,4 +1,6 @@
-# Riffinery v5 · Stompbox on blue
+# Riffinery v5.1 · Stompbox on blue
+
+_v5.1 (19 Nov): the PM accepted the v5 direction; the fixes are listed under "v5.1 changes" below. File names keep the v5 suffix (edited in place)._
 
 **Decision (Riccardo, 19 Nov):** "Keep the first design but put the background color of the second, update logo and brand identity accordingly with the colors."
 v5 therefore takes the v4 **Stompbox** layout, type and components and puts them on **Sleeve's pale-blue surface (#DCE9FF)**. The v4 files are untouched.
@@ -44,11 +46,11 @@ Everything else was re-derived around blue by `mix()` from the seeds (field #DCE
 | tick | (warm) | **#4C5463** | |
 | knob / pointer | ink / peach | **#0E1420 / #DCE9FF** | |
 
-**Contrast** (`contrast-v5.md`): 34 token pairs, 0 failing.
+**Contrast** (`contrast-v5.md`): 31 graded token pairs, 0 failing. Not graded: 2 ui-info surfaces and **1 decorative exception**, displayLine #2C323F on display #0C1220 = 1.46:1 (the ghost segments, see v5.1 changes).
 - Lowest text pair: white on record red, **5.88:1**. Next is the LED red on the display, 6.16:1.
 - Lowest UI pair: outline on surface, **4.24:1**. Next is meterHot on meterTrack, 4.41:1.
 
-**Rendered contrast** (`contrast-v5-rendered.md`): 152 text nodes across 4 screens at 1x and 200 %, 0 failing.
+**Rendered contrast** (`contrast-v5-rendered.md`): 162 checked text nodes across 4 screens at 1x and 200 %, 0 failing among them. The 8 ghost-segment readouts are listed as an explicit exception (aria-hidden, not checked as text), not counted as passes.
 - None of them is set in teal, tangerine or the meter colours.
 - The lowest rendered text is "Recording", #FF5A6A on #0C1220, **6.16:1**.
 - "Level-matched" measures #0E1420 on #DCE9FF, 15.04:1.
@@ -73,7 +75,7 @@ Only a light scheme exists so far. The dark scheme is still to design.
   - It appears as a boxed caps tag directly under the switch: #0E1420 on #DCE9FF, 15.04:1.
   - The rendered audit checks it at 1x and at 200 %.
   - It describes playback only. The PM's A5 note says A/B is loudness-matched on playback, and exports are not matched.
-- **The "AMP-SIM PREVIEW" stamp also appears on Tone**, under the title. It stays on Sound as before.
+- **The "AMP-SIM PREVIEW" stamp also appears on Tone**, in the pinned transport since v5.1 (it was under the title in v5). It stays on Sound as before.
 - **Sound has no knobs (Skeptical Guitarist review).** The row of small value-only knobs is gone. The plain-text summary stays: "Gain 0 dB · Drive 3 · Speaker · EQ Mid +1 · Guard".
   - The whole preset block (caps label, preset name, summary and chevron) is one `<button>` of at least 48 dp. It has the accessible label **"Edit tone"** and is described by the summary line, and it opens Tone.
   - The visible caps label now reads "EDIT TONE", so the spoken name matches what's on screen.
@@ -114,5 +116,26 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
   - Light: crimson mark and ink on blue (15.04:1).
   - Dark: blue mark and #EEF4FF on #0C1220 (15.26:1 and 16.94:1).
 - **Archivo vs DSEG7 for the wordmark:** Archivo wins. DSEG7 has no real lowercase, so "riffinery" reads as error-code segments. It also looks like a clock rather than a name and loses the descender rhythm. DSEG7 stays for numerals only (timer and times). The comparison is on the logo sheet.
-- **Brand sheet:** `brand-v5.png` (source `src/build_brand_v5.py`). It covers palette swatches with roles and contrast, type, the logo and clear space, the icon at 512 / 96 / 48 / 24, five don'ts and three do's, and Sound and Record as the sample screens.
-- **Detector:** the impeccable detector on `v5/mockups-v5-fs1.html` flags `--display-line` #2C323F on #0C1220 at 1.5:1. That colour is the unlit ghost segments behind the DSEG7 timer, which are decorative and carry no text, so it's intentionally low. The detector's other flags are padding and leading heuristics on the mockup frame. The tight-leading flag (1.2×) is on the single-line titles.
+- **Brand sheet:** `brand-v5.png` (source `src/build_brand_v5.py`). It covers palette swatches with roles and contrast, type, the logo and clear space, the icon at 512 / 96 / 48 / 24, five don'ts and three do's, and Record, Sound and Tone as sample screens, each in a phone frame (v5.1).
+- **Detector:** superseded by the v5.1 section below.
+
+## v5.1 changes (PM review, 19 Nov)
+
+1. **Tone has a listening transport.** Choice: **pinned to the bottom, controls scroll above it**, at both scales.
+   - Contents: play/pause footswitch (56 × 56 dp), the position and length in DSEG7 inside a small display window, the Original/Toned switch copied from Sound (same non-colour cues: icon, weight, check mark and switch position), the "Level-matched" tag, and the AMP-SIM PREVIEW stamp. The stamp moved here from the top so it can't scroll away.
+   - 1x: the controls fit (scroll area 566 of 566 dp), so nothing scrolls. 200 %: the transport is 212 dp tall and the controls scroll (918 dp of content in 514 dp). `render-checks-v5.json` → `transport` asserts that every transport part is fully on screen at the top and after scrolling to the end; `v5/mockups-v5-tone-fs200-scrolled.png` shows the end state.
+   - A knob drag is captured by the knob and may travel over the transport; the knob-room check now scrolls each knob into view and still passes for all five knobs at 1x and 200 %.
+2. **Chain labels.** Five equal cells, stop and label centred in each, rule from the first to the last stop; labels at 87 % width. At 200 % they are two columns with 10/16 dp gaps. `render_mockups_v5.py` measures every pair of labels (rectangle-to-rectangle distance) and exits with an error under 8 dp. Minimum: **16.9 dp at 1x** (Input gain–Drive), **10.2 dp at 200 %** (Input gain–Speaker).
+3. **Fonts: Archivo and DSEG7 only.** Atkinson Hyperlegible Next came from the shared v4 `BASE` (status bar time, page body, frame captions) and was embedded through `faces()`. v5 now swaps it for Archivo and embeds only Archivo and DSEG7; the logo sheet's launcher labels moved to Archivo too, and the knob spec's backspace key is an SVG (⌫ isn't in Archivo).
+   - Proof: `v5/fonts-rendered-v5.json` (mockups) and `v5/fonts-rendered-sheets-v5.json` (all 7 v5 pages) list the platform fonts Chrome actually drew with, from DevTools `CSS.getPlatformFontsForNode` on every element: only "Archivo SemiBold" (the variable file's default instance name) and "DSEG7 Classic". `src/fonts_proof_v5.py` fails if anything else is drawn.
+4. **Audit honesty.**
+   - **Ghost segments** (#2C323F on #0C1220, 1.46:1) are decorative: `aria-hidden="true"` in the HTML. **In Compose they are drawn in a `Canvas`/`drawBehind` with no semantics**; the readable value is the lit text on top (16.94:1) with its own content description. Both contrast reports now state this exception explicitly.
+   - **Stripes:** two repeating gradients existed. The hazard-tape stripe on the cream warning label was decoration, so it is gone (and the unused `labelStripe` token with it). The remaining one is the **meter's hatched too-loud zone**, which is the non-colour cue for that zone (hatched while live, solid when a clip is latched) and matches the built `RecordScreen.kt`, so it stays.
+   - Frame captions (outside the phone) are sentence case now; the hint row on Record has 6 dp vertical padding.
+5. **Brand sheet:** the sample screens (now Record, Sound and Tone) sit in phone frames that clip to the 360 × 776 dp screen, so Stop and Export read as inside the phone.
+
+**Impeccable after v5.1** (`v5/impeccable-v5.json`, 7 flags per file, both files the same):
+- low-contrast 1.5:1 #2c323f on #0c1220: the ghost segments, a documented exception above.
+- repeating-stripes-gradient (advisory): the meter hatch, kept because it carries meaning.
+- cramped-padding × 3 "screen … flush on bottom": the screen's last child (gesture bar / footer blocks) meets the phone's bottom edge by design.
+- tight-leading × 2 (1.2×): single-line caps labels and tags; no multi-line body text uses 1.2.

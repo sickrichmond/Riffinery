@@ -52,7 +52,7 @@ def lockup(mark_fg, text_fg, bg, uid, h=160):
 def b64(p): return base64.b64encode(pathlib.Path(p).read_bytes()).decode()
 def b64s(s): return base64.b64encode(s.encode()).decode()
 F = "".join(f"@font-face{{font-family:'{n}';src:url(data:font/ttf;base64,{base64.b64encode((D / p).read_bytes()).decode()})}}" for n, p in
-            (("Archivo", "fonts/archivo/Archivo[wdth,wght].ttf"), ("DSEG7", "fonts/dseg/DSEG7Classic-Bold.ttf"), ("AHN", "fonts/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf")))
+            (("Archivo", "fonts/archivo/Archivo[wdth,wght].ttf"), ("DSEG7", "fonts/dseg/DSEG7Classic-Bold.ttf")))   # v5.1: Archivo + DSEG7 only
 THEMED = [("themed light", "#D6E2F7", "#26324A"), ("themed dark", "#1E2635", "#C9D6EB")]  # example wallpaper-derived tints (Android picks these, not us)
 def launcher(dark):
     wall = "linear-gradient(160deg,#1A2233,#0B0F18)" if dark else "linear-gradient(160deg,#EAF0FA,#C9D6EB)"
@@ -67,10 +67,10 @@ body{{margin:0;width:1500px;background:{S['surface']};color:{INK};font-family:'A
 h2{{font:800 24px/1 'Archivo';font-stretch:80%;margin:0 0 10px}}p{{font-size:15px;line-height:1.4;max-width:1300px;margin:8px 0}}
 .sec{{border-top:2px solid {INK};padding:16px 0 20px}}.g{{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}}.c{{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;font-weight:600}}
 .ls{{width:430px;padding:16px 18px 22px;border-radius:0}}.ls .lab{{font:700 12px/1 'Archivo';letter-spacing:1.2px;text-transform:uppercase;margin-bottom:16px}}
-.rowi{{display:flex;gap:22px}}.ap{{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px/1 'AHN'}}.ph{{width:48px;height:48px;border-radius:50%}}
+.rowi{{display:flex;gap:22px}}.ap{{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px/1 'Archivo'}}.ph{{width:48px;height:48px;border-radius:50%}}
 .wm{{display:flex;gap:30px;align-items:center}}.dseg{{font:400 54px/1 'DSEG7';background:{DARK_BG};color:{S['onDisplay']};padding:16px 22px}}.arch{{font:800 60px/1 'Archivo';font-stretch:75%;padding:12px 20px}}
 .x4{{image-rendering:pixelated;border:1px solid {S['outline']}}}</style></head><body><div class="pg">
-<h1>Half Print · v5 colours</h1><p>The fixed v2 geometry, unchanged: outline-to-outline gap 6.5 dp, farthest ink 30.3 dp from centre, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
+<h1>Half Print · v5.1 colours</h1><p>The fixed v2 geometry, unchanged: outline-to-outline gap 6.5 dp, farthest ink 30.3 dp from centre, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
 <div class="sec"><h2>Adaptive icon: layers and masks</h2><div class="g">
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_background.svg').read_text())}" width="120" style="outline:1px solid {S['outline']}">background layer</div>
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_foreground.svg').read_text())}" width="120" style="outline:1px solid {S['outline']};background:repeating-conic-gradient(#C9D6EB 0 25%,#AEBBD0 0 50%) 0 0/12px 12px">foreground layer (transparent)</div>

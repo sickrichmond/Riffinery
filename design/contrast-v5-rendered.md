@@ -1,7 +1,13 @@
-# v5 rendered contrast audit (src/render_mockups_v5.py)
+# v5.1 rendered contrast audit (src/render_mockups_v5.py)
 
-Text nodes checked: 152 (4 screens × 1x/200 %). Distinct fg/bg pairs: 8. Failing: 0. Text in teal/tangerine/meter colours: 0.
-"Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x), #0E1420 on #DCE9FF = 15.04:1 (200 %).
+Text nodes checked: 162 (4 screens × 1x/200 %). Distinct fg/bg pairs: 8. Failing among checked text: 0. Text in teal/tangerine/meter colours: 0.
+"Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x, sound), #0E1420 on #DCE9FF = 15.04:1 (1x, tone), #0E1420 on #DCE9FF = 15.04:1 (200 %, sound), #0E1420 on #DCE9FF = 15.04:1 (200 %, tone).
+
+## Exception: decorative ghost segments (not counted above)
+
+The unlit "8" segments behind every DSEG7 readout are drawn in #2C323F on #0C1220 = 1.46:1. That is **below 3:1 on purpose**: they imitate unlit LCD segments and carry no information. 8 instances in the renders, all `aria-hidden="true"`: yes. They are excluded from the text audit because they are hidden from assistive tech, not because they pass. In Compose they are drawn in a `Canvas` (or `drawBehind`) with no semantics, so TalkBack never reaches them; the readable value is the lit text on top (16.94:1).
+
+## Checked text, lowest first
 
 | screen | sample | fg | bg | ratio | need |
 |---|---|---|---|---|---|

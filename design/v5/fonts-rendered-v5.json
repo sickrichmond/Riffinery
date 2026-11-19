@@ -1,0 +1,38 @@
+{
+ "mockups-v5-fs1.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "loaded": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "css_font_family_values": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "platform_fonts_glyphs": {
+   "Archivo SemiBold": 2276,
+   "DSEG7 Classic": 88
+  }
+ },
+ "mockups-v5-fs2.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "loaded": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "css_font_family_values": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "platform_fonts_glyphs": {
+   "Archivo SemiBold": 2321,
+   "DSEG7 Classic": 88
+  }
+ }
+}

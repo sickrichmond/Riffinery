@@ -1,0 +1,70 @@
+{
+ "v5/mockups-v5-fs1.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 2276,
+   "DSEG7 Classic": 88
+  }
+ },
+ "v5/mockups-v5-fs2.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 2321,
+   "DSEG7 Classic": 88
+  }
+ },
+ "v5/overview-v5.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 2688
+  }
+ },
+ "v5/compare-v4-v5.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 1572
+  }
+ },
+ "v5/knob-spec-v5.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 9714,
+   "DSEG7 Classic": 6
+  }
+ },
+ "brand-v5.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 5640,
+   "DSEG7 Classic": 39
+  }
+ },
+ "logo/5-half-print/v5/logo-sheet-v5.html": {
+  "declared": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "drawn_glyphs_by_font": {
+   "Archivo SemiBold": 2899,
+   "DSEG7 Classic": 26
+  }
+ }
+}
