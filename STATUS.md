@@ -44,3 +44,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - None for A1.
 
 - 17:18: Riccardo gave go. A2 (Android Lead) and V2 (Design Lead: V1 revision + logo) are running in parallel in separate dirs. The font pairing pick is deferred until V2 is done.
+
+- 17:45: A2 `51a5f41` PM-reproduced: clean-clone assembleDebug+test exit 0, 20 JVM tests with 0 failures. Take: float32 mono at 48 kHz, 477120 frames, valid RIFF, peak 1.0 as isolated single samples (max run 1), so 0 clips is correct. Required fixes: Review copy shows an internal and wrong task name ("DSP task (A3)"), Review title says "Take 1" for take 173510, the commit author is Audio ML Engineer instead of Android Lead, and the meter scale must be documented (the bar reads ~60% on a −44 dBFS RMS take). Real-phone check needs Riccardo's decision (sideload).
