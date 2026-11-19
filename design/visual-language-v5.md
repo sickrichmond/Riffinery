@@ -9,7 +9,7 @@ v5 therefore takes the v4 **Stompbox** layout, type and components and puts them
 - **Palette:**
   - `src/palette_v5.py` produces `tokens-v5.json`, `tokens/colors-v5.json` and `contrast-v5.md`.
   - `src/render_mockups_v5.py` produces `contrast-v5-rendered.md` and `v5/render-checks-v5.json`.
-- **Screens:** `src/build_mockups_v5.py` builds them, reusing the v4 Stompbox components from `build_mockups_v4.py`. The renders are `v5/mockups-v5-{record,review,sound,tone}.png`, each with a `-fs200.png` version.
+- **Screens:** `src/build_mockups_v5.py` builds them, reusing the v4 Stompbox components from `build_mockups_v4.py`. The renders are `v5/mockups-v5-{record-ready,record,record-clipped,review,sound,tone}.png`, each with a `-fs200.png` version.
 - **Sheets:**
   - `v5/overview-v5.png`
   - `v5/compare-v4-v5.png`
@@ -50,10 +50,11 @@ Everything else was re-derived around blue by `mix()` from the seeds (field #DCE
 - Lowest text pair: white on record red, **5.88:1**. Next is the LED red on the display, 6.16:1.
 - Lowest UI pair: outline on surface, **4.24:1**. Next is meterHot on meterTrack, 4.41:1.
 
-**Rendered contrast** (`contrast-v5-rendered.md`): 162 checked text nodes across 4 screens at 1x and 200 %, 0 failing among them. The 8 ghost-segment readouts are listed as an explicit exception (aria-hidden, not checked as text), not counted as passes.
+**Rendered contrast** (`contrast-v5-rendered.md`): 194 checked text nodes across 6 frames at 1x and 200 %, 0 failing among them. The 12 ghost-segment readouts are listed as an explicit exception (aria-hidden, not checked as text), not counted as passes.
 - None of them is set in teal, tangerine or the meter colours.
 - The lowest rendered text is "Recording", #FF5A6A on #0C1220, **6.16:1**.
 - "Level-matched" measures #0E1420 on #DCE9FF, 15.04:1.
+- "Ready" measures #AAB0BC on #0C1220, 8.59:1.
 
 Only a light scheme exists so far. The dark scheme is still to design.
 
@@ -61,9 +62,9 @@ Only a light scheme exists so far. The dark scheme is still to design.
 - **Meter.** These are the built meter's values:
   - range −60 to 0 dBFS, linear
   - the loudest sample in each 20 ms buffer (peak, no smoothing)
-  - the too-loud zone starts at −3 dBFS. It is hatched normally and solid while a clip is latched.
+  - the too-loud zone starts at −3 dBFS. It stays hatched (the non-colour cue for the zone). Since V5B a latch does not fill the zone solid; the live level alone decides which segments are lit (see “V5B Record changes”).
 
-  The meter is drawn as 40 segments of 1.5 dB, with ticks at −60/−48/−36/−24/−12/−6/0. At 200 %, −48 and −6 are hidden.
+  The meter is drawn as 40 segments of 1.5 dB, with ticks at −60/−48/−36/−24/−12/−6/0. At 200 %, −48 and −6 are hidden. A segment lights when the live peak is above that segment’s lower edge.
 
   Since v5.1 (A2b) the values come from real app takes; see "v5.1 A2b real takes" below.
 - **Waveform:** a 48 dB log display. The team agreed to change `Waveform.kt` to match, not the mockups.
@@ -130,11 +131,11 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
    - Proof: `v5/fonts-rendered-v5.json` (mockups) and `v5/fonts-rendered-sheets-v5.json` (all 7 v5 pages) list the platform fonts Chrome actually drew with, from DevTools `CSS.getPlatformFontsForNode` on every element: only "Archivo SemiBold" (the variable file's default instance name) and "DSEG7 Classic". `src/fonts_proof_v5.py` fails if anything else is drawn.
 4. **Audit honesty.**
    - **Ghost segments** (#2C323F on #0C1220, 1.46:1) are decorative: `aria-hidden="true"` in the HTML. **In Compose they are drawn in a `Canvas`/`drawBehind` with no semantics**; the readable value is the lit text on top (16.94:1) with its own content description. Both contrast reports now state this exception explicitly.
-   - **Stripes:** two repeating gradients existed. The hazard-tape stripe on the cream warning label was decoration, so it is gone (and the unused `labelStripe` token with it). The remaining one is the **meter's hatched too-loud zone**, which is the non-colour cue for that zone (hatched while live, solid when a clip is latched) and matches the built `RecordScreen.kt`, so it stays.
+   - **Stripes:** two repeating gradients existed. The hazard-tape stripe on the cream warning label was decoration, so it is gone (and the unused `labelStripe` token with it). The remaining one is the **meter's hatched too-loud zone**, which is the non-colour cue for that zone and stays hatched whether or not a clip is latched (V5B: the latch is the rim and badge, not a solid fill).
    - Frame captions (outside the phone) are sentence case now; the hint row on Record has 6 dp vertical padding.
 5. **Brand sheet:** the sample screens (now Record, Sound and Tone) sit in phone frames that clip to the 360 × 776 dp screen, so Stop and Export read as inside the phone.
 
-**Impeccable after v5.1 A2b** (`v5/impeccable-v5.json`, 5 flags per file, both files the same; the two tight-leading flags went away when the frame captions moved to 1.4 line height):
+**Impeccable** (`v5/impeccable-v5.json`, re-run after V5B): 5 flags per file, both files the same, unchanged from v5.1 A2b (the two tight-leading flags went away earlier when the frame captions moved to 1.4 line height):
 - low-contrast 1.5:1 #2c323f on #0c1220: the ghost segments, a documented exception above.
 - repeating-stripes-gradient (advisory): the meter hatch, kept because it carries meaning.
 - cramped-padding × 3 "screen … flush on bottom": the screen's last child (gesture bar / footer blocks) meets the phone's bottom edge by design.
@@ -144,14 +145,30 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
 The synthetic A2 take is gone from v5: `src/build_mockups_v5.py` no longer reads `take-v4.json`. All values come from `src/take_data_v5.py`, which reads the WAVs the app saved on the emulator (audio stays local in `/workspace/riffinery-shots/a2b/`, never committed) and writes only derived numbers to `take-v5-strum.json` and `take-v5-clipped.json`. It uses the app's own rules: meter = peak of each 20 ms buffer (rate/50 samples), dBFS, floor −60 (`TakeRecorder`/`peakDbfs`); timer = floor(frames written / rate) after that buffer (`formatMinSec`); clip = first sample of ≥ 3 consecutive samples with |x| ≥ 0.99 on the mono signal the app wrote (`ClipDetector`, `CHANNEL_IN_MONO`).
 
 **Clean state (Record, Review, Sound, Tone, 1x and 200 %):** "Acoustic Guitar G-D-C" by alomsound, app take `strum/measure/take_20261119_210850.wav`: 2024640 frames at 48000 Hz = **42.18 s, shown as 0:42**; 0 clip events in the WAV and in the sidecar.
-- Record: timer **0:12** and meter **-8.41 dBFS** from the same buffer #600 (12.00–12.02 s). No clip light; the too-loud zone stays hatched and unlit, its label is "too loud zone" in the secondary display colour. TalkBack: "Input level -8 dB".
+- Record (recording): timer **0:12** and meter **-8.41 dBFS** from the same buffer #600 (12.00–12.02 s). No clip light or rim; the too-loud zone stays hatched and unlit, its label is "too loud zone" in the secondary display colour. The tune-up hint is hidden. TalkBack: "Input level -8 dB".
 - Review: no clip markers, and **the "Too loud in places" card is omitted**. v1.2 shows that card only "if detected" and has no clean-state card copy, so nothing replaces it. Position 0:13 of 0:42.
 - Sound and Tone: position 0:21 of 0:42. **Toned waveform: the same take's peaks, captioned "Toned waveform illustrative until A4 DSP exists"** on the frame. No gain stand-in and no invented distortion shape.
 - Waveforms: 48 dB log display; each of the 96 bars is the max |sample| over its 1/96 of the take (the max of its per-pixel peaks). The first ~4 s are the real lead-in before the clip was played into the emulator mic.
 
 **Clipped Record frame ("from app capture (emulator)"):** "Easy Soup" by Evandro.Meneses, app take `clipped/screens/take_20261119_212223.wav` (231.48 s).
 - Clip stamp verified from the WAV with the app rule: first clip at sample 621524 = **12.948 s take time → "Clipped at 0:12"**. The WAV gives 28 events, identical to the sidecar's 28. (0:08 is source time; the take has about 4 s of lead-in.)
-- Timer **0:13** and meter **-2.26 dBFS** from buffer #661 (13.22–13.24 s), the buffer the A2b analysis matched to the real screenshot `clipped/screens/frames/f0000_at9.30s.png` (which shows 0:13, "Clipped at 0:12" and the lit zone; its bar reads −3.01 dB from the fill).
-- The latch, the solid too-loud zone and the "too loud zone, lit" label appear only on this frame.
+- Timer **0:13** and meter **-2.26 dBFS** from buffer #661 (13.22–13.24 s), the buffer the A2b analysis matched to the real screenshot `clipped/screens/frames/f0000_at9.30s.png` (which shows 0:13, "Clipped at 0:12"; its bar reads −3.01 dB from the fill and is not copied: V5B uses the live buffer level).
+- The latch is a 4 dp record-red rim around the display housing plus the "Clipped at 0:12" badge. The meter follows the live level; the too-loud zone is not filled solid. See “V5B Record changes”.
 
 Credits for both clips: `LICENSES.md` (design) and the overview footer.
+
+## V5B Record changes (PM, 19 Nov, TASK V5B amendment)
+
+These are the Record-screen updates the Android Lead builds against for V5B. Sound, Tone, the knobs and the Original/Toned switch stay out of scope.
+
+1. **Clip latch rim.** Once a clip latches, a **4 dp record-red (#C8102E) rim** is drawn around the whole display housing and stays until Stop. It sits on the surface (#DCE9FF): **#C8102E on #DCE9FF = 4.80:1**, which passes the 3:1 UI threshold, so the LED red #FF5A6A is not used (that pair would be 2.48:1 on the surface and would fail). The existing **"Clipped at 0:12" badge** stays, with the take time. **TalkBack announces the clip once, at latch time, suggested copy “Clipped at 0:12”, with no repeats.** The badge remains on screen and reachable; the announcement is not repeated while the latch is visible.
+
+2. **Tune-up hint.** “Tune up first, drive exaggerates sour notes” is shown **only before recording starts** and is hidden once the take begins. New frames: `v5/mockups-v5-record-ready.png` and `mockups-v5-record-ready-fs200.png` (timer 0:00, meter idle at the −60 dBFS floor, hint visible, Ready with the LED off, the existing crimson footswitch in its ready state with a circular mark and the word “Record”). The clean and clipped recording frames, at 1x and 200 %, no longer show the hint.
+
+3. **Meter honesty.** The meter always shows the **live** peak of the current 20 ms buffer. A latch does not keep the too-loud zone lit.
+
+   **Lit-segment rule.** Range −60 to 0 dBFS, linear. 40 segments of 1.5 dB. Segment *k* (0…39) has lower edge *lo* = −60 + *k* × 1.5 dB. The segment is lit when the live peak **> lo**. Segments with *lo* ≥ −3 dBFS (*k* = 38, covering −3.0 to −1.5, and *k* = 39, covering −1.5 to 0) are the too-loud zone: they stay hatched, and a lit one uses a denser hatch (`h on`) rather than a solid fill. Safe segments (*k* = 0…37) light in meter-safe. The zone label stays “too loud zone” in the secondary display colour; it does not switch to “too loud zone, lit”.
+
+   At the clipped frame’s buffer of **−2.26 dBFS**: *k* = 0…37 are lit (safe), *k* = 38 is lit and hatched (−2.26 > −3.0), *k* = 39 is unlit hatch (−2.26 ≯ −1.5). TalkBack on the meter is “Input level -2 dB” (the live value, no “too loud zone lit” from the latch).
+
+Layout and overlap checks are clean on all six frames at 1x and 200 %. I looked at the PNGs: the rim is a clear 4 dp band, nothing is clipped or overlapping, and the hint is gone from every recording-state frame.

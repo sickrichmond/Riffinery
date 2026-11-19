@@ -7,12 +7,12 @@
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs1.html",
     "line": 0,
-    "snippet": "1.5:1 (need 3:1) — text #2c323f on #0c1220"
+    "snippet": "1.5:1 (need 3:1) \u2014 text #2c323f on #0c1220"
   },
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs1.html",
@@ -22,7 +22,7 @@
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs1.html",
@@ -32,7 +32,7 @@
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs1.html",
@@ -58,12 +58,12 @@
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs2.html",
     "line": 0,
-    "snippet": "1.5:1 (need 3:1) — text #2c323f on #0c1220"
+    "snippet": "1.5:1 (need 3:1) \u2014 text #2c323f on #0c1220"
   },
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs2.html",
@@ -73,7 +73,7 @@
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs2.html",
@@ -83,7 +83,7 @@
   {
     "antipattern": "cramped-padding",
     "name": "Cramped padding",
-    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12–16px) of space inside bordered, outlined, or colored containers.",
+    "description": "Text is too close to the edge of its container. Two shapes: (1) an element with its own text where the space between the rendered text and the border box is too small for the font size, and (2) a wrapper whose children's text lands flush against a visible boundary (border, outline, or non-transparent background) with nothing to inset it. Add at least 8px (ideally 12\u201316px) of space inside bordered, outlined, or colored containers.",
     "severity": "warning",
     "category": "quality",
     "file": "/workspace/riffinery/design/v5/mockups-v5-fs2.html",
