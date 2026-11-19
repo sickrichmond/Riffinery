@@ -74,17 +74,24 @@ Only a light scheme exists so far. The dark scheme is still to design.
   - The rendered audit checks it at 1x and at 200 %.
   - It describes playback only. The PM's A5 note says A/B is loudness-matched on playback, and exports are not matched.
 - **The "AMP-SIM PREVIEW" stamp also appears on Tone**, under the title. It stays on Sound as before.
+- **Sound has no knobs (Skeptical Guitarist review).** The row of small value-only knobs is gone. The plain-text summary stays: "Gain 0 dB · Drive 3 · Speaker · EQ Mid +1 · Guard".
+  - The whole preset block (caps label, preset name, summary and chevron) is one `<button>` of at least 48 dp. It has the accessible label **"Edit tone"** and is described by the summary line, and it opens Tone.
+  - The visible caps label now reads "EDIT TONE", so the spoken name matches what's on screen.
+  - The Pause footswitch stays a separate control to the left, because a button can't contain another button.
+  - It reflows at 1x and 200 %. The layout checks are clean.
 - **Record has no knobs, no tone readout and nothing that suggests live monitoring through the amp.** The take is recorded dry first. The builder asserts that the Record HTML contains no knob and no "Tone".
 - **Knob ranges are placeholders until the A4 brief.** They are labelled that way on the Tone frame and on the spec sheet.
   - The provisional values come from the Audio ML Engineer: gain ±12 dB, drive 0–10, EQ ±12 dB per band.
+  - **Drive (Skeptical Guitarist review, 19 Nov):** 0–10 in **0.5 steps** (20 steps), preset default **3**. It's used on Tone, in the Sound summary ("Gain 0 dB · Drive 3 · …") and on the knob spec. The 0.5 step and the default of 3 are also placeholders until the A4 brief, and they're labelled that way on the Sound and Tone frames and on the spec sheet. TalkBack: `ProgressBarRangeInfo(3f, 0f..10f, steps = 19)`.
 
   | Param | Range | Coarse dp/step | Fine dp/step | Full sweep |
   |---|---|---|---|---|
   | Gain | ±12 dB | 8 | 32 | 192 dp |
-  | Drive | 0–10 | 16 | 64 | 160 dp |
+  | Drive | 0–10, step 0.5 (20 steps), default 3 | **8** (was 16 with 1-steps) | 32 | **160 dp** (unchanged) |
   | EQ (each band) | ±12 dB | **8** (was 14) | 32 | **192 dp** (at 14 dp it would have been 336 dp) |
 
-  - The fit check is in `render-checks-v5.json`. For every Tone knob, the travel from its current value to max (up) and to min (down) fits the room above and below the knob on the 776 dp screen. The worst case is EQ, which needs 104 dp downwards and has 309 dp.
+  - The fit check is in `render-checks-v5.json`. For every Tone knob, the travel from its current value to max (up) and to min (down) fits the room above and below the knob on the 776 dp screen. The worst case is EQ, which needs 104 dp downwards and has 309 dp. Drive from its default of 3 needs 112 dp up (room 280) and 48 dp down (room 496).
+  - Fine mode only slows the drag (4× the distance, 32 dp per step). It never changes the step size, so Drive still moves in 0.5.
   - At 200 % the Tone screen scrolls. A drag that starts on a knob is consumed by the knob, so the room is at least as large.
 
 ## 200 % font

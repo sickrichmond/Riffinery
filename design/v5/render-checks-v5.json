@@ -70,8 +70,8 @@
     "cy": 280.03125,
     "above": 280.03125,
     "below": 495.96875,
-    "need_up_dp": 64.0,
-    "need_down_dp": 96.0,
+    "need_up_dp": 112.0,
+    "need_down_dp": 48.0,
     "full_sweep_dp": 160.0,
     "fits": true
    },
@@ -140,8 +140,8 @@
   "overlap": [],
   "clipped": [],
   "small": [],
-  "h": 937,
-  "sh": 937,
+  "h": 907,
+  "sh": 907,
   "overflowY": false,
   "fonts": [
    "Archivo",
@@ -178,8 +178,8 @@
     "cy": 495.09375,
     "above": 495.09375,
     "below": 519.296875,
-    "need_up_dp": 64.0,
-    "need_down_dp": 96.0,
+    "need_up_dp": 112.0,
+    "need_down_dp": 48.0,
     "full_sweep_dp": 160.0,
     "fits": true
    },

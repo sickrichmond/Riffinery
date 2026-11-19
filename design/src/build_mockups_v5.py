@@ -9,7 +9,10 @@ import palette_v5 as P5
 D = pathlib.Path(__file__).resolve().parent.parent; OUT = D / "v5"
 # placeholder knob ranges until the A4 brief (PM 18:15/18:16): gain +-12 dB, drive 0-10, EQ +-12 dB per band
 B.PARAMS.update({"Bass": (-12, 12, 1, 0, " dB"), "Mid": (-12, 12, 1, 1, " dB"), "Treble": (-12, 12, 1, 0, " dB")})
-DP_STEP = {"Gain": 8, "Drive": 16, "Bass": 8, "Mid": 8, "Treble": 8}   # coarse dp per step; fine = 4x
+# Drive (Skeptical Guitarist review, 19 Nov): 0-10 in 0.5 steps (20 steps), preset default 3 -- placeholder until the A4 brief
+B.PARAMS["Drive"] = (0, 10, 0.5, 3, ""); B.CUR["Drive"] = 3
+B.COPY["sub"] = B.COPY["sub"].replace("Drive 6", "Drive 3"); assert "Drive 3" in B.COPY["sub"]
+DP_STEP = {"Gain": 8, "Drive": 8, "Bass": 8, "Mid": 8, "Treble": 8}   # coarse dp per step; fine mode = 4x the distance, same step size
 def vars5(): return ";".join(f"--{B.kebab(a)}:{v}" for a, v in P5.SCHEME.items())
 
 def record():
@@ -19,6 +22,16 @@ def record():
 def review(): return B.st_review()
 def sound():
     h = B.st_sound()
+    # review fix: no value-only mini knobs; the preset block (label, name, summary, chevron) is one 48 dp button that opens Tone
+    i0 = h.index('<span class="minis">'); h = h[:i0] + h[h.index("</span></div>", i0) + 7:]
+    assert "minis" not in h and "knob" not in h
+    a = '<div class="tp"><span class="caps">Tone</span>'
+    assert a in h
+    h = h.replace(a, '<button class="tpb" aria-label="Edit tone" aria-describedby="tone-sum"><span class="tp"><span class="caps">Edit tone</span>', 1)   # span: a button may only hold phrasing content
+    h = h.replace(f'<span class="sub">{B.COPY["sub"]}</span>', f'<span class="sub" id="tone-sum">{B.COPY["sub"]}</span>', 1)
+    j = h.index('</div>', h.index('id="tone-sum"')); h = h[:j] + "</span>" + h[j + 6:]; j += 7   # end of .tp
+    k = h.index('</svg>', j) + 6                                  # end of chevron icon
+    h = h[:k] + "</button>" + h[k:]
     a = '<span class="abl on">'
     i = h.index("</div>", h.index(a))
     return h[:i + 6] + '\n <div class="lm"><span class="lmt">Level-matched</span></div>' + h[i + 6:]
@@ -26,7 +39,7 @@ def tone():
     h = B.st_tone()
     a = '<div class="flow"'
     return h.replace(a, '<div class="stamprow"><span class="stamp">AMP-SIM PREVIEW</span></div>\n ' + a, 1)
-SCREENS = [("record", record, ""), ("review", review, ""), ("sound", sound, ""), ("tone", tone, " · knob ranges are placeholders until the A4 brief")]
+SCREENS = [("record", record, ""), ("review", review, ""), ("sound", sound, " · Drive 3 is a placeholder default until the A4 brief"), ("tone", tone, " · knob ranges and Drive default 3 are placeholders until the A4 brief")]
 
 CSS5 = lambda S: f"""
 .d-stompbox .abl{{color:var(--ab-off)}}.d-stompbox .abl.on{{color:var(--ab-on)}}
@@ -35,6 +48,7 @@ CSS5 = lambda S: f"""
 .d-stompbox .lmd{{font-size:{S(12)};color:var(--on-surface-variant)}}
 .d-stompbox .stamprow{{padding:0 16px 8px}}.d-stompbox .stamp{{display:inline-block;color:var(--stamp);border-color:var(--stamp)}}
 .d-stompbox .notch{{fill:var(--notch)}}
+.d-stompbox .tpb{{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}}
 """
 
 def build(scale):

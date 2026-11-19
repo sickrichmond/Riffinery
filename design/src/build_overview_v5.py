@@ -16,7 +16,7 @@ h1{{font:800 60px/0.9 'Archivo';font-stretch:72%;margin:0}}.line{{font-size:18px
 th{{text-align:left;font:800 13px/1.2 'Archivo';letter-spacing:1px;text-transform:uppercase;padding:0 12px 8px 0}}td{{vertical-align:top;padding:0 12px 14px 0}}ul{{font-size:16px;line-height:1.45;max-width:1250px}}"""
 NOTE = ("360 × 776 dp. Waveforms: real peaks of the synthetic A2 emulator take on a 48 dB log display; the “Clipped at 0:04” light and the 0:04 / 0:07 markers are illustrative (that take has 0 clip events). "
         "Meter: −60 to 0 dBFS, 20 ms peak, too-loud zone from −3 dBFS, value −17.8 dBFS = the take’s 20 ms peak at 0:07. 200 % renders use Android 14’s non-linear table (checked against AOSP FontScaleConverterFactory, main branch). "
-        "Knob ranges are placeholders until the A4 brief.")
+        "Knob ranges, Drive’s 0.5 step and its default of 3 are placeholders until the A4 brief.")
 def page(body, w): return f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body style='width:{w}px'><div class='pg'>{body}</div></body></html>"
 def main():
     sw = "".join(f'<div style="background:{S[r]};color:{on(S[r])};{"box-shadow:inset 0 0 0 1px " + S["outline"] if r == "surface" else ""}">{r}<br>{S[r]}</div>' for r in SW)
@@ -29,7 +29,7 @@ def main():
     pairs = [("surface", "#FFD2BC", S["surface"]), ("display housing", "#16100E", S["display"]), ("label plate", "#FFE27A", S["label"]), ("on display", "#FFF3EA", S["onDisplay"]),
              ("LED / meter hot", "#FF4D5E", S["led"]), ("ink", "#1B1311", S["onSurface"]), ("primary", "#A3164D", S["primary"]), ("record", "#C8102E", S["record"])]
     ch = "".join(f"<li><b>{n}</b>: {a} → {b}</li>" for n, a, b in pairs)
-    cmp_ = page(f'<h1>v4 Stompbox → v5</h1><p class="line">Same layout, type and components. Changes: the blue surface and re-tuned tokens, EQ placeholder range ±12 dB, “Level-matched” back on the A/B switch, the AMP-SIM PREVIEW stamp on Tone too.</p>'
+    cmp_ = page(f'<h1>v4 Stompbox → v5</h1><p class="line">Same layout, type and components. Changes: the blue surface and re-tuned tokens, EQ placeholder range ±12 dB, “Level-matched” back on the A/B switch, the AMP-SIM PREVIEW stamp on Tone too, Drive 0–10 in 0.5 steps with default 3 (placeholder), and on Sound the value-only mini knobs are gone: the preset row is one “Edit tone” button.</p>'
                 f'<div style="display:flex;gap:40px"><table>{th}{tr}</table><div><div class="cap">Token changes</div><ul>{ch}</ul></div></div>', 1300)
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); pg = b.new_page(viewport={"width": 1400, "height": 900})
