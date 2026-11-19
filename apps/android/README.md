@@ -53,7 +53,7 @@ Oboe or ML yet (tasks A3 to A5).
   folder is `-Driffinery.a2bDir` / `RIFFINERY_A2B_DIR`, else the first `data/a2b` found walking up from
   the working directory. Check `app/build/test-results/testDebugUnitTest/TEST-*RealClipTest.xml`
   for `skipped="0"` to know they ran.
-- Emulator mic playback (measurements in `/workspace/riffinery-shots/a2b/RESULTS.md` on the box):
+- Emulator mic playback (measurements in `/workspace/riffinery-shots/a2b/RESULTS.md` on the box; the rig scripts to rerun it are in `/workspace/riffinery-shots/a2b/scripts/`, starting with `start_rig.sh`):
   - `-no-window` runs `qemu-system-x86_64-headless`, which has no PulseAudio support. Use
     `-qt-hide-window -allow-host-audio`, and run `adb emu avd hostmicon` after boot. Without
     `hostmicon` the guest mic gets near-silence with isolated full-scale spikes (a 440 Hz sine came back
