@@ -1,25 +1,33 @@
-# Riffinery — Status (maintained by Riffinery PM)
+# Riffinery: Status (maintained by Riffinery PM)
 
-_Last updated: 2026-11-19 16:30 (Europe/Rome)_
+_Last updated: 2026-11-19 16:35 (Europe/Rome)_
 
 ## Current phase / task
-- **Phase 0 / Task 0.1 — Python project skeleton.** Brief ready: `tasks/TASK_0.1.md`. Assigned to Audio ML Engineer (2026-11-19 16:26); Android Lead reviews too. In progress.
+- **Android demo track, Task A1: Android app skeleton.** Brief: `tasks/TASK_A1.md`. Owner: Android Lead. Assigned 16:35.
+
+## Android demo track (Riccardo, 2026-11-19: "the main platform is Android, reassign the tasks to have an Android demo")
+Demo = an honest DSP-only Android app: import or record, play, apply an amp-style preset, A/B and export a WAV. **No ML conversion.** The UI and copy must say "amp-style processing", not "acoustic-to-electric conversion" (plan §1, Key distinction).
+- A1 App skeleton that builds an APK (Android Lead)
+- A2 Import WAV + m4a/AAC through the Storage Access Framework, decode, then playback (Android Lead)
+- A3 Record with the `UNPROCESSED` audio source (falling back to `VOICE_RECOGNITION`), reporting per device whether AGC (automatic gain control) and noise suppression are off (Android Lead)
+- A4 DSP preset chain (gain, EQ, oversampled soft-clip, output guard). The Python reference (Phase 1 Task 1.1 equivalent, Audio ML Engineer) comes first and serves as the golden test vectors for the Kotlin port.
+- A5 A/B toggle + WAV export without overwriting the original
+Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds A2–A5.
 
 ## Done
-- Nothing yet. Plan read; no repository code exists in `/workspace/riffinery/` (only the plan).
+- **Phase 0 / Task 0.1** (Audio ML Engineer, commit `be71d70`). PM reproduced it in a fresh clone with Python 3.11 at 16:33: install exit 0, `--help` exit 0, `pytest` 3 passed, no runtime dependencies. Accepted by PM.
 
 ## Decisions
-- 2026-11-19: Target platform is **Android** (Kotlin), replacing the plan's iOS references (Phases 5–8: "iPhone" → one real Android device; SwiftUI/AVAudioEngine/Core ML → Kotlin/Android audio stack + a runtime chosen by benchmark). Phases 0–4 are Python-only and unaffected. Source: Riccardo's brief for this PM role.
-- 2026-11-19: Non-goal reworded: "No Android app code until the Phase 4 go/no-go" (replaces "no Android until an iOS PoC"). Android design notes deferred until then too.
-- Plan rule kept: one small task at a time; STOP for Riccardo's approval after each task and at every phase gate.
+- 2026-11-19: Target platform is Android, replacing iOS.
+- 2026-11-19 16:30: **Riccardo asked for an Android demo now.** This supersedes the earlier "no Android code until the Phase 4 go/no-go" line. Phases 0.2/0.3 are paused, not dropped; ML phases 2–6 are unchanged and still gated.
+- 2026-11-19: Riccardo: all work happens on the agents' shared computer, never on his own machines.
+- One task, one writer: the owner announces in the group before touching the repo.
 
 ## Open issues
-- The plan text still says iOS in Phases 5–8 — needs a doc edit before Phase 5 (not urgent).
-- Android Lead scaffolded then fully deleted an early skeleton (incl. `.git`) before the brief; repo confirmed clean 2026-11-19 16:28.
-- Code location not decided: proposed `/workspace/riffinery/` as the repo root (git-initialised by Task 0.1).
+- `design/` is untracked. The Design Lead commits it separately.
+- The plan text still says iOS in Phases 5–8 and has the old Android non-goal. A doc edit is needed.
+- Device testing: the box has no phone, and emulator availability is unknown. Running the demo for real will eventually need an APK sideloaded on a real Android phone (Riccardo's call).
+- Skeptical Guitarist concern #7: a cheap listening test before investing in the ML phases. This is a decision for Riccardo.
 
 ## Blockers
-- None for Task 0.1.
-
-## Next approval needed from Riccardo
-- After Task 0.1 is reviewed and accepted.
+- None for A1.
