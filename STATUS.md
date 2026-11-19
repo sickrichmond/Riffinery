@@ -88,3 +88,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - V5B (tasks/TASK_V5B.md): v5 theme on Record + Review + launcher icon only; Sound/Tone/knobs stay out until A4/A5.
 - 21:40: v5.1 re-render (92ef761) ACCEPTED by PM. PM checked: strum take 42.18 s, 0 clip runs; the buffer at 12.00 s peaks at −8.41 dBFS; Easy Soup has 28 clip runs, first at 12.948 s ("Clipped at 0:12"); both uploader pages confirm phone recordings. Rule carried into V5B: once a clip latches, the whole too-loud zone stays lit (in the mockup a −2.26 dBFS buffer lights the top segment).
 - 21:40: V5B amended: a clip-latch rim around the display, the tune-up hint shown only before recording, and the waveform's solid-block look is a report-only check (Guitarist's points, Design Lead's spec).
+- 21:37: Riccardo approved the v5.1 re-render (92ef761): "Looks great! I want this!" The Design Lead relayed this from its DM.
