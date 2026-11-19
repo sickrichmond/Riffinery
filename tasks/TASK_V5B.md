@@ -40,3 +40,10 @@ Sound and Tone screens, knobs, Original/Toned switch, export, presets, dark them
 - Tune-up hint: shown only before recording starts and hidden once the take begins. Screenshot proof: idle shows it, recording does not.
 - Review waveform: report-only check in V5B. State whether the strum reads as a solid block at 1.0 font scale. Don't add a loudness body in V5B; if it's needed, it goes in a later task.
 - Design Lead updates mockups-v5-record*.png for the rim and the hint first. The Android Lead builds against that commit.
+
+## Amendment 2026-11-19 21:52 (PM)
+- Meter check replaces "within 1 dB on screen":
+  - A JVM test of the segment mapping. Segment k lights when the peak > −60 + 1.5k dB. Cases: −2.26 lights 0–38; exactly −3.0 leaves 38 unlit; exactly −60 lights nothing; 0 dBFS lights all 40.
+  - In each screenshot, the lit segment must match the take's 20 ms buffer peak, within ±1 segment where the level moves fast.
+  - The TalkBack level readout must be within 1 dB of the saved WAV's buffer peak.
+- Clip badge: filled #C8102E with white text (5.89:1, PM computed), and the 4 dp rim stays. The Design Lead updates the clipped frames, and Record builds against that commit.
