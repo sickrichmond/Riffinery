@@ -124,3 +124,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - Status bar colour and 411 dp width are report-only.
 - Riccardo: use opencode as much as possible to save Grok Bot usage. Team instructed.
 - 22:25 Logo d5abdd1 (Apple-style superellipse bar ends) ACCEPTED. Riccardo approved it. Bars are real paths with no rects or raster in the foreground and monochrome SVGs, inside the safe zone at 30.2/33 dp, contrast 6.17:1. Next: Android Lead does the banner fix and icon from d5abdd1, then the single emulator pass.
+- 22:26 Riccardo's standing rule: stop all work whenever something big is done, and at minimum at the end of every plan step. The PM explains how it was done, and Riccardo approves before anything continues. V5B ends at the emulator pass, then PM review, then a walkthrough for Riccardo.
