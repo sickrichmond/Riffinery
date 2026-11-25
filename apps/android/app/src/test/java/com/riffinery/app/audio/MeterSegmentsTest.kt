@@ -44,4 +44,25 @@ class MeterSegmentsTest {
             assertEquals(k, meterLitCount(edge))
         }
     }
+
+    @Test
+    fun hotSegmentsLookDifferentLitAndUnlit() {
+        // Easy Soup Record frame at -2.26 dBFS: 0..37 safe lit, 38 hot lit, 39 hot unlit
+        val looks = (0 until METER_SEGMENTS).map { meterSegmentLook(-2.26f, it) }
+        assertEquals(List(38) { MeterSegmentLook.SafeLit }, looks.take(38))
+        assertEquals(MeterSegmentLook.HotLit, looks[38])
+        assertEquals(MeterSegmentLook.HotUnlit, looks[39])
+        assertEquals(MeterSegmentLook.HotUnlit, meterSegmentLook(-3.0f, 38))
+        assertEquals(MeterSegmentLook.SafeUnlit, meterSegmentLook(-60f, 0))
+        assertEquals(MeterSegmentLook.HotLit, meterSegmentLook(0f, 39))
+    }
+
+    @Test
+    fun talkBackReadout() {
+        assertEquals("Input level -2.3 dBFS", meterLevelDescription(-2.26f, recording = true))
+        assertEquals("Input level -8.4 dBFS", meterLevelDescription(-8.41f, recording = true))
+        assertEquals("Input level 0.0 dBFS", meterLevelDescription(0f, recording = true))
+        assertEquals("Input level below -60 dBFS", meterLevelDescription(-60f, recording = true))
+        assertEquals("Input level, idle", meterLevelDescription(-12f, recording = false))
+    }
 }
