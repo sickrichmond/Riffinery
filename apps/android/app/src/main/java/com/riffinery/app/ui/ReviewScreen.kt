@@ -82,13 +82,13 @@ fun ReviewScreen(
         ) {
             Column {
                 if (processingBanner) ProcessingLabel()
-                Row(
+                FlowRow(
                     Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(title, style = V5Type.big(48.sp, lineHeight = 0.9f, letterSpacing = (-1).sp), color = V5.onSurface,
-                        modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp).semantics { heading() })
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        modifier = Modifier.align(Alignment.Bottom).padding(end = 8.dp).semantics { heading() })
+                    Row(Modifier.align(Alignment.Bottom).padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         V5IconView(V5Icon.Raw, 16.dp, V5.onSurface)
                         Text("ORIGINAL · UNTOUCHED", style = V5Type.caps(), color = V5.onSurface)
                     }
