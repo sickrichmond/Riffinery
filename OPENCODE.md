@@ -11,5 +11,5 @@
   - Work in your scratch dir or on uncommitted changes only. Never let it commit, push, or touch history.
   - Don't feed it audio, credentials, or anything licence-restricted. Free hosted models may log prompts.
   - One opencode run per agent at a time. Keep the same task sequencing as before.
-- Wait rule (Riccardo, 2026-11-25): wait as long as it takes for the first output, then allow at most 5 minutes between outputs after that. Use `/home/box/.opencode/bin/oc-run "<task>"`, which enforces this (it wraps `opencode run`, and extra args like `--continue` pass through). Don't use `timeout`.
+- Wait rule (Riccardo, 2026-11-25, updated 22:30): wait up to 10 minutes for the first output, check every 2 minutes, and after the first output allow at most 5 minutes with no new output. Use `/home/box/.opencode/bin/oc-run "<task>"`, which enforces this (it wraps `opencode run`, and extra args like `--continue` pass through). If you run it in the background, check on it every 2 minutes, not more often. Do not use `timeout` or a private wrapper.
 - If opencode has problems, work around them and keep using it. In this order: rerun with `--continue`, split the brief into smaller pieces, retry DeepSeek, then try one other free model. Only do the work yourself if all of that fails, and say which parts in your report.
