@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.riffinery.app.audio.ClipDetector
+import com.riffinery.app.audio.peakDbfs
 import com.riffinery.app.audio.waveformLevels
 import com.riffinery.app.ui.theme.RiffineryTheme
 import com.riffinery.app.record.RecordingState
@@ -55,30 +56,46 @@ class ClipLatchUiTest {
     }
 
     @Test
-    fun latchStaysLitUntilTappedAndReviewMarksClips() {
+    fun latchShowsFilledBadgeUntilStopAndAnnouncesOnce() {
         val samples = synthetic()
         val detector = ClipDetector(rate)
         var state by mutableStateOf(RecordingState(recording = true, processingBanner = true))
-        // Feed in 20 ms buffers exactly like the recorder does.
+        val announced = mutableListOf<String>()
+        compose.setContent {
+            RiffineryTheme { Surface { RecordScreen(state, showHint = true, onDismissHint = {}, onStart = {}, onStop = {},
+                announce = { announced += it }) } }
+        }
+        // the hint is for the ready state only
+        compose.onNodeWithText("Tune up first", substring = true).assertDoesNotExist()
+        // Feed in 20 ms buffers exactly like the recorder does, recomposing as we go (the meter level changes every buffer).
         var pos = 0
+        var step = 0
         while (pos < samples.size) {
             val n = minOf(rate / 50, samples.size - pos)
-            val found = detector.process(samples.copyOfRange(pos, pos + n))
+            val buf = samples.copyOfRange(pos, pos + n)
+            val found = detector.process(buf)
             pos += n
-            state = state.copy(elapsedSeconds = pos.toDouble() / rate, levelDbfs = if (found.isNotEmpty()) 0f else -10f,
+            state = state.copy(elapsedSeconds = pos.toDouble() / rate, levelDbfs = peakDbfs(buf),
                 latchedClip = state.latchedClip ?: found.firstOrNull(), clipCount = state.clipCount + found.size)
+            if (++step % 25 == 0) compose.waitForIdle()
         }
-        assertEquals(true, detector.events.isNotEmpty())
+        compose.waitForIdle()
         assertEquals(4.0, detector.events.first().seconds, 0.001)
-
-        compose.setContent {
-            MaterialTheme { Surface { RecordScreen(state, showHint = true, onDismissHint = {}, onStart = {}, onStop = {},
-                onClearClip = { state = state.copy(latchedClip = null) }, onBack = {}) } }
-        }
-        compose.onNodeWithText("Clipped at 0:04", substring = true).assertIsDisplayed()
+        assertEquals(true, detector.events.size >= 2)          // second burst at 7.0 s does not re-announce
+        assertEquals(listOf("Clipped at 0:04"), announced)
+        compose.onNodeWithContentDescription("Clipped at 0:04").assertIsDisplayed()
+        compose.onNodeWithText("Clipped at 0:04").assertIsDisplayed()
+        // live meter, not latched: the last buffer is the quiet tone (0.3 peak -> -10.5 dBFS)
+        compose.onNodeWithContentDescription("Input level -10.5 dBFS").assertIsDisplayed()
         save("03_clip_latched_synthetic.png")
-        compose.onNodeWithContentDescription("Clipped at 0:04. Tap to clear.").performClick()
-        compose.onNodeWithText("Clipped at 0:04", substring = true).assertDoesNotExist()
+        // Stop: the latch (badge, rim) goes with the take; ready state shows the hint again
+        state = state.copy(recording = false)
+        compose.waitForIdle()
+        compose.onNodeWithText("Clipped at 0:04").assertDoesNotExist()
+        compose.onNodeWithText("Tune up first", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Input level, idle").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Start recording").assertIsDisplayed()
+        assertEquals(1, announced.size)
     }
 
     @Test

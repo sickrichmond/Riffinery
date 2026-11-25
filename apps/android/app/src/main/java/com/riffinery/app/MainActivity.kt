@@ -110,7 +110,7 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
 
     BackHandler(enabled = screen != Screen.Home && !recState.recording) { player.stop(); screen = Screen.Home }
 
-    // Review draws its own surfaces to the screen edges; the other screens (not restyled yet) keep clear of the system bars
+    // Review and Record draw their own surfaces to the screen edges; Home and MicDenied (not restyled) keep clear of the system bars
     val inset = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
     when (val s = screen) {
         Screen.Home -> Box(inset) { HomeScreen(
@@ -123,15 +123,14 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
             },
             onBack = { screen = Screen.Home },
         ) }
-        Screen.Record -> Box(inset) { RecordScreen(
+        // Record (v5) draws its own surfaces edge to edge like Review; back = system back (disabled while recording)
+        Screen.Record -> RecordScreen(
             state = recState,
             showHint = !hintDismissed,
             onDismissHint = { hintDismissed = true; prefs.edit().putBoolean(KEY_HINT_DISMISSED, true).apply() },
             onStart = { recorder.start { take -> if (take != null) screen = Screen.Review(take) } },
             onStop = { recorder.stop() },
-            onClearClip = { recorder.clearClipLatch() },
-            onBack = { screen = Screen.Home },
-        ) }
+        )
         // back from Review: system back (BackHandler above); the v5 Review has no on-screen back control
         is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record })
     }
