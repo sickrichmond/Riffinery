@@ -159,6 +159,7 @@ private fun ClipChip(stamp: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClipWarning(onUseAnyway: () -> Unit, onReRecord: () -> Unit, modifier: Modifier) {
     Column(modifier.background(V5.label).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 8.dp)) {
@@ -169,7 +170,7 @@ private fun ClipWarning(onUseAnyway: () -> Unit, onReRecord: () -> Unit, modifie
             },
             style = V5Type.body(13.sp, lineHeight = 1.3f), color = V5.onLabel,
         )
-        Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             LabelButton("Use anyway", onUseAnyway)
             LabelButton("Re-record", onReRecord)
         }

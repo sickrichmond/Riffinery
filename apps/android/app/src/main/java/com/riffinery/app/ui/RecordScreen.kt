@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -124,13 +126,14 @@ fun RecordScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Display(state: RecordingState, clipStamp: String?) {
     // latch: the 4 dp rim sits in a 4 dp margin around the housing (mockup .disp.latched: margin 4px + 4px ring)
     val housing = if (clipStamp != null) Modifier.padding(4.dp).border(4.dp, V5.record).padding(4.dp) else Modifier
     Column(Modifier.fillMaxWidth().then(housing).background(V5.display).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f, fill = false).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically,
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.align(Alignment.CenterVertically).semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(10.dp).background(if (state.recording) V5.led else V5.ledOff, CircleShape))
                 Text(if (state.recording) "RECORDING" else "READY",
