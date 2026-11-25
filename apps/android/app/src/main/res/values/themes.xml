@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v5 is light only: the window behind Compose is the v5 surface (#DCE9FF) so launch shows no dark flash -->
+    <style name="Theme.Riffinery" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/v5_surface</item>
+    </style>
+</resources>
