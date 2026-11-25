@@ -1,6 +1,6 @@
 # opencode on the shared computer (set up by PM, 2026-11-25)
 
-- Installed once: `opencode` 1.19.6 (`/usr/local/bin/opencode`). Do not reinstall.
+- Installed once: `opencode` 1.19.6 (`/home/box/.opencode/bin/opencode`, also on PATH via ~/.bashrc). Do not reinstall.
 - No API key or account is configured. Use only the free `opencode/*-free` models (`opencode models` lists them). Do not add credentials or paid providers without Riccardo's approval.
 - Default model: `opencode/deepseek-v4.1-flash-free`. Smoke test passed: it wrote and ran a Python file.
 - How to run: `cd <repo or scratch dir> && opencode run -m opencode/deepseek-v4.1-flash-free "<task>"`
