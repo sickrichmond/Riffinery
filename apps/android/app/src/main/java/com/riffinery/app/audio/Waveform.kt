@@ -19,6 +19,23 @@ fun waveformPeaks(samples: FloatArray, buckets: Int): FloatArray {
     return out
 }
 
+/** Bottom of the Review waveform's display range: 48 dB (DAW-style log display, v5 visual language). */
+const val WAVEFORM_RANGE_DB = 48f
+
+/**
+ * Maps a linear peak |x| to bar height 0..1 on the 48 dB log scale:
+ * 0 dBFS -> 1, -24 dBFS -> 0.5, -48 dBFS and below (and silence) -> 0. Values above full scale clamp to 1.
+ */
+fun waveformLogLevel(peak: Float, rangeDb: Float = WAVEFORM_RANGE_DB): Float {
+    if (peak <= 0f || peak.isNaN()) return 0f
+    val db = 20 * log10(peak.toDouble()).toFloat()
+    return ((db + rangeDb) / rangeDb).coerceIn(0f, 1f)
+}
+
+/** Review waveform bar heights: the peak of each bucket ([waveformPeaks]) on the 48 dB log scale. */
+fun waveformLevels(samples: FloatArray, buckets: Int): FloatArray =
+    waveformPeaks(samples, buckets).let { pk -> FloatArray(pk.size) { waveformLogLevel(pk[it]) } }
+
 /** Peak level of a buffer in dBFS, floored at [floorDb]. */
 fun peakDbfs(buffer: FloatArray, count: Int = buffer.size, floorDb: Float = -60f): Float {
     var peak = 0f
