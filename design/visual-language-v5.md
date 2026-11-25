@@ -110,7 +110,7 @@ The renders use Android 14's non-linear table for font scale 2.0: fromSp {8,10,1
 
 ## Logo and brand (milestone 2)
 
-- **Icon colours:** the bg layer is crimson primary #A3164D and the Half Print mark is v5 surface blue #DCE9FF, at **6.17:1**. I tried a blue bg layer first and dropped it because the icon had no edge on light wallpapers. The geometry is the unchanged `_v2` Half Print (outline-to-outline gap 6.5 dp, inside the 66 dp safe circle).
+- **Icon colours:** the bg layer is crimson primary #A3164D and the Half Print mark is v5 surface blue #DCE9FF, at **6.17:1**. I tried a blue bg layer first and dropped it because the icon had no edge on light wallpapers. The geometry is the `_v2` Half Print with rounded corners on the three solid bars (rx=ry=2.0 in the 108-unit icon space; bar width 6.5, not pills). Outline-to-outline gap 6.5 dp, farthest ink 30.2 dp from centre, inside the 66 dp safe circle (`logo/5-half-print/v5/checks-v5.json`).
 - **Layers:** `logo/5-half-print/v5/ic_launcher_{background,foreground,monochrome}.svg`. The monochrome layer is one flat colour, so Android 13+ tints it for themed icons. The tints in the mockups are examples only.
 - **Launcher mockups:** `launcher_48dp_light.png` and `launcher_48dp_dark.png`. The Play Store icon is `play_store_512.png`, 512 × 512.
 - **Lockups:** `wordmark_lockup_{light,dark,mono}.svg`, with the type outlined in Archivo 800 at 75 % width. Clear space is ¼ of the lockup height.

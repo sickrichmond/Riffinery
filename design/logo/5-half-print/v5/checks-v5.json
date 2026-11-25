@@ -8,6 +8,9 @@
   512,
   512
  ],
- "play_store_kb": 12,
- "mono_48px_gap_px": 5
+ "play_store_kb": 14,
+ "mono_48px_gap_px": 5,
+ "farthest_ink_dp": 30.2,
+ "safe_radius_dp": 33,
+ "inside_safe_zone": true
 }

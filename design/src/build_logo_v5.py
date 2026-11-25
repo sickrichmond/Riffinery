@@ -22,6 +22,10 @@ C = {"icon_mark_on_bg": round(ratio(FG, BG), 2), "dark_mark_on_bg": round(ratio(
      "wordmark_ondisplay_on_display": round(ratio(S["onDisplay"], DARK_BG), 2)}
 assert min(C.values()) >= 3.0, C
 M = NEW_MARK
+# Softly rounded solid bars: rx=ry=2.0 in the 108-unit icon space (bar width 6.5, not pills).
+# Matches the squiggles' round joins on a 3.4 stroke. Positions, sizes, colours and squiggles stay as they are.
+assert M.count("<rect ") == 3 and "rx=" not in M
+M = M.replace("<rect ", '<rect rx="2" ry="2" ')
 def svg(body, vb="0 0 108 108", w=108, h=108): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{w}" height="{h}">{body}</svg>\n'
 def icon(mark, bg, fg, mask, size, uid): return Lg.icon(mark, bg, fg, mask, size, uid)
 # ---- adaptive layers
@@ -70,7 +74,7 @@ h2{{font:800 24px/1 'Archivo';font-stretch:80%;margin:0 0 10px}}p{{font-size:15p
 .rowi{{display:flex;gap:22px}}.ap{{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px/1 'Archivo'}}.ph{{width:48px;height:48px;border-radius:50%}}
 .wm{{display:flex;gap:30px;align-items:center}}.dseg{{font:400 54px/1 'DSEG7';background:{DARK_BG};color:{S['onDisplay']};padding:16px 22px}}.arch{{font:800 60px/1 'Archivo';font-stretch:75%;padding:12px 20px}}
 .x4{{image-rendering:pixelated;border:1px solid {S['outline']}}}</style></head><body><div class="pg">
-<h1>Half Print · v5.1 colours</h1><p>The fixed v2 geometry, unchanged: outline-to-outline gap 6.5 dp, farthest ink 30.3 dp from centre, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
+<h1>Half Print · v5.1 colours</h1><p>The fixed v2 geometry with one change: the three solid bars have rounded corners (rx=ry=2.0 in the 108-unit icon space; bar width 6.5, not pills). Outline-to-outline gap 6.5 dp, farthest ink re-measured in checks-v5.json, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
 <div class="sec"><h2>Adaptive icon: layers and masks</h2><div class="g">
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_background.svg').read_text())}" width="120" style="outline:1px solid {S['outline']}">background layer</div>
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_foreground.svg').read_text())}" width="120" style="outline:1px solid {S['outline']};background:repeating-conic-gradient(#C9D6EB 0 25%,#AEBBD0 0 50%) 0 0/12px 12px">foreground layer (transparent)</div>
@@ -108,4 +112,17 @@ with sync_playwright() as p:
         pg.locator(".ls").nth(int(dark)).screenshot(path=str(OUT / f"launcher_48dp_{'dark' if dark else 'light'}.png"))
     b.close()
 im = Image.open(OUT / "play_store_512.png"); C.update({"play_store_px": im.size, "play_store_kb": round((OUT / "play_store_512.png").stat().st_size / 1024), "mono_48px_gap_px": gap48})
-(OUT / "checks-v5.json").write_text(json.dumps(C, indent=1)); print(C)
+# Farthest ink from centre on the full 108 dp canvas at 10 px/dp (same method as build_logo_halfprint_v4.py). Safe radius is 33 dp (66 dp circle).
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    pg = b.new_page(viewport={"width": 1080, "height": 1080})
+    pg.set_content(f"<html><body style='margin:0'>{svg(M.replace('currentColor', '#000'), w=1080, h=1080)}</body></html>")
+    tmp = OUT / "_farthest_ink.png"; pg.screenshot(path=str(tmp)); pg.close(); b.close()
+ink = Image.open(tmp).convert("L"); px = ink.load(); far = 0; SAFE = 33
+for y in range(0, 1080, 1):
+    for x in range(0, 1080, 1):
+        if px[x, y] < 128: far = max(far, math.hypot(x / 10 - 54, y / 10 - 54))
+tmp.unlink()
+C.update({"farthest_ink_dp": round(far, 2), "safe_radius_dp": SAFE, "inside_safe_zone": round(far, 2) <= SAFE})
+assert C["inside_safe_zone"], C
+(OUT / "checks-v5.json").write_text(json.dumps(C, indent=1) + "\n"); print(C)
