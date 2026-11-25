@@ -125,3 +125,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Riccardo: use opencode as much as possible to save Grok Bot usage. Team instructed.
 - 22:25 Logo d5abdd1 (Apple-style superellipse bar ends) ACCEPTED. Riccardo approved it. Bars are real paths with no rects or raster in the foreground and monochrome SVGs, inside the safe zone at 30.2/33 dp, contrast 6.17:1. Next: Android Lead does the banner fix and icon from d5abdd1, then the single emulator pass.
 - 22:26 Riccardo's standing rule: stop all work whenever something big is done, and at minimum at the end of every plan step. The PM explains how it was done, and Riccardo approves before anything continues. V5B ends at the emulator pass, then PM review, then a walkthrough for Riccardo.
+
+## 2026-11-26 00:15 — V5B ACCEPTED by PM (Android at 08c1428). STOPPED for Riccardo's approval
+- PM clean clone at 08c1428 exits 0: 34 tests, 0 failures, 2 skipped. APK at /workspace/riffinery-apk/riffinery-v5b-08c1428-debug.apk, containing only Archivo and Riffinery Seg7.
+- PM inspected the side-by-side images, the meter crop at −2.26 dB (lit 38 vs unlit 39 now clearly different, 3.10:1 measured) and the icon mask sheet.
+- The report says Review at 200% scrolls, with every control at least 48 dp.
+- The 10 differences from the mockups are listed in the report. Open for later: TalkBack check on a real phone, launcher masks checked on a real device, a font-scale change resets the app to Home (pre-existing), and screenshot bursts cause audio dropouts (tooling only).
+- Whole team stopped. Next step only after Riccardo approves.
