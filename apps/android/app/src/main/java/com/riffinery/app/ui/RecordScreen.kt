@@ -139,10 +139,11 @@ private fun Display(state: RecordingState, clipStamp: String?) {
             }
             if (clipStamp != null) ClipBadge(clipStamp)
         }
-        // DSEG7 timer: a display, so it keeps its size at any font scale (mockup fs2 keeps the 104 px timer)
+        // DSEG7 timer: a display, so its size is fixed in dp via Density.toSp (non-linear font scaling on API 34+)
         val fontScale = LocalDensity.current.fontScale
+        val timerStyle = with(LocalDensity.current) { V5Type.seg(104.dp.toSp()).copy(letterSpacing = 2.dp.toSp()) }
         val time = formatMinSec(state.elapsedSeconds)
-        Seg7Text(time, V5Type.seg((104f / fontScale).sp).copy(letterSpacing = (2f / fontScale).sp), V5.onDisplay,
+        Seg7Text(time, timerStyle, V5.onDisplay,
             Modifier.padding(top = 10.dp, bottom = 4.dp).semantics { contentDescription = "Time $time" })
         Row(Modifier.fillMaxWidth().padding(top = 10.dp).clearAndSetSemantics { }, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Input level", style = V5Type.body(12.sp, FontWeight.Bold, 1.2f).copy(letterSpacing = 0.6.sp), color = V5.onDisplay)
