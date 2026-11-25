@@ -106,3 +106,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - Then ONE emulator evidence pass (screenshots, TalkBack, 200%, strum rerun).
   - Then PM review.
   - The Audio ML Engineer and the Guitarist stay idle until V5B is reviewed.
+- 2026-11-25 22:05: V5B step 2 (dff35ee..75b33d6) ACCEPTED by PM. Clean clone: 32 tests, 0 fail, 2 skipped (real-clip data gitignored). Meter boundaries and the 48 dB mapping are tested. The APK has only Archivo (6 files) and Riffinery Seg7 (renamed name table, numerals only) plus OFL files. The Review copy 'Coming next' is kept and must be listed in the side-by-side. Next: Record (after the badge commit), the icon (after the logo commit), then the single emulator pass.
