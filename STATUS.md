@@ -114,3 +114,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Open issue for the emulator pass: the unlit hot segment 39 is drawn with red stripes on the track and at 1× reads almost like the lit segment 38. The Android build must show lit vs unlit hot segments clearly; evidence is a zoomed crop at −2.26 dB.
 - Next: Android Lead builds Record against 9dd8553 and the icon against ff9e2a4, then runs the single emulator evidence pass. Design Lead: commit or delete the untracked design/logo/5-half-print/v5/before-rounded/.
 - 22:13 Riccardo on ff9e2a4: "Even more rounded". The logo is reopened. Design Lead makes one comparison image at rx 2.0, 2.75 and 3.25 (3.25 is fully round ends on the 6.5 bars). Riccardo picks one, then only that radius is committed. Android Lead: Record continues; launcher icon is on hold until the new logo commit.
+- 22:20 opencode 1.19.6 installed (free models, no credentials); rules in OPENCODE.md.
