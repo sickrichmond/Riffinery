@@ -23,7 +23,7 @@ NOTE = (f"360 × 776 dp. All waveforms, times and meter values come from the A2b
         "The Toned waveform is the same take: illustrative until A4 DSP exists. "
         f"Record (clipped), from app capture (emulator): Easy Soup take, timer {_c['timer']} and meter {db(_c['meter_dbfs'])} dBFS from buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, the moment of the real screenshot; "
         f"latch “Clipped at {TC['clip_stamp']}” = first clip at {TC['first_clip_s']:.3f} s take time (≥ 3 samples ≥ 0.99, WAV and sidecar agree, {TC['clip_events_wav']} events). "
-        "A 4 dp record-red (#C8102E) rim around the display housing marks the latch until Stop; the meter stays on the live level (it does not fill the whole too-loud zone). TalkBack announces the clip once, at latch time, with no repeats. "
+        "A 4 dp record-red (#C8102E) rim around the display housing marks the latch until Stop; the “Clipped at 0:12” badge is filled #C8102E with white text (5.88:1); the meter stays on the live level (it does not fill the whole too-loud zone). TalkBack announces the clip once, at latch time, with no repeats. "
         "Meter: −60 to 0 dBFS linear, 40 segments of 1.5 dB, 20 ms peak, too-loud zone from −3 dBFS, always hatched; a segment lights when the live peak is above its lower edge. 200 % renders use Android 14’s non-linear table (checked against AOSP FontScaleConverterFactory, main branch). "
         "Knob ranges, Drive’s 0.5 step and its default of 3 are placeholders until the A4 brief. Tone: the transport is pinned to the bottom; at 200 % the controls scroll above it. "
         "Fonts rendered: Archivo and DSEG7 only (v5/fonts-rendered-v5.json).")

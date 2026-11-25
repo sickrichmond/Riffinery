@@ -36,9 +36,10 @@ assert TS["clips_s"] == [] and TS["duration_mss"] == B.mss(B.DUR)
 
 def _record(timer, level, clip_stamp=None, recording=True):
     """Record in the built app's terms: timer + meter from the same 20 ms buffer when recording; the latch only when a real clip latched.
-    V5B: the meter always follows the live level (latched=False); a latched clip is shown only by the 4 dp rim and the badge. The tune-up hint is only in the ready state."""
+    V5B: the meter always follows the live level (latched=False); a latched clip is shown by the 4 dp rim and a filled record-red badge (white text, no LED). The tune-up hint is only in the ready state."""
     lit = clip_stamp is not None
-    latch = f'<button class="latch" aria-label="Clipped at {clip_stamp}"><i class="led on"></i>Clipped at {clip_stamp}</button>' if lit else ""
+    # V5B amendment: filled record-red badge, white text. LED dropped — #FF5A6A on #C8102E is only 1.94:1, not visible on the fill.
+    latch = f'<button class="latch" aria-label="Clipped at {clip_stamp}">Clipped at {clip_stamp}</button>' if lit else ""
     zone = '<span class="zl">too loud zone</span>'
     aria = "Input level, idle" if not recording else f"Input level {int(level)} dB"
     status = ('<span class="ledw"><i class="led on"></i>Recording</span>' if recording
@@ -71,6 +72,8 @@ def record_clipped(): return _record(TC["record"]["timer"], TC["record"]["meter_
 assert "Tune up first" in record_ready() and "Tune up first" not in record() and "Tune up first" not in record_clipped()
 assert 'class="hl"' not in record_clipped() and "too loud zone, lit" not in record_clipped()
 assert "latched" in record_clipped() and "Clipped at" in record_clipped()
+assert '<i class="led on"></i>Clipped at' not in record_clipped()  # LED dropped from the filled badge (1.94:1 on the fill)
+
 
 def review():
     """Clean take: no clip markers and no 'Too loud in places' card (v1.2 shows that card only if clipping is detected; it has no clean-state card)."""
@@ -123,7 +126,7 @@ SCREENS = [("record-ready", record_ready, " · ready · timer 0:00, meter idle, 
            ("review", review, f" · strum, 0 clips: no warning card · at {B.mss(B.POS_REV * B.DUR)} of {B.mss(B.DUR)}"),
            ("sound", sound, f" · at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · Toned waveform illustrative until A4 DSP exists (same take) · Drive 3 is a placeholder default until the A4 brief"),
            ("tone", tone, f" · transport pinned, at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · knob ranges and Drive default 3 are placeholders until the A4 brief"),
-           ("record-clipped", record_clipped, f" · clipped · from app capture (emulator) · Easy Soup (Evandro.Meneses) at {_c['timer']}: 20 ms buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, peak {_c['meter_dbfs']:.2f} dBFS; first clip {TC['first_clip_s']:.3f} s; 4 dp record-red rim, live meter (no latched solid zone)".replace("-", "−"))]
+           ("record-clipped", record_clipped, f" · clipped · from app capture (emulator) · Easy Soup (Evandro.Meneses) at {_c['timer']}: 20 ms buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, peak {_c['meter_dbfs']:.2f} dBFS; first clip {TC['first_clip_s']:.3f} s; 4 dp record-red rim, filled record-red clip badge, live meter (no latched solid zone)".replace("-", "−"))]
 
 
 CSS5 = lambda S: f"""
@@ -147,10 +150,11 @@ CSS5 = lambda S: f"""
 .d-stompbox .tptags{{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}}.d-stompbox .tptags .stamp{{color:var(--stamp);border-color:var(--stamp)}}
 .d-stompbox .hint{{padding:6px 4px 6px 16px}}.d-stompbox .zl{{color:var(--on-display-variant)}}
 .d-stompbox .tpb{{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}}
-/* V5B Record: ready state, live meter in the too-loud zone, 4 dp latch rim on the surface around the housing */
+/* V5B Record: ready state, live meter in the too-loud zone, 4 dp latch rim on the surface around the housing, filled clip badge */
 .d-stompbox .ledw.idle{{color:var(--on-display-variant)}}
 .d-stompbox .fsw.rec.ready .sq{{border-radius:50%}}
 .d-stompbox .disp.latched{{box-shadow:0 0 0 4px var(--record);margin:4px}}
+.d-stompbox .latch{{border:0;background:var(--record);color:var(--on-record);padding:0 12px}}
 .d-stompbox .ladder i.h.on{{background:repeating-linear-gradient(-45deg,var(--meter-hot) 0 5px,var(--meter-track) 5px 6px)}}
 """
 

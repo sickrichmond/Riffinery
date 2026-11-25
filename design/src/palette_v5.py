@@ -32,7 +32,7 @@ PAIRS = [("onSurface","surface","text"),("onSurfaceVariant","surface","text"),("
  ("abOn","surface","text"),("abOff","surface","text"),("stamp","surface","text"),("onSurface","screen","text"),("onSurfaceVariant","screen","text"),
  ("onSurface","surfaceContainerHighest","text"),("onPrimaryContainer","primaryContainer","text"),("onSurfaceVariant","surfaceContainerHigh","text"),
  ("waveOriginal","display","ui"),("waveToned","display","ui"),("meterSafe","meterTrack","ui"),("meterHot","meterTrack","ui"),("meterSafe","display","ui"),
- ("record","surface","ui"),("primary","surface","ui"),("knob","surface","ui"),("knobPointer","knob","ui"),("tick","surface","ui"),("notch","surface","ui"),
+ ("record","surface","ui"),("record","display","ui"),("primary","surface","ui"),("knob","surface","ui"),("knobPointer","knob","ui"),("tick","surface","ui"),("notch","surface","ui"),
  ("display","surface","ui"),("outline","surface","ui"),("label","surface","ui-info"),("displayLine","display","decorative"),
  ("led","display","ui"),("ledOff","display","ui-info")]
 

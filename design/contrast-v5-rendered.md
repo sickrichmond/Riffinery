@@ -1,6 +1,6 @@
 # v5.1 rendered contrast audit (src/render_mockups_v5.py)
 
-Text nodes checked: 194 (6 frames × 1x/200 %: Record ready, Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: 8. Failing among checked text: 0. Text in teal/tangerine/meter colours: 0.
+Text nodes checked: 194 (6 frames × 1x/200 %: Record ready, Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: 9. Failing among checked text: 0. Text in teal/tangerine/meter colours: 0.
 "Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x, sound), #0E1420 on #DCE9FF = 15.04:1 (1x, tone), #0E1420 on #DCE9FF = 15.04:1 (200 %, sound), #0E1420 on #DCE9FF = 15.04:1 (200 %, tone).
 
 ## Exception: decorative ghost segments (not counted above)
@@ -11,6 +11,7 @@ The unlit "8" segments behind every DSEG7 readout are drawn in #2C323F on #0C122
 
 | screen | sample | fg | bg | ratio | need |
 |---|---|---|---|---|---|
+| record-clipped | Clipped at 0:12 | #FFFFFF | #C8102E | 5.88 | 4.5 |
 | record | Recording | #FF5A6A | #0C1220 | 6.16 | 4.5 |
 | sound | Original | #4C5463 | #DCE9FF | 6.22 | 4.5 |
 | review | Apply tone | #FFFFFF | #A3164D | 7.56 | 3.0 |

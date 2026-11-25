@@ -5,7 +5,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 4064,
+   "Archivo SemiBold": 4120,
    "DSEG7 Classic": 120
   }
  },
@@ -15,7 +15,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 4128,
+   "Archivo SemiBold": 4186,
    "DSEG7 Classic": 120
   }
  },
@@ -25,7 +25,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 6220
+   "Archivo SemiBold": 6360
   }
  },
  "v5/compare-v4-v5.html": {
@@ -53,7 +53,7 @@
    "DSEG7"
   ],
   "drawn_glyphs_by_font": {
-   "Archivo SemiBold": 6088,
+   "Archivo SemiBold": 6178,
    "DSEG7 Classic": 39
   }
  },

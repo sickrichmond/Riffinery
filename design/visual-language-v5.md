@@ -153,7 +153,7 @@ The synthetic A2 take is gone from v5: `src/build_mockups_v5.py` no longer reads
 **Clipped Record frame ("from app capture (emulator)"):** "Easy Soup" by Evandro.Meneses, app take `clipped/screens/take_20261119_212223.wav` (231.48 s).
 - Clip stamp verified from the WAV with the app rule: first clip at sample 621524 = **12.948 s take time → "Clipped at 0:12"**. The WAV gives 28 events, identical to the sidecar's 28. (0:08 is source time; the take has about 4 s of lead-in.)
 - Timer **0:13** and meter **-2.26 dBFS** from buffer #661 (13.22–13.24 s), the buffer the A2b analysis matched to the real screenshot `clipped/screens/frames/f0000_at9.30s.png` (which shows 0:13, "Clipped at 0:12"; its bar reads −3.01 dB from the fill and is not copied: V5B uses the live buffer level).
-- The latch is a 4 dp record-red rim around the display housing plus the "Clipped at 0:12" badge. The meter follows the live level; the too-loud zone is not filled solid. See “V5B Record changes”.
+- The latch is a 4 dp record-red rim around the display housing plus a filled “Clipped at 0:12” badge (record red, white text). The meter follows the live level; the too-loud zone is not filled solid. See “V5B Record changes”.
 
 Credits for both clips: `LICENSES.md` (design) and the overview footer.
 
@@ -161,7 +161,7 @@ Credits for both clips: `LICENSES.md` (design) and the overview footer.
 
 These are the Record-screen updates the Android Lead builds against for V5B. Sound, Tone, the knobs and the Original/Toned switch stay out of scope.
 
-1. **Clip latch rim.** Once a clip latches, a **4 dp record-red (#C8102E) rim** is drawn around the whole display housing and stays until Stop. It sits on the surface (#DCE9FF): **#C8102E on #DCE9FF = 4.80:1**, which passes the 3:1 UI threshold, so the LED red #FF5A6A is not used (that pair would be 2.48:1 on the surface and would fail). The existing **"Clipped at 0:12" badge** stays, with the take time. **TalkBack announces the clip once, at latch time, suggested copy “Clipped at 0:12”, with no repeats.** The badge remains on screen and reachable; the announcement is not repeated while the latch is visible.
+1. **Clip latch rim and filled badge.** Once a clip latches, a **4 dp record-red (#C8102E) rim** is drawn around the whole display housing and stays until Stop. It sits on the surface (#DCE9FF): **#C8102E on #DCE9FF = 4.80:1**, which passes the 3:1 UI threshold, so the LED red #FF5A6A is not used for the rim (that pair would be 2.48:1 on the surface and would fail). The **"Clipped at 0:12" badge** is a **filled** record-red badge with white text, still showing the take time: **#FFFFFF on #C8102E = 5.88:1** (AA for text; confirmed by `src/palette_v5.py`). The fill against the dark housing is **#C8102E on #0C1220 = 3.18:1**, which passes the 3:1 UI-component threshold (the same script grades this pair). The small LED dot was dropped: LED `#FF5A6A` on the fill is only **1.94:1**, so it would not stay visible. **TalkBack announces the clip once, at latch time, suggested copy “Clipped at 0:12”, with no repeats.** The badge remains on screen and reachable; the announcement is not repeated while the latch is visible.
 
 2. **Tune-up hint.** “Tune up first, drive exaggerates sour notes” is shown **only before recording starts** and is hidden once the take begins. New frames: `v5/mockups-v5-record-ready.png` and `mockups-v5-record-ready-fs200.png` (timer 0:00, meter idle at the −60 dBFS floor, hint visible, Ready with the LED off, the existing crimson footswitch in its ready state with a circular mark and the word “Record”). The clean and clipped recording frames, at 1x and 200 %, no longer show the hint.
 
@@ -171,4 +171,4 @@ These are the Record-screen updates the Android Lead builds against for V5B. Sou
 
    At the clipped frame’s buffer of **−2.26 dBFS**: *k* = 0…37 are lit (safe), *k* = 38 is lit and hatched (−2.26 > −3.0), *k* = 39 is unlit hatch (−2.26 ≯ −1.5). TalkBack on the meter is “Input level -2 dB” (the live value, no “too loud zone lit” from the latch).
 
-Layout and overlap checks are clean on all six frames at 1x and 200 %. I looked at the PNGs: the rim is a clear 4 dp band, nothing is clipped or overlapping, and the hint is gone from every recording-state frame.
+Layout and overlap checks are clean on all six frames at 1x and 200 %. I looked at the PNGs: the rim is a clear 4 dp band, the clipped frames show a filled record-red “Clipped at 0:12” badge with white text and no LED, the live meter is unchanged (segments 0–37 lit safe, 38 lit hatched, 39 unlit), nothing is clipped or overlapping, and the hint is gone from every recording-state frame.
