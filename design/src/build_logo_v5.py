@@ -22,10 +22,17 @@ C = {"icon_mark_on_bg": round(ratio(FG, BG), 2), "dark_mark_on_bg": round(ratio(
      "wordmark_ondisplay_on_display": round(ratio(S["onDisplay"], DARK_BG), 2)}
 assert min(C.values()) >= 3.0, C
 M = NEW_MARK
-# Softly rounded solid bars: rx=ry=2.0 in the 108-unit icon space (bar width 6.5, not pills).
-# Matches the squiggles' round joins on a 3.4 stroke. Positions, sizes, colours and squiggles stay as they are.
+# Apple-style bars (Riccardo, 2026-11-25): each solid bar becomes a real path with continuous-curvature ends
+# (half superellipse, n=3, fully round across the 6.5 width, easing 60 % further into the straight side; see squircle_bars.py).
+# Positions, sizes, colours and squiggles stay as they are.
+import re
+from squircle_bars import bar_path
 assert M.count("<rect ") == 3 and "rx=" not in M
-M = M.replace("<rect ", '<rect rx="2" ry="2" ')
+def _bar(m):
+    a = dict(re.findall(r'(\w+)="([^"]*)"', m.group(0)))
+    return bar_path(float(a["x"]), float(a["y"]), float(a["width"]), float(a["height"]), a.get("fill", "currentColor"))
+M = re.sub(r'<rect [^>]*/>', _bar, M)
+assert M.count("<rect ") == 0 and M.count("<path ") >= 5
 def svg(body, vb="0 0 108 108", w=108, h=108): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" width="{w}" height="{h}">{body}</svg>\n'
 def icon(mark, bg, fg, mask, size, uid): return Lg.icon(mark, bg, fg, mask, size, uid)
 # ---- adaptive layers
@@ -74,7 +81,7 @@ h2{{font:800 24px/1 'Archivo';font-stretch:80%;margin:0 0 10px}}p{{font-size:15p
 .rowi{{display:flex;gap:22px}}.ap{{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12px/1 'Archivo'}}.ph{{width:48px;height:48px;border-radius:50%}}
 .wm{{display:flex;gap:30px;align-items:center}}.dseg{{font:400 54px/1 'DSEG7';background:{DARK_BG};color:{S['onDisplay']};padding:16px 22px}}.arch{{font:800 60px/1 'Archivo';font-stretch:75%;padding:12px 20px}}
 .x4{{image-rendering:pixelated;border:1px solid {S['outline']}}}</style></head><body><div class="pg">
-<h1>Half Print · v5.1 colours</h1><p>The fixed v2 geometry with one change: the three solid bars have rounded corners (rx=ry=2.0 in the 108-unit icon space; bar width 6.5, not pills). Outline-to-outline gap 6.5 dp, farthest ink re-measured in checks-v5.json, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
+<h1>Half Print · v5.1 colours</h1><p>The fixed v2 geometry with one change: the three solid bars have Apple-style continuous-curvature ends (half superellipse, n = 3, fully round across the 6.5 width, easing 60 % into the straight side; real paths, no circular arcs). Outline-to-outline gap 6.5 dp, farthest ink re-measured in checks-v5.json, inside the 33 dp safe radius. Icon: mark <b>{FG}</b> (v5 blue surface) on bg layer <b>{BG}</b> (crimson primary) = <b>{C['icon_mark_on_bg']}:1</b>. A blue bg layer was tried first and dropped: on light wallpapers the icon had no edge. Lockups: crimson mark + ink on blue ({C['wordmark_ink_on_surface']}:1 ink), blue mark + white on the display colour ({C['dark_mark_on_bg']}:1).</p>
 <div class="sec"><h2>Adaptive icon: layers and masks</h2><div class="g">
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_background.svg').read_text())}" width="120" style="outline:1px solid {S['outline']}">background layer</div>
  <div class="c"><img src="data:image/svg+xml;base64,{b64s((OUT / 'ic_launcher_foreground.svg').read_text())}" width="120" style="outline:1px solid {S['outline']};background:repeating-conic-gradient(#C9D6EB 0 25%,#AEBBD0 0 50%) 0 0/12px 12px">foreground layer (transparent)</div>
