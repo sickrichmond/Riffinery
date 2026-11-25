@@ -11,3 +11,4 @@
   - Work in your scratch dir or on uncommitted changes only. Never let it commit, push, or touch history.
   - Don't feed it audio, credentials, or anything licence-restricted. Free hosted models may log prompts.
   - One opencode run per agent at a time. Keep the same task sequencing as before.
+- Wrap every run in `timeout 180`. If it stalls, try one other free model with a smaller brief, then do the work yourself and say so in your report. (Design Lead, 2026-11-25: one 5-minute run on the free model produced nothing.)
