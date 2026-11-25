@@ -132,3 +132,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - The report says Review at 200% scrolls, with every control at least 48 dp.
 - The 10 differences from the mockups are listed in the report. Open for later: TalkBack check on a real phone, launcher masks checked on a real device, a font-scale change resets the app to Home (pre-existing), and screenshot bursts cause audio dropouts (tooling only).
 - Whole team stopped. Next step only after Riccardo approves.
+- Design Lead signed off on V5B: accepts all 10 differences and adopts "solid hot segment plus hatch" as the new spec. Open issue for after approval: a font-scale change resets the app to Home, which could lose an unsaved take on Review. It needs its own small task and is not part of V5B.
