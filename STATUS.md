@@ -117,3 +117,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 22:20 opencode 1.19.6 installed (free models, no credentials); rules in OPENCODE.md.
 - 22:16 Riccardo: logo bars use "apple style rounding", meaning continuous-curvature (squircle) corners instead of circular rx. Design Lead commits that directly with a before/after; Android icon and the emulator pass follow that commit.
 - 22:16 Riccardo: opencode uses no paid providers, only free models. This is final.
+- 22:20 V5B step 3a (d155f0a, 63f2be6, revert ffca8e3): PM clean clone at ffca8e3 exits 0, 34 tests, 0 failures, 2 skipped. Accepted pending the emulator pass.
+  - TalkBack: proof is the UI test plus the accessibility tree. A real TalkBack check on Riccardo's phone is added to the pre-release list.
+  - The processing banner must also show on Ready, fixed before the pass.
+  - The hot-segment contrast must be measured on a real screenshot.
+  - Status bar colour and 411 dp width are report-only.
+- Riccardo: use opencode as much as possible to save Grok Bot usage. Team instructed.
