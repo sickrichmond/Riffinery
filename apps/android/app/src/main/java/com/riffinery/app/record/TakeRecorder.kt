@@ -76,13 +76,54 @@ class TakeRecorder(private val context: Context) {
         state.value = state.value.copy(latchedClip = null)
     }
 
+    /**
+     * Works out the "This phone may be processing your mic" banner before the take, so Record shows the same layout in
+     * Ready and Recording (V5B). Opens the same AudioRecord as a take (not started), tries to switch AGC/NS off,
+     * releases everything. The take itself re-checks and the sidecar keeps the take's own value.
+     */
+    @SuppressLint("MissingPermission") // only called on the Record screen, after RECORD_AUDIO is granted
+    fun probeProcessing() {
+        if (thread != null) return
+        Thread({
+            try {
+                val (rate, _) = pickSampleRate()
+                val unprocessed = unprocessedSupported()
+                val source = if (unprocessed) MicSource.UNPROCESSED else MicSource.VOICE_RECOGNITION
+                val androidSource = if (unprocessed) MediaRecorder.AudioSource.UNPROCESSED else MediaRecorder.AudioSource.VOICE_RECOGNITION
+                val minBuf = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT)
+                val record = AudioRecord.Builder()
+                    .setAudioSource(androidSource)
+                    .setAudioFormat(
+                        AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+                            .setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_IN_MONO).build(),
+                    ).setBufferSizeInBytes(maxOf(minBuf, rate / 10 * 4) * 2).build()
+                try {
+                    if (record.state != AudioRecord.STATE_INITIALIZED) return@Thread
+                    val agc = disableAgc(record.audioSessionId)
+                    val ns = disableNs(record.audioSessionId)
+                    try {
+                        val banner = com.riffinery.app.audio.processingBannerNeeded(source, agc.first, ns.first)
+                        Log.i(TAG, "probe: source=$source agc=${agc.first} ns=${ns.first} banner=$banner")
+                        if (!state.value.recording) state.value = state.value.copy(processingBanner = banner)
+                    } finally {
+                        agc.second?.release(); ns.second?.release()
+                    }
+                } finally {
+                    record.release()
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "probe failed", t)
+            }
+        }, "riffinery-probe").start()
+    }
+
     @SuppressLint("MissingPermission") // the caller only starts after RECORD_AUDIO is granted
     fun start(onFinished: (Take?) -> Unit) {
         if (thread != null) return
         this.onFinished = onFinished
         stopRequested = false
         // A new take always clears the latch.
-        state.value = RecordingState(recording = true)
+        state.value = RecordingState(recording = true, processingBanner = state.value.processingBanner)
         thread = Thread({ runTake() }, "riffinery-record").also { it.start() }
     }
 

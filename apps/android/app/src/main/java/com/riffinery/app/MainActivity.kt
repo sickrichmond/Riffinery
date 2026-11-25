@@ -124,13 +124,17 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
             onBack = { screen = Screen.Home },
         ) }
         // Record (v5) draws its own surfaces edge to edge like Review; back = system back (disabled while recording)
-        Screen.Record -> RecordScreen(
-            state = recState,
-            showHint = !hintDismissed,
-            onDismissHint = { hintDismissed = true; prefs.edit().putBoolean(KEY_HINT_DISMISSED, true).apply() },
-            onStart = { recorder.start { take -> if (take != null) screen = Screen.Review(take) } },
-            onStop = { recorder.stop() },
-        )
+        Screen.Record -> {
+            // banner decided before the take, so Ready and Recording share one layout
+            LaunchedEffect(Unit) { recorder.probeProcessing() }
+            RecordScreen(
+                state = recState,
+                showHint = !hintDismissed,
+                onDismissHint = { hintDismissed = true; prefs.edit().putBoolean(KEY_HINT_DISMISSED, true).apply() },
+                onStart = { recorder.start { take -> if (take != null) screen = Screen.Review(take) } },
+                onStop = { recorder.stop() },
+            )
+        }
         // back from Review: system back (BackHandler above); the v5 Review has no on-screen back control
         is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record })
     }

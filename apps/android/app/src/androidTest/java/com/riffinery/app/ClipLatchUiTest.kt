@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -110,5 +111,21 @@ class ClipLatchUiTest {
         compose.onNodeWithContentDescription("Waveform of the take, ${detector.events.size} clip markers").assertIsDisplayed()
         compose.onNodeWithContentDescription("Clipped at 0:04, 0:07").assertIsDisplayed()
         save("04_review_clips_synthetic.png")
+    }
+
+    @Test
+    fun bannerAndDisplayDoNotMoveBetweenReadyAndRecording() {
+        var state by mutableStateOf(RecordingState(recording = false, processingBanner = true))
+        compose.setContent {
+            RiffineryTheme { Surface { RecordScreen(state, showHint = false, onDismissHint = {}, onStart = {}, onStop = {},
+                announce = {}) } }
+        }
+        compose.onNodeWithText("This phone may be processing your mic", substring = true).assertIsDisplayed()
+        val readyTop = compose.onNodeWithContentDescription("Time 0:00").getUnclippedBoundsInRoot().top
+        state = state.copy(recording = true, elapsedSeconds = 1.0, levelDbfs = -20f)
+        compose.waitForIdle()
+        compose.onNodeWithText("This phone may be processing your mic", substring = true).assertIsDisplayed()
+        val recTop = compose.onNodeWithContentDescription("Time 0:01").getUnclippedBoundsInRoot().top
+        assertEquals(readyTop, recTop)
     }
 }
