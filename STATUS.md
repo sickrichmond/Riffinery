@@ -97,3 +97,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Pending design: the Design Lead's filled-badge clipped frames (not yet committed). Record builds against that commit, not f22e425.
 - Accepted today: v5.1 re-render 92ef761 (Riccardo approved), Record mockups f22e425.
 - Resume order: 1) Design Lead filled-badge commit, 2) Android Lead V5B, 3) PM review, then the A4 brief.
+- 2026-11-25 21:56: RESUMED (Riccardo). Order: Design Lead filled-badge commit; Android Lead continues V5B from PAUSED_HANDOFF.md (Review + launcher now, Record after the badge commit); then PM review.
