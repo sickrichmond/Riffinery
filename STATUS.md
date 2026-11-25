@@ -99,3 +99,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Resume order: 1) Design Lead filled-badge commit, 2) Android Lead V5B, 3) PM review, then the A4 brief.
 - 2026-11-25 21:56: RESUMED (Riccardo). Order: Design Lead filled-badge commit; Android Lead continues V5B from PAUSED_HANDOFF.md (Review + launcher now, Record after the badge commit); then PM review.
 - 2026-11-25 21:57: PM approved Android Lead re-adding 'sudo setfacl -m u:box:rw /dev/kvm' (shared box only, non-persistent, no udev/group changes) for the V5B emulator evidence.
+- 2026-11-25 22:00: Riccardo's rule: sequence tasks so no usage goes on work that depends on unfinished work; run in parallel only when the work is truly independent. Current order:
+  - Design Lead: badge commit, then the rounded-logo commit.
+  - Android Lead, in parallel because it's independent: Review, the meter test and unit tests only, with no emulator runs.
+  - Then Record (after the badge) and the icon (after the logo).
+  - Then ONE emulator evidence pass (screenshots, TalkBack, 200%, strum rerun).
+  - Then PM review.
+  - The Audio ML Engineer and the Guitarist stay idle until V5B is reviewed.
