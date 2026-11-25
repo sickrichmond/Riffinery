@@ -17,7 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.riffinery.app.audio.ClipDetector
-import com.riffinery.app.audio.waveformPeaks
+import com.riffinery.app.audio.waveformLevels
+import com.riffinery.app.ui.theme.RiffineryTheme
 import com.riffinery.app.record.RecordingState
 import com.riffinery.app.ui.RecordScreen
 import com.riffinery.app.ui.ReviewScreen
@@ -85,11 +86,12 @@ class ClipLatchUiTest {
         val samples = synthetic()
         val detector = ClipDetector(rate).also { it.process(samples) }
         compose.setContent {
-            MaterialTheme { Surface { ReviewScreen("Take 2 (synthetic)", 10.0, waveformPeaks(samples, 300), detector.events, false, 0.0,
-                processingBanner = true, clipWarningDismissed = false, onPlayToggle = {}, onUseAnyway = {}, onReRecord = {}, onBack = {}) } }
+            RiffineryTheme { Surface { ReviewScreen("Take 2 (synthetic)", 10.0, waveformLevels(samples, 96), detector.events, false, 0.0,
+                processingBanner = true, clipWarningDismissed = false, onPlayToggle = {}, onUseAnyway = {}, onReRecord = {}) } }
         }
-        compose.onNodeWithText("⚠ Too loud in places").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Waveform, ${detector.events.size} clip markers").assertIsDisplayed()
+        compose.onNodeWithText("Too loud in places", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Waveform of the take, ${detector.events.size} clip markers").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Clipped at 0:04, 0:07").assertIsDisplayed()
         save("04_review_clips_synthetic.png")
     }
 }

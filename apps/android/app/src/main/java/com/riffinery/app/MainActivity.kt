@@ -11,8 +11,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.riffinery.app.audio.WavFloat32Reader
-import com.riffinery.app.audio.waveformPeaks
+import com.riffinery.app.audio.waveformLevels
 import com.riffinery.app.record.Take
 import com.riffinery.app.record.TakePlayer
 import com.riffinery.app.record.TakeRecorder
@@ -45,6 +51,7 @@ import com.riffinery.app.record.takeTitle
 import com.riffinery.app.ui.MicDeniedCard
 import com.riffinery.app.ui.RecordScreen
 import com.riffinery.app.ui.ReviewScreen
+import com.riffinery.app.ui.theme.RiffineryTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -55,8 +62,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         recorder = TakeRecorder(applicationContext)
+        // v5 is light only: dark status/navigation icons over the app's own surfaces (drawn edge to edge)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         setContent {
-            MaterialTheme {
+            RiffineryTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppRoot(recorder, player)
                 }
@@ -98,18 +110,20 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
 
     BackHandler(enabled = screen != Screen.Home && !recState.recording) { player.stop(); screen = Screen.Home }
 
+    // Review draws its own surfaces to the screen edges; the other screens (not restyled yet) keep clear of the system bars
+    val inset = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
     when (val s = screen) {
-        Screen.Home -> HomeScreen(
+        Screen.Home -> Box(inset) { HomeScreen(
             AppInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             onRecord = ::goRecord,
-        )
-        Screen.MicDenied -> MicDeniedCard(
+        ) }
+        Screen.MicDenied -> Box(inset) { MicDeniedCard(
             onOpenSettings = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
             },
             onBack = { screen = Screen.Home },
-        )
-        Screen.Record -> RecordScreen(
+        ) }
+        Screen.Record -> Box(inset) { RecordScreen(
             state = recState,
             showHint = !hintDismissed,
             onDismissHint = { hintDismissed = true; prefs.edit().putBoolean(KEY_HINT_DISMISSED, true).apply() },
@@ -117,27 +131,28 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
             onStop = { recorder.stop() },
             onClearClip = { recorder.clearClipLatch() },
             onBack = { screen = Screen.Home },
-        )
-        is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record }, onBack = { player.stop(); screen = Screen.Home })
+        ) }
+        // back from Review: system back (BackHandler above); the v5 Review has no on-screen back control
+        is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record })
     }
 }
 
 @Composable
-private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit, onBack: () -> Unit) {
+private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit) {
     var samples by remember(take) { mutableStateOf<FloatArray?>(null) }
-    var peaks by remember(take) { mutableStateOf(FloatArray(0)) }
+    var levels by remember(take) { mutableStateOf(FloatArray(0)) }
     var playing by remember(take) { mutableStateOf(false) }
     var position by remember(take) { mutableDoubleStateOf(0.0) }
     var warningDismissed by remember(take) { mutableStateOf(false) }
     LaunchedEffect(take) {
         val data = withContext(Dispatchers.IO) { WavFloat32Reader.read(take.wav) }
         samples = data.samples
-        peaks = withContext(Dispatchers.Default) { waveformPeaks(data.samples, 300) }
+        levels = withContext(Dispatchers.Default) { waveformLevels(data.samples, 96) }   // 96 bars, 48 dB log scale
     }
     ReviewScreen(
         title = takeTitle(take.wav.name),
         durationSeconds = take.sidecar.durationSeconds,
-        peaks = peaks,
+        levels = levels,
         clips = take.sidecar.clipEvents,
         playing = playing,
         positionSeconds = position,
@@ -153,7 +168,6 @@ private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit, 
         },
         onUseAnyway = { warningDismissed = true },
         onReRecord = onReRecord,
-        onBack = onBack,
     )
 }
 
@@ -174,5 +188,5 @@ fun HomeScreen(versionLabel: String, modifier: Modifier = Modifier, onRecord: ()
 @Preview(showBackground = true)
 @Composable
 private fun HomeScreenPreview() {
-    MaterialTheme { HomeScreen("Version 0.0.2-a2 (2)") }
+    RiffineryTheme { HomeScreen("Version 0.0.2-a2 (2)") }
 }
