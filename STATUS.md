@@ -171,3 +171,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 ## 2026-12-01 15:20 — Riccardo approved A4b
 - Next task: **A4c0** (`tasks/TASK_A4c0.md`), a real-phone benchmark build owned by the Android Lead. After PM review, Riccardo sideloads it and pastes the numbers; those decide the tone-screen approach (live per-block processing vs render-and-loop). Others stay idle.
 - Later, when Riccardo has time: a 30 s acoustic take recorded on his phone with Riffinery's own Record screen (3 s of silence first, keep peaks off the top of the meter).
+
+## 2026-12-01 16:10 CET: A4c0 accepted by PM (86fef24), waiting for Riccardo's phone run
+- PM reproduced a clean clone at 86fef24: `testDebugUnitTest assembleDebug assembleBenchmark --rerun-tasks` exit 0, 91 tests / 0 failures / 4 skipped. The benchmark APK says debuggable=false (apkanalyzer), and its only permission is the AndroidX DYNAMIC_RECEIVER_NOT_EXPORTED self-permission.
+- Decision: the `DspStream` wrapper is accepted as in scope. It only adds files and leaves no A4b DSP file changed. It is bit-identical to the offline render on 48 goldens × 5 block sizes. With drive on it adds 86 frames of delay (1.79 ms at 48 kHz), which replaces the earlier 43-sample estimate.
+- Emulator run 2: offline 13.1× (moderate) and 12.3× (extremes) real time. Streaming p99 is 18–21% of the block time, but 1–18 blocks per run stalled for 74–558 ms. Whether those stalls happen on a real phone is still unknown.
+- APK for Riccardo: /workspace/riffinery-apk/riffinery-bench-86fef24.apk (sha256 5f7ede23…d8d0). A checksum MISMATCH on ARM would most likely come from small last-digit differences in the maths library, not a bug.
+- Next: Riccardo installs it, runs it and pastes the results. Then the A4c tone-screen brief. Team idle.
