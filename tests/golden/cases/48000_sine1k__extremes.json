@@ -1,0 +1,94 @@
+{
+ "active_biquads": [
+  {
+   "a": [
+    1.0,
+    -1.9629800893893394,
+    0.9636529842237054
+   ],
+   "b": [
+    0.9816582684032611,
+    -1.9633165368065222,
+    0.9816582684032611
+   ],
+   "name": "high_pass"
+  },
+  {
+   "a": [
+    1.0,
+    -1.984273557815059,
+    0.9843962572578986
+   ],
+   "b": [
+    1.0078563525211748,
+    -1.9840906698963923,
+    0.9767227926553907
+   ],
+   "name": "eq_low_shelf"
+  },
+  {
+   "a": [
+    1.0,
+    -1.8012118814654474,
+    0.8111334600616865
+   ],
+   "b": [
+    0.9292872949827038,
+    -1.8012118814654474,
+    0.8818461650789827
+   ],
+   "name": "eq_mid_peak"
+  },
+  {
+   "a": [
+    1.0,
+    -1.20132029041412,
+    0.43936930428471715
+   ],
+   "b": [
+    3.2470085604944323,
+    -5.137362807342779,
+    2.1284032607189434
+   ],
+   "name": "eq_high_shelf"
+  }
+ ],
+ "case": "48000_sine1k__extremes",
+ "channels": 1,
+ "drive_k": 30.0,
+ "drive_output_level_S": 0.7079457843841379,
+ "dsp_version": "a4a-1",
+ "expected": "cases/48000_sine1k__extremes.wav",
+ "expected_peak_abs": 0.7901179194450378,
+ "expected_sha256": "3ae860510b3b51b65d368bfdeae4c0d2ac148f6def80b0022fcd49c26ab37d81",
+ "float32_f64biquads_pipeline_max_abs_error": 3.5762786865234375e-06,
+ "float32_pipeline_max_abs_error": 0.0016472339630126953,
+ "frames": 7200,
+ "guard_ceiling_float32": 0.8912509083747864,
+ "input": "inputs/48000_sine1k.wav",
+ "input_sha256": "9a4135a7bec53daffb256953a6293f5ca513eee8d56bde99055053920bee470f",
+ "match": "max abs error <= 1e-05",
+ "module_order": [
+  "input_gain",
+  "high_pass",
+  "eq_low_shelf",
+  "eq_mid_peak",
+  "eq_high_shelf",
+  "drive",
+  "output_guard"
+ ],
+ "oversampling_factor": 8,
+ "param_set": "extremes",
+ "params": {
+  "bypass": false,
+  "drive": 10.0,
+  "eq_high_db": 12.0,
+  "eq_low_db": 12.0,
+  "eq_mid_db": -12.0,
+  "hpf_hz": 200.0,
+  "input_gain_db": 12.0
+ },
+ "reference_precision": "float64 pipeline, rounded to float32 before the guard",
+ "sample_rate": 48000,
+ "signal": "sine1k"
+}

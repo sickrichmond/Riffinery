@@ -1,0 +1,94 @@
+{
+ "active_biquads": [
+  {
+   "a": [
+    1.0,
+    -1.9838810416608386,
+    0.9840099175495167
+   ],
+   "b": [
+    0.9919727398025887,
+    -1.9839454796051774,
+    0.9919727398025887
+   ],
+   "name": "high_pass"
+  },
+  {
+   "a": [
+    1.0,
+    -1.977174508659441,
+    0.9774320870963819
+   ],
+   "b": [
+    1.001393524325374,
+    -1.9771411618580137,
+    0.9760719095724348
+   ],
+   "name": "eq_low_shelf"
+  },
+  {
+   "a": [
+    1.0,
+    -1.8962894901001235,
+    0.9086744373367304
+   ],
+   "b": [
+    1.0188376116911981,
+    -1.8962894901001235,
+    0.8898368256455321
+   ],
+   "name": "eq_mid_peak"
+  },
+  {
+   "a": [
+    1.0,
+    -1.4024141088856206,
+    0.5437356275843288
+   ],
+   "b": [
+    0.8237058845018085,
+    -1.0994442003524372,
+    0.4170598345493368
+   ],
+   "name": "eq_high_shelf"
+  }
+ ],
+ "case": "44100_sweep__drive_moderate",
+ "channels": 1,
+ "drive_k": 12.0,
+ "drive_output_level_S": 0.7079457843841379,
+ "dsp_version": "a4a-1",
+ "expected": "cases/44100_sweep__drive_moderate.wav",
+ "expected_peak_abs": 0.8848726749420166,
+ "expected_sha256": "6d877da9667211df54b2e15c37196b5322f74ed145b39ccb59fc6a65a52c28f2",
+ "float32_f64biquads_pipeline_max_abs_error": 1.2516975402832031e-06,
+ "float32_pipeline_max_abs_error": 0.0007930770516395569,
+ "frames": 6615,
+ "guard_ceiling_float32": 0.8912509083747864,
+ "input": "inputs/44100_sweep.wav",
+ "input_sha256": "a6bb684e77e0a8a100a2d512b1bc1ad325e63b144daa736fe392d70ae4d944df",
+ "match": "max abs error <= 1e-05",
+ "module_order": [
+  "input_gain",
+  "high_pass",
+  "eq_low_shelf",
+  "eq_mid_peak",
+  "eq_high_shelf",
+  "drive",
+  "output_guard"
+ ],
+ "oversampling_factor": 8,
+ "param_set": "drive_moderate",
+ "params": {
+  "bypass": false,
+  "drive": 4.0,
+  "eq_high_db": -2.0,
+  "eq_low_db": 2.0,
+  "eq_mid_db": 3.0,
+  "hpf_hz": 80.0,
+  "input_gain_db": 0.0
+ },
+ "reference_precision": "float64 pipeline, rounded to float32 before the guard",
+ "sample_rate": 44100,
+ "signal": "sweep"
+}

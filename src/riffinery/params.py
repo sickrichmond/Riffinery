@@ -1,0 +1,89 @@
+"""Validated effect-chain parameters.
+
+Numeric values are never clamped: out-of-range input raises :class:`ParamError`.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+from dataclasses import asdict, dataclass, fields
+
+RANGES: dict[str, tuple[float, float]] = {
+    "input_gain_db": (-12.0, 12.0),
+    "hpf_hz": (0.0, 200.0),
+    "eq_low_db": (-12.0, 12.0),
+    "eq_mid_db": (-12.0, 12.0),
+    "eq_high_db": (-12.0, 12.0),
+    "drive": (0.0, 10.0),
+}
+
+
+class ParamError(ValueError):
+    """Raised when chain parameters are invalid."""
+
+
+def _check_number(name: str, value: object, lo: float, hi: float) -> float:
+    allowed = f"{lo}..{hi}"
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ParamError(
+            f"{name}={value!r} must be a number (int or float) in range {allowed}"
+        )
+    if not math.isfinite(value):
+        raise ParamError(f"{name}={value!r} must be finite, allowed range {allowed}")
+    if not lo <= value <= hi:
+        raise ParamError(f"{name}={value!r} is outside the allowed range {allowed}")
+    return float(value)
+
+
+@dataclass(frozen=True)
+class ChainParams:
+    bypass: bool = False
+    input_gain_db: float = 0.0
+    hpf_hz: float = 0.0
+    eq_low_db: float = 0.0
+    eq_mid_db: float = 0.0
+    eq_high_db: float = 0.0
+    drive: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.bypass, bool):
+            raise ParamError(
+                f"bypass={self.bypass!r} must be a bool (True or False)"
+            )
+        for name, (lo, hi) in RANGES.items():
+            value = _check_number(name, getattr(self, name), lo, hi)
+            if name == "hpf_hz" and 0 < value < 20:
+                raise ParamError(
+                    f"hpf_hz={value!r} is outside the allowed range 0 or 20..200"
+                )
+            object.__setattr__(self, name, value)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> ChainParams:
+        if not isinstance(d, dict):
+            raise ParamError(f"parameters must be a dict, got {type(d).__name__}")
+        known = {field.name for field in fields(cls)}
+        unknown = set(d) - known
+        if unknown:
+            raise ParamError(
+                "unknown parameter(s): " + ", ".join(sorted(map(str, unknown)))
+            )
+        return cls(**d)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def load_params_json(path: str | os.PathLike[str]) -> ChainParams:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except json.JSONDecodeError as exc:
+        raise ParamError(f"invalid JSON in {path!s}: {exc}") from exc
+    return ChainParams.from_dict(data)
+
+
+BYPASS = ChainParams(bypass=True)
+PRESETS = {"bypass": BYPASS}

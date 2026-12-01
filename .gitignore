@@ -16,6 +16,7 @@ outputs/
 *.flac
 *.mp3
 !tests/fixtures/**/*.wav
+!tests/golden/**/*.wav
 
 # ML artifacts
 checkpoints/

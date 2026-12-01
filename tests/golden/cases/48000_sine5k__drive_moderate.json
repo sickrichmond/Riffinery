@@ -1,0 +1,94 @@
+{
+ "active_biquads": [
+  {
+   "a": [
+    1.0,
+    -1.9851906578962613,
+    0.9852995131282146
+   ],
+   "b": [
+    0.9926225427561189,
+    -1.9852450855122379,
+    0.9926225427561189
+   ],
+   "name": "high_pass"
+  },
+  {
+   "a": [
+    1.0,
+    -1.979028949980427,
+    0.9792465724043994
+   ],
+   "b": [
+    1.0012802375722774,
+    -1.9790007759925556,
+    0.9779945088199937
+   ],
+   "name": "eq_low_shelf"
+  },
+  {
+   "a": [
+    1.0,
+    -1.905260219179714,
+    0.9157549251082027
+   ],
+   "b": [
+    1.017377128171211,
+    -1.905260219179714,
+    0.8983777969369916
+   ],
+   "name": "eq_mid_peak"
+  },
+  {
+   "a": [
+    1.0,
+    -1.4496908004376765,
+    0.5713385202695769
+   ],
+   "b": [
+    0.8213566247756666,
+    -1.1390205837678942,
+    0.4393116788241275
+   ],
+   "name": "eq_high_shelf"
+  }
+ ],
+ "case": "48000_sine5k__drive_moderate",
+ "channels": 1,
+ "drive_k": 12.0,
+ "drive_output_level_S": 0.7079457843841379,
+ "dsp_version": "a4a-1",
+ "expected": "cases/48000_sine5k__drive_moderate.wav",
+ "expected_peak_abs": 0.820059597492218,
+ "expected_sha256": "b42476d2978e51b9903bc69f98f733b399f5a9a0d238d1bd770458f3812152d2",
+ "float32_f64biquads_pipeline_max_abs_error": 1.0132789611816406e-06,
+ "float32_pipeline_max_abs_error": 0.0002853609621524811,
+ "frames": 7200,
+ "guard_ceiling_float32": 0.8912509083747864,
+ "input": "inputs/48000_sine5k.wav",
+ "input_sha256": "4c7b7d995b0e9e58e5454685726166f9ac7ec65a8a285fa68abbf2105fb820b4",
+ "match": "max abs error <= 1e-05",
+ "module_order": [
+  "input_gain",
+  "high_pass",
+  "eq_low_shelf",
+  "eq_mid_peak",
+  "eq_high_shelf",
+  "drive",
+  "output_guard"
+ ],
+ "oversampling_factor": 8,
+ "param_set": "drive_moderate",
+ "params": {
+  "bypass": false,
+  "drive": 4.0,
+  "eq_high_db": -2.0,
+  "eq_low_db": 2.0,
+  "eq_mid_db": 3.0,
+  "hpf_hz": 80.0,
+  "input_gain_db": 0.0
+ },
+ "reference_precision": "float64 pipeline, rounded to float32 before the guard",
+ "sample_rate": 48000,
+ "signal": "sine5k"
+}

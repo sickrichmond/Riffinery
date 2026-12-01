@@ -1,0 +1,9 @@
+{
+ "bypass": false,
+ "drive": 0.0,
+ "eq_high_db": 5.0,
+ "eq_low_db": 4.0,
+ "eq_mid_db": -3.0,
+ "hpf_hz": 80.0,
+ "input_gain_db": -3.0
+}

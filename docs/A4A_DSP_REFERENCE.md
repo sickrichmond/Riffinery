@@ -1,0 +1,35 @@
+# A4a reference DSP chain (dsp_version `a4a-1`)
+
+Source of truth: `src/riffinery/dsp.py`. Machine-readable: `tests/golden/coeffs.json` (oversampling
+FIR taps, float64) and each `tests/golden/cases/*.json` (exact params, sample rate, factor, module
+order, the active biquads' float64 `b`/`a`).
+
+## Order
+`input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> drive -> output_guard`.
+`bypass=true`: input returned unchanged (no module runs, not even the guard). Otherwise a module at
+its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the guard always runs.
+
+## Modules
+- **input_gain**: `y = x * 10**(g/20)`.
+- **Biquads** (RBJ Audio EQ Cookbook, bilinear, `a0 = 1`, transposed direct form II, zero initial
+  state): high-pass 2nd-order Butterworth (Q = 1/sqrt 2) at `hpf_hz`; low shelf 120 Hz S = 1;
+  peaking 800 Hz Q = 1; high shelf 3200 Hz S = 1. Coefficients depend on the sample rate and are
+  computed for the file's own rate (44.1 and 48 kHz tested).
+- **drive** (`drive > 0`): `k = 3*drive`, `S = 10**(-3/20)`, `y = S * (tanh(k*u) / tanh(k))` on
+  `u` = the 8x-upsampled signal. `S` places the saturated level 2 dB under the guard so FIR
+  overshoot does not reach it. Small-signal gain `S*k/tanh(k)` (+26.5 dB at drive 10).
+- **Oversampling** (factor 8): `h = firwin(689, 0.925/8, window=('kaiser', 10.0613))` from
+  `kaiserord(100 dB, 0.15/8)` with N raised to `2*D+1`, `D = 344` (a multiple of 8). Up: zero-stuff
+  x8, convolve with `8*h`, keep indices `D .. D+8n-1`. Down: convolve with `h`, keep `D, D+8, ...`.
+  Linear phase with its delay trimmed => zero latency, same length. Outside the clip = zeros.
+- **output_guard**: ceiling = largest float32 <= 10**(-1/20) (0x3f642905 = 0.8912509). On the float32
+  output: if `max|x| <= ceiling` nothing changes (bit-identical); otherwise samples above it are
+  hard-clipped to +-ceiling. No look-ahead, no gain change, nothing below the ceiling is touched.
+  Above the ceiling it is a plain clipper and adds distortion and (at the base rate) aliasing.
+
+## Precision and the port match rule
+Goldens come from the float64 pipeline rounded to float32 once, before the guard. Port rule: bypass
+bit-identical; other cases same length, sample-aligned, max abs error <= 1e-5. Measured on the
+goldens: an all-float32 pipeline misses it (up to 5.6e-3, the low-frequency biquads with float32
+coefficients/state); float32 everywhere except float64 biquad coefficients and state stays within
+6.0e-6. The port should keep the biquads in double.

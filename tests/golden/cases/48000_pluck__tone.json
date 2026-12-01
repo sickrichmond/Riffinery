@@ -1,0 +1,94 @@
+{
+ "active_biquads": [
+  {
+   "a": [
+    1.0,
+    -1.9851906578962613,
+    0.9852995131282146
+   ],
+   "b": [
+    0.9926225427561189,
+    -1.9852450855122379,
+    0.9926225427561189
+   ],
+   "name": "high_pass"
+  },
+  {
+   "a": [
+    1.0,
+    -1.9802019355630704,
+    0.9803960055515171
+   ],
+   "b": [
+    1.0025663637214675,
+    -1.9801451804555188,
+    0.9778863969376006
+   ],
+   "name": "eq_low_shelf"
+  },
+  {
+   "a": [
+    1.0,
+    -1.8727177625906726,
+    0.883033215570585
+   ],
+   "b": [
+    0.9829196787601789,
+    -1.8727177625906726,
+    0.9001135368104063
+   ],
+   "name": "eq_mid_peak"
+  },
+  {
+   "a": [
+    1.0,
+    -1.3354648511971798,
+    0.5067022578085677
+   ],
+   "b": [
+    1.6352627199365666,
+    -2.4414649216116917,
+    0.9774396082865134
+   ],
+   "name": "eq_high_shelf"
+  }
+ ],
+ "case": "48000_pluck__tone",
+ "channels": 1,
+ "drive_k": 0.0,
+ "drive_output_level_S": 0.7079457843841379,
+ "dsp_version": "a4a-1",
+ "expected": "cases/48000_pluck__tone.wav",
+ "expected_peak_abs": 0.4643150269985199,
+ "expected_sha256": "48cba3f1de21512489f68505d3750a8a49036db3352a2660e4a44a05c6f4a31b",
+ "float32_f64biquads_pipeline_max_abs_error": 5.960464477539063e-08,
+ "float32_pipeline_max_abs_error": 5.4389238357543945e-05,
+ "frames": 7200,
+ "guard_ceiling_float32": 0.8912509083747864,
+ "input": "inputs/48000_pluck.wav",
+ "input_sha256": "f331dcb813b942d3d402b25ac53d76789a17bc6a277a77302acca4ec829ddfd7",
+ "match": "max abs error <= 1e-05",
+ "module_order": [
+  "input_gain",
+  "high_pass",
+  "eq_low_shelf",
+  "eq_mid_peak",
+  "eq_high_shelf",
+  "drive",
+  "output_guard"
+ ],
+ "oversampling_factor": 8,
+ "param_set": "tone",
+ "params": {
+  "bypass": false,
+  "drive": 0.0,
+  "eq_high_db": 5.0,
+  "eq_low_db": 4.0,
+  "eq_mid_db": -3.0,
+  "hpf_hz": 80.0,
+  "input_gain_db": -3.0
+ },
+ "reference_precision": "float64 pipeline, rounded to float32 before the guard",
+ "sample_rate": 48000,
+ "signal": "pluck"
+}

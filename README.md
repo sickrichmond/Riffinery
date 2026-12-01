@@ -1,30 +1,41 @@
-# Riffinery
+# Riffinery (Python prototype)
 
-*Record the idea. Hear the record.*
+Record the idea. Hear the record. Offline Python reference for Riffinery's processing.
 
-Riffinery takes a phone recording of **one acoustic guitar** and lets you hear how the
-**same performance** could sound as an electric-guitar-style production. The eventual
-product is an **Android** app; this repository starts with a small offline Python
-audio/ML prototype, following `RIFFINERY_IMPLEMENTATION_PLAN.md`.
+## Current state (A4a: reference DSP chain)
 
-## Narrow MVP (later phases, fully offline)
-
-One acoustic-guitar WAV in; an electric-style render through a small editable
-amp/cabinet/effects chain, A/B against the untouched original, and export of the
-processed WAV plus a readable production recipe. No live playing, no multitrack.
-
-## Current state (Phase 0 / Task 0.1)
-
-Only the skeleton exists: an installable package, `python -m riffinery --help`, and smoke
-tests. There is no audio I/O, DSP, dataset or ML code yet.
+`python -m riffinery render` runs one WAV through a fixed chain:
+input gain -> high-pass -> 3-band EQ -> 8x oversampled soft-clip drive -> output guard (-1 dBFS).
+There is no cab, effects, presets other than `bypass`, or ML. Details, formulas and filter
+design: `docs/A4A_DSP_REFERENCE.md`. Golden vectors for the Android port: `tests/golden/`.
 
 ## Install and test
 
-Requires Python 3.11+. No runtime dependencies; `pytest` is the only dev extra.
+Requires Python 3.11+. The `audio` extra (numpy, scipy, soundfile) is needed for rendering and for
+the tests; `dev` adds pytest.
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[audio,dev]"
 .venv/bin/python -m riffinery --help
 .venv/bin/pytest -q
+```
+
+## Render
+
+```bash
+.venv/bin/python -m riffinery render in.wav --preset bypass --output out.wav
+.venv/bin/python -m riffinery render in.wav --params params.json --output out.wav [--force]
+```
+
+`params.json` keys (all optional, out-of-range values are rejected, never clamped):
+`bypass` (bool), `input_gain_db` (-12..12), `hpf_hz` (0 = off, or 20..200), `eq_low_db`,
+`eq_mid_db`, `eq_high_db` (-12..12 each), `drive` (0..10). Input: 16/24-bit PCM or float32 WAV,
+mono or stereo, at its own sample rate. Output: float32 WAV at the same rate and length.
+
+## Regenerate the golden vectors
+
+```bash
+.venv/bin/python scripts/make_goldens.py      # rewrites tests/golden/ (byte-identical on rerun)
+.venv/bin/python scripts/a4a_measure.py [WAV ...]   # aliasing and level numbers
 ```

@@ -1,0 +1,41 @@
+{
+ "active_biquads": [],
+ "case": "44100_sweep__hot_clean",
+ "channels": 1,
+ "drive_k": 0.0,
+ "drive_output_level_S": 0.7079457843841379,
+ "dsp_version": "a4a-1",
+ "expected": "cases/44100_sweep__hot_clean.wav",
+ "expected_peak_abs": 0.8912509083747864,
+ "expected_sha256": "4bd93c839bf921358e18ad279e15d3be47e0416cf9e99424b33a3e1a6367b118",
+ "float32_f64biquads_pipeline_max_abs_error": 5.960464477539063e-08,
+ "float32_pipeline_max_abs_error": 5.960464477539063e-08,
+ "frames": 6615,
+ "guard_ceiling_float32": 0.8912509083747864,
+ "input": "inputs/44100_sweep.wav",
+ "input_sha256": "a6bb684e77e0a8a100a2d512b1bc1ad325e63b144daa736fe392d70ae4d944df",
+ "match": "max abs error <= 1e-05",
+ "module_order": [
+  "input_gain",
+  "high_pass",
+  "eq_low_shelf",
+  "eq_mid_peak",
+  "eq_high_shelf",
+  "drive",
+  "output_guard"
+ ],
+ "oversampling_factor": 8,
+ "param_set": "hot_clean",
+ "params": {
+  "bypass": false,
+  "drive": 0.0,
+  "eq_high_db": 0.0,
+  "eq_low_db": 0.0,
+  "eq_mid_db": 0.0,
+  "hpf_hz": 0.0,
+  "input_gain_db": 12.0
+ },
+ "reference_precision": "float64 pipeline, rounded to float32 before the guard",
+ "sample_rate": 44100,
+ "signal": "sweep"
+}
