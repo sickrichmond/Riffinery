@@ -148,3 +148,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - PM clean clone: 163 passed. PM sweep of a −20 dBFS sine shows the level never drops as drive rises (0 → +0.002 dB at 0.01, +7.39 dB at 1, +19.0 dB at 10). Impulse stays at sample 7777 with hpf 120 + mid +6 + drive 6.
 - Guard at ceiling on the strum: moderate 0%, drive 10 at 0.0011%, extremes at 1.01%. Known limitation; decide when presets are set.
 - Renders for Riccardo are in /workspace/riffinery-shots/a4a/. Everyone is idle. Next is A4b (Kotlin port with float64 biquads, matching the goldens within 1e-5 and bypass bit-exact), but only after Riccardo approves.
+- Design Lead: the steep level rise from drive 0 to 1 will be handled in the UI later (more knob travel for low drive), with no DSP change.
