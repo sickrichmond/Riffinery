@@ -212,3 +212,7 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Decision: the live-path subnormal flush is accepted (real-time guard, inaudible); a silence-then-signal test follows later.
 - Waiting on Riccardo: phone test (2 minutes of knob moves on a real take, dropout caption) plus listening to a4c_knob_sequence.wav and a4c_drag_sweep.wav. If there's zipper noise, A4d (smoothing) comes next; otherwise A5 (A/B, export, Sound-frame "Speaker" fix).
 - Team idle.
+
+## 2026-12-01 18:56 CET: Riccardo approved A4c ("Great job guys keep on going")
+- Correction from the team, accepted: the A4c jump report was not clean for every change. EQ mid +1 → −6 had a small extra step (0.632 against 0.602 held). A4d smoothing stays parked until someone actually hears a click (wired headphones, big mid move on a sustained chord).
+- Next: **A5 Step 1** (`tasks/TASK_A5.md`): Audio ML designs the A/B loudness-match method in Python, with goldens. Everyone else is idle.
