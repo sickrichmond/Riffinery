@@ -216,3 +216,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 ## 2026-12-01 18:56 CET: Riccardo approved A4c ("Great job guys keep on going")
 - Correction from the team, accepted: the A4c jump report was not clean for every change. EQ mid +1 → −6 had a small extra step (0.632 against 0.602 held). A4d smoothing stays parked until someone actually hears a click (wired headphones, big mid move on a sustained chord).
 - Next: **A5 Step 1** (`tasks/TASK_A5.md`): Audio ML designs the A/B loudness-match method in Python, with goldens. Everyone else is idle.
+- 18:57: Riccardo tested A4c on his phone and said it "sounded good". Still open, though not blocking A5 Step 1: the Dropouts count and whether a big mid move on a ringing chord clicked on wired headphones.
