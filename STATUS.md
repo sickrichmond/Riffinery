@@ -143,3 +143,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Shelf reading accepted (flat part).
 - Required fix: the fixed −3 dB after the drive makes loudness jump. On a −20 dBFS sine: drive 0 = 0 dB, 0.01 = −3.0, 0.1 = −2.75, 1.0 = +6.4. Make the level continuous in drive with no dip near 0 (S(0) = 0 dB), regenerate the goldens, and add a monotonic small-signal level test.
 - Report: % of samples at the guard for the strum clip at drive 10 and with the `extremes` set (known limitation, decision later).
+
+## 2026-12-01 14:30 — A4a ACCEPTED by PM (e4f76d7, DSP version a4a-2). STOPPED for Riccardo's approval
+- PM clean clone: 163 passed. PM sweep of a −20 dBFS sine shows the level never drops as drive rises (0 → +0.002 dB at 0.01, +7.39 dB at 1, +19.0 dB at 10). Impulse stays at sample 7777 with hpf 120 + mid +6 + drive 6.
+- Guard at ceiling on the strum: moderate 0%, drive 10 at 0.0011%, extremes at 1.01%. Known limitation; decide when presets are set.
+- Renders for Riccardo are in /workspace/riffinery-shots/a4a/. Everyone is idle. Next is A4b (Kotlin port with float64 biquads, matching the goldens within 1e-5 and bypass bit-exact), but only after Riccardo approves.
