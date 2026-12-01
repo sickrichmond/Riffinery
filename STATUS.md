@@ -154,3 +154,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Sound quality will be improved later; a speaker cab and effects remain future plan steps.
 - Next task: **A4b** (`tasks/TASK_A4b.md`): Kotlin engine plus golden tests only, owned by the Android Lead. Others stay idle. This is a checkpoint for Riccardo after it lands.
 - After that: wiring the engine into the app (the Tone screen / Apply tone), then A5.
+
+## 2026-12-01 15:12 — A4b ACCEPTED by PM (efdd44f). STOPPED for Riccardo's approval
+- Scope matches the brief: only apps/android changed (engine, tests, a debug benchmark, a tap generator); nothing under src/riffinery or tests/golden.
+- PM clean clone with `testDebugUnitTest assembleDebug --rerun-tasks` exits 0: 83 tests, 0 failures, 3 skipped (2 local-only A2b clips + the JVM benchmark). The golden test asserts 48 cases and the sha256 of each.
+- PM mutation check: changing the drive level constant from −3.0 to −2.999 makes the golden test fail, so the comparison really bites.
+- Reported: 45/48 cases bit-exact, worst error 1.67e-16; benchmark for 60 s with the extremes set is 4.07 s on the JVM and 5.46 s on the emulator (phone speed not measured).
+- Proposed next, pending Riccardo: A4c, wiring the engine into the app (Apply tone renders the take with one starter setting off the UI thread, then playback of the toned version). A/B, export and knobs stay in A5 or later.
