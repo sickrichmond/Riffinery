@@ -185,3 +185,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Streaming: p99 is 27–28% of block time. Worst block at 256 frames was 8.1 ms against 5.33 ms; at 1024 frames, 25.7 ms against 21.33 ms. Blocks over 50%: up to 0.26%. The emulator's 74–558 ms stalls did NOT happen.
 - Caveat: battery saver was on, so these numbers are pessimistic.
 - PM recommendation (needs Riccardo's approval): the A4c tone screen processes the loop live, block by block, with a few blocks of buffer ahead, and export stays the offline render. Headroom shrinks once cab IR, FX and the ML model are added.
+- Team input for the A4c brief:
+  - Live playback queues 2–3 blocks of buffer (Android Lead) and counts late blocks with real audio output (Audio ML).
+  - Export gets a progress bar driven by samples actually rendered, plus Cancel (Design Lead).
+  - The cab stage must be benchmarked on Riccardo's phone before live playback is called safe; keep 27% as the baseline budget (Guitarist and Audio ML).
+- The team is waiting for Riccardo's approval.
