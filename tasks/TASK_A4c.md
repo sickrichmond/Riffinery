@@ -45,3 +45,11 @@ Sound screen, Original/Toned A/B, level matching, export, saving settings, speak
 
 ## Rules
 opencode per OPENCODE.md for the mechanical parts. Announce before touching the repo. Commit with your own identity, using explicit paths. End-of-run template, then **STOP**.
+
+## Amendment 2026-12-01 17:08 (team input)
+- **Loop seam (Step 2):** a 15 ms equal-power crossfade on the *input* across the loop wrap, before the chain. The engine state carries across the wrap, so no pre-roll is needed per pass. Playback always starts at the take's start from a fresh state, the same as offline, so no first-start pre-roll is needed either. Test B changes: bit-exact within the first pass. Add a test that the crossfade spans exactly 15 ms of input and that the state isn't reset at the wrap. For Step 1, the Design Lead just shows Repeat; the seam is not a UI element.
+- **Knob smoothing: not in A4c.** A coefficient glide is a DSP change and needs the Python reference and goldens first. A4c keeps settings applied at block boundaries in their 0.5 steps, plus the one-block input gain ramp. Acceptance C adds a **drag sweep**: drive 0→10 and EQ mid −12→+12, one 0.5 step every block, then report the largest output jump. If Riccardo or the Guitarist hears zipper noise or clicks, smoothing becomes the next task (A4d): Audio ML in Python plus goldens, then the Kotlin port.
+- **A/B (A5, not now):** logged for the A5 brief.
+  - The dry and processed signals run in sync, with the dry delayed by the same fixed 86 frames.
+  - A ~10 ms crossfade at the current position, never restarting.
+  - Level matching by measured loudness, not peak; the Audio ML Engineer designs and tests the method in Python.
