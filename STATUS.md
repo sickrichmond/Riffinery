@@ -222,3 +222,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - BS.1770 loudness match in Python plus goldens. PM clean-clone run: 190 passed, 1 skipped (the take-based golden check runs only where the local take exists). A/B never boosts; toned is turned down about 10–13 dB to match the dry.
 - Next: **A5 Step 2**, the Design Lead's Sound frame (A/B switch, chain summary without Speaker, Export WAV states). design/ only. Then Step 3: Android Lead, A/B in the live player plus the Kotlin port of the loudness match. Then Step 4: export.
 - Still open: the Dropouts count from Riccardo's phone and the click check; nobody has listened to the A5 matched pair yet.
+- 19:20 amendment: the Level-matched tag lights only on a measured gain ("Matching level…" otherwise). New Step 2b (Audio ML, Python): running ~1 s power-ratio match to stop the pumping after drive changes, before the Android step.

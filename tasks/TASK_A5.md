@@ -61,3 +61,14 @@ Goal: the screen where you compare Original and Toned and export the WAV. Use th
 
 ## Step 2 out of scope
 Code, the production recipe, sharing to other apps, presets, cab or FX, a dark theme, the A/B maths.
+
+## Amendment 2026-12-01 19:20 (team input)
+- **Step 2 (Design), effective now:** the "Level-matched" tag lights only when a measured gain is applied. While the level is settling after a knob move, the tag is unlit and reads "Matching level…", with no countdown and no spinner implying a duration. No predicted or curve gain may light the tag.
+- **Live gap (the Guitarist's pumping point):** the plan gets a new **Step 2b (Audio ML, Python only)**, after Step 2 and before the Android work. It's the Audio ML Engineer's running match: a smoothed ratio of the K-weighted dry and toned power over about 1 s, applied live, with the integrated measurement fine-tuning it after the knobs settle. It's measured, not a gain-versus-drive curve, which wouldn't carry over to other takes. Acceptance:
+  - tests on drive steps of 0→10 and 10→0, on the alomsound take and on a take 12 dB quieter, reporting the time to within 1 dB of the final match and the largest overshoot in dB;
+  - a pumping measure on a held setting (gain wobble in dB);
+  - goldens for the Kotlin port;
+  - the cost per sample.
+  The full Step 2b brief follows Step 2's review.
+- Renumbered: Step 3 is Android A/B plus the Kotlin port of Steps 1 and 2b. Step 4 is export.
+- Nobody calls the pair "matched" by ear until a human has listened to it.
