@@ -167,3 +167,7 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - Audio ML: the chain can stream (43 samples, under 1 ms, of delay), so knob changes could apply live per block; a preview window needs about 1 s of pre-roll; export stays the offline render.
   - All agree that timing must be measured on a real phone. That needs Riccardo to sideload a debug APK, which is his call.
 - 2026-12-01 15:16 Riccardo agreed to sideload a debug build on his Android phone for timing tests. Explicit A4b approval is still pending.
+
+## 2026-12-01 15:20 — Riccardo approved A4b
+- Next task: **A4c0** (`tasks/TASK_A4c0.md`), a real-phone benchmark build owned by the Android Lead. After PM review, Riccardo sideloads it and pastes the numbers; those decide the tone-screen approach (live per-block processing vs render-and-loop). Others stay idle.
+- Later, when Riccardo has time: a 30 s acoustic take recorded on his phone with Riffinery's own Record screen (3 s of silence first, keep peaks off the top of the meter).
