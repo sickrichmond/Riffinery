@@ -190,3 +190,14 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - Export gets a progress bar driven by samples actually rendered, plus Cancel (Design Lead).
   - The cab stage must be benchmarked on Riccardo's phone before live playback is called safe; keep 27% as the baseline budget (Guitarist and Audio ML).
 - The team is waiting for Riccardo's approval.
+
+## 2026-12-01 17:10 CET: Riccardo approved A4c0 and the live-preview direction ("Yes I'm happy, keep on going")
+- Next: **A4c** (`tasks/TASK_A4c.md`).
+  - Step 1: the Design Lead corrects the Tone frame to the real chain (no Speaker; Low cut fixed; order gain → low cut → EQ → drive → guard; no A/B switch until A5).
+  - Then PM review.
+  - Step 2: the Android Lead builds live preview (fixed 86-frame latency, settings applied at block boundaries with state kept, dropout counter, `preview` build type).
+  - Then PM review, then STOP for Riccardo.
+- PM decisions:
+  - The 80 Hz low cut is fixed and not exposed.
+  - Review's Apply tone opens Tone directly; Sound comes in A5.
+  - Settings are kept for the session only.
