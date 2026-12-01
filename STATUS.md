@@ -178,3 +178,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Emulator run 2: offline 13.1× (moderate) and 12.3× (extremes) real time. Streaming p99 is 18–21% of the block time, but 1–18 blocks per run stalled for 74–558 ms. Whether those stalls happen on a real phone is still unknown.
 - APK for Riccardo: /workspace/riffinery-apk/riffinery-bench-86fef24.apk (sha256 5f7ede23…d8d0). A checksum MISMATCH on ARM would most likely come from small last-digit differences in the maths library, not a bug.
 - Next: Riccardo installs it, runs it and pastes the results. Then the A4c tone-screen brief. Team idle.
+
+## 2026-12-01 17:05 CET: A4c0 phone results (Riccardo, Xiaomi 23124RA7EO, Android 15, battery saver ON, 55%)
+- All checksums match the JVM (input, moderate and extremes, offline and streamed), so the output is bit-exact on ARM and no StrictMath change is needed.
+- Offline: a 60 s render takes about 15.7–15.9 s (3.8× real time), so a 6 s loop takes about 1.6 s and misses the 0.5 s goal for hearing a change.
+- Streaming: p99 is 27–28% of block time. Worst block at 256 frames was 8.1 ms against 5.33 ms; at 1024 frames, 25.7 ms against 21.33 ms. Blocks over 50%: up to 0.26%. The emulator's 74–558 ms stalls did NOT happen.
+- Caveat: battery saver was on, so these numbers are pessimistic.
+- PM recommendation (needs Riccardo's approval): the A4c tone screen processes the loop live, block by block, with a few blocks of buffer ahead, and export stays the offline render. Headroom shrinks once cab IR, FX and the ML model are added.
