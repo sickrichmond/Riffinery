@@ -201,3 +201,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - The 80 Hz low cut is fixed and not exposed.
   - Review's Apply tone opens Tone directly; Sound comes in A5.
   - Settings are kept for the session only.
+
+## 2026-12-01 17:30 CET: A4c Step 1 accepted (fbbb374)
+- PM checked: only `design/` changed. The Tone frame at 1x and at 200% scrolled shows the real chain order, no Speaker, a fixed Low cut, no A/B in the player bar, Repeat as a state, and the starter values. Review's Apply tone is enabled. Render checks: 0 failures.
+- Copy fix built in Step 2: Output guard caption is "stops the sound from clipping". For A5: the Sound summary still says "Speaker".
+- Step 2 (Android Lead) started.

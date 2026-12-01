@@ -53,3 +53,7 @@ opencode per OPENCODE.md for the mechanical parts. Announce before touching the 
   - The dry and processed signals run in sync, with the dry delayed by the same fixed 86 frames.
   - A ~10 ms crossfade at the current position, never restarting.
   - Level matching by measured loudness, not peak; the Audio ML Engineer designs and tests the method in Python.
+
+## 2026-12-01 17:30: Step 1 ACCEPTED by PM (fbbb374), Step 2 GO
+- One copy change, which the Android Lead builds directly with no design round-trip: Output guard caption reads **"stops the sound from clipping"** (not "the export"; there's no export in A4c and the guard also runs on playback).
+- Logged for A5, not now: the Sound frame summary still lists "Speaker" and the Output guard caption there needs the same fix.
