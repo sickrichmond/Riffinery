@@ -149,3 +149,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Guard at ceiling on the strum: moderate 0%, drive 10 at 0.0011%, extremes at 1.01%. Known limitation; decide when presets are set.
 - Renders for Riccardo are in /workspace/riffinery-shots/a4a/. Everyone is idle. Next is A4b (Kotlin port with float64 biquads, matching the goldens within 1e-5 and bypass bit-exact), but only after Riccardo approves.
 - Design Lead: the steep level rise from drive 0 to 1 will be handled in the UI later (more knob travel for low drive), with no DSP change.
+
+## 2026-12-01 14:50 — Riccardo approved A4a ("For starting it's not bad, keep on going, we'll improve later on")
+- Sound quality will be improved later; a speaker cab and effects remain future plan steps.
+- Next task: **A4b** (`tasks/TASK_A4b.md`): Kotlin engine plus golden tests only, owned by the Android Lead. Others stay idle. This is a checkpoint for Riccardo after it lands.
+- After that: wiring the engine into the app (the Tone screen / Apply tone), then A5.
