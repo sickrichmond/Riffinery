@@ -111,3 +111,37 @@ No UI, no playback of processed audio, no A/B or export: nothing in the app call
   device/emulator with
   `adb shell am instrument -w -r -e riffinery.bench true -e class com.riffinery.app.dsp.DspBenchmarkInstrumentedTest com.riffinery.app.test/androidx.test.runner.AndroidJUnitRunner`.
   Both are skipped in a normal test run.
+
+## A4c: Tone screen with live preview
+
+Review's **Apply tone** opens **Tone** (`ui/ToneScreen.kt`, `ui/Knob.kt`): the a4a-2 chain as five
+modules (Input gain, Low cut, EQ, Drive, Output guard), a pinned transport, Repeat always on. Settings
+live for the session only (`live/ToneSettings.kt`); section Off sends neutral values and keeps the knobs.
+
+**Live path** (`live/LivePlayer.kt` -> `live/LiveEngine.kt` -> `live/LoopSource.kt` + `dsp/LiveChain.kt`):
+AudioTrack float mono stream at the take's rate, processing on the playback thread, block by block.
+The UI publishes an immutable `ChainParams` snapshot; the audio thread reads it once per block.
+Filter and oversampler state is never reset; input gain ramps linearly over exactly one block; latency is
+a fixed 86 frames at every setting (the oversampler front end always runs, identity shaper at drive 0).
+At constant settings the output is `DspChain.processMono` delayed by 86 frames, bit for bit (tests).
+The loop has a 15 ms equal-power crossfade on the **input** across the wrap; play always starts at the
+take's start with fresh state. Leaving Tone or the app going to the background stops playback.
+Values below 1e-60 are flushed to 0 in the live path only, so silence can't decay into slow subnormal
+arithmetic (found on the emulator: ~22x slower blocks).
+
+**Buffering.** Block = 1024 frames (21.3 ms at 48 kHz, 23.2 ms at 44.1 kHz); AudioTrack buffer = 3 blocks
+(3072 frames) or the device minimum if larger (the emulator gave 4360 frames). Worst-case knob-to-speaker
+delay = up to 1 block until the next snapshot read + the queued buffer + 86 frames + the output path:
+48 kHz with a 3-block buffer: 21.3 + 64.0 + 1.8 = 87 ms + HAL; on the emulator (4360-frame buffer, track
+latency 181 ms reported by AudioFlinger including the buffer): about 21.3 + 1.8 + 181 = 204 ms.
+
+**Dropout counter.** `AudioTrack.getUnderrunCount()` plus late blocks (processing took longer than the
+block's playback time), shown as a small caption on Tone when `BuildConfig.SHOW_DROPOUTS` (debug,
+preview, benchmark; not release).
+
+**`preview` build type**: the full app, not debuggable, debug-key signed, `applicationId` suffix
+`.preview` (`./gradlew assemblePreview`).
+
+**Knob sequence render** (local only, needs the A2b take and an output dir):
+`RIFFINERY_A4C_OUT=/path ./gradlew testDebugUnitTest --tests '*KnobSequenceRenderTest'` writes
+`a4c_knob_sequence.wav/.json` and `a4c_drag_sweep.wav/.json`. The audio is never committed.

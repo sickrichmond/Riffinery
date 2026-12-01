@@ -64,6 +64,8 @@ enum class V5Icon(val stroke: List<String>, val fill: List<String> = emptyList()
     Raw(listOf("M2.5 13c1.6-4.5 3-5.2 4.3-1.2 1.2 3.8 2.6 4.6 4-.3 1.3-4.6 2.8-5.4 4.2-.8 1.2 3.6 2.6 4.2 3.8 1.5L21.5 11")),
     Chain(listOf("M2 12h12", "M18 12h4"), listOf("M14 8.5h4v7h-4z")),
     Down(listOf("M6 9l6 6 6-6")),
+    Pause(emptyList(), listOf("M7 5.5h3.5v13h-3.5z", "M13.5 5.5h3.5v13h-3.5z")),
+    Lock(listOf("M7 11V8a5 5 0 0 1 10 0v3", "M5 11h14v10h-14z")),
 }
 
 /** Decorative icon: no semantics of its own (the control or text next to it carries the label). */

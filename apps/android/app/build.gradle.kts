@@ -21,6 +21,23 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            buildConfigField("boolean", "SHOW_DROPOUTS", "false")
+        }
+        debug {
+            buildConfigField("boolean", "SHOW_DROPOUTS", "true")
+        }
+        // A4c: the full app as it runs for users (not debuggable, so ART runs at full speed), signed with
+        // the standard debug key (outside the repo) so it can be sideloaded beside the debug build. Shows
+        // the dropout counter on Tone, like every non-release build.
+        create("preview") {
+            initWith(getByName("release"))
+            isDebuggable = false
+            isMinifyEnabled = false
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            buildConfigField("boolean", "SHOW_DROPOUTS", "true")
         }
         // A4c0: real-phone DSP benchmark. Not debuggable (debuggable builds slow ART down), signed with
         // the standard debug key (~/.android/debug.keystore, outside the repo) so it can be sideloaded,
@@ -31,6 +48,7 @@ android {
             applicationIdSuffix = ".bench"
             versionNameSuffix = "-bench"
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "SHOW_DROPOUTS", "true")
         }
     }
     sourceSets {

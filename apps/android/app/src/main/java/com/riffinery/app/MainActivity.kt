@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.riffinery.app.audio.WavFloat32Reader
 import com.riffinery.app.audio.waveformLevels
+import com.riffinery.app.live.LivePlayer
+import com.riffinery.app.live.ToneSettings
 import com.riffinery.app.record.Take
 import com.riffinery.app.record.TakePlayer
 import com.riffinery.app.record.TakeRecorder
@@ -51,6 +54,7 @@ import com.riffinery.app.record.takeTitle
 import com.riffinery.app.ui.MicDeniedCard
 import com.riffinery.app.ui.RecordScreen
 import com.riffinery.app.ui.ReviewScreen
+import com.riffinery.app.ui.ToneScreen
 import com.riffinery.app.ui.theme.RiffineryTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,6 +62,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     private lateinit var recorder: TakeRecorder
     private val player = TakePlayer()
+    private val livePlayer = LivePlayer()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,7 +75,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             RiffineryTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    AppRoot(recorder, player)
+                    AppRoot(recorder, player, livePlayer)
                 }
             }
         }
@@ -79,6 +84,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         player.stop()
+        livePlayer.stop()   // A4c: the app going to the background stops Tone playback
     }
 }
 
@@ -87,13 +93,14 @@ private sealed interface Screen {
     data object Record : Screen
     data object MicDenied : Screen
     data class Review(val take: Take) : Screen
+    data class Tone(val take: Take) : Screen
 }
 
 private const val PREFS = "riffinery"
 private const val KEY_HINT_DISMISSED = "tune_hint_dismissed"
 
 @Composable
-private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
+private fun AppRoot(recorder: TakeRecorder, player: TakePlayer, livePlayer: LivePlayer) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
@@ -108,7 +115,13 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
         if (granted) screen = Screen.Record else permission.launch(Manifest.permission.RECORD_AUDIO)
     }
 
-    BackHandler(enabled = screen != Screen.Home && !recState.recording) { player.stop(); screen = Screen.Home }
+    // Tone settings live for the session only (A4c): kept while the app runs, never saved
+    var tone by remember { mutableStateOf(ToneSettings.STARTER) }
+
+    BackHandler(enabled = screen != Screen.Home && !recState.recording) {
+        player.stop(); livePlayer.stop()
+        screen = (screen as? Screen.Tone)?.let { Screen.Review(it.take) } ?: Screen.Home
+    }
 
     // Review and Record draw their own surfaces to the screen edges; Home and MicDenied (not restyled) keep clear of the system bars
     val inset = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
@@ -136,12 +149,14 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer) {
             )
         }
         // back from Review: system back (BackHandler above); the v5 Review has no on-screen back control
-        is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record })
+        is Screen.Review -> ReviewRoute(s.take, player, onReRecord = { player.stop(); screen = Screen.Record },
+            onApplyTone = { player.stop(); screen = Screen.Tone(s.take) })
+        is Screen.Tone -> ToneRoute(s.take, livePlayer, tone, onSettings = { tone = it }, onClose = { livePlayer.stop(); screen = Screen.Review(s.take) })
     }
 }
 
 @Composable
-private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit) {
+private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit, onApplyTone: () -> Unit) {
     var samples by remember(take) { mutableStateOf<FloatArray?>(null) }
     var levels by remember(take) { mutableStateOf(FloatArray(0)) }
     var playing by remember(take) { mutableStateOf(false) }
@@ -171,6 +186,40 @@ private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit) 
         },
         onUseAnyway = { warningDismissed = true },
         onReRecord = onReRecord,
+        onApplyTone = onApplyTone,
+    )
+}
+
+/**
+ * A4c Tone: live preview of the take through the chain. Every settings change publishes an immutable
+ * ChainParams snapshot; the audio thread picks it up at the next block. Play always starts at the take's
+ * start with fresh state; leaving the screen (or the app going to the background) stops playback.
+ */
+@Composable
+private fun ToneRoute(take: Take, live: LivePlayer, settings: ToneSettings, onSettings: (ToneSettings) -> Unit, onClose: () -> Unit) {
+    var samples by remember(take) { mutableStateOf<FloatArray?>(null) }
+    var stats by remember(take) { mutableStateOf<LivePlayer.Stats?>(null) }
+    LaunchedEffect(take) { samples = withContext(Dispatchers.IO) { WavFloat32Reader.read(take.wav).samples } }
+    LaunchedEffect(settings) { live.publish(settings.toParams()) }
+    DisposableEffect(take) { onDispose { live.stop() } }
+    val rate = take.sidecar.sampleRate
+    val st = stats
+    val playing = st?.playing == true
+    ToneScreen(
+        settings = settings,
+        playing = playing,
+        positionSeconds = (st?.positionFrames ?: 0) / rate.toDouble(),
+        durationSeconds = take.sidecar.durationSeconds,
+        dropouts = if (BuildConfig.SHOW_DROPOUTS && st != null)
+            "Dropouts: ${st.underruns} underruns · ${st.lateBlocks} late blocks / ${st.blocks}" else null,
+        onSettings = onSettings,
+        onReset = { onSettings(ToneSettings.STARTER) },
+        onClose = onClose,
+        onPlayToggle = {
+            val data = samples
+            if (playing) live.stop()
+            else if (data != null) live.play(data, rate) { s -> stats = s }
+        },
     )
 }
 
