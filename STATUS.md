@@ -166,3 +166,4 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
   - Design Lead: loop a 4–8 s section while tweaking; while rendering, keep playing the last finished sound labelled as the previous setting; a knob change should be audible within about 0.5 s on a mid-range phone.
   - Audio ML: the chain can stream (43 samples, under 1 ms, of delay), so knob changes could apply live per block; a preview window needs about 1 s of pre-roll; export stays the offline render.
   - All agree that timing must be measured on a real phone. That needs Riccardo to sideload a debug APK, which is his call.
+- 2026-12-01 15:16 Riccardo agreed to sideload a debug build on his Android phone for timing tests. Explicit A4b approval is still pending.
