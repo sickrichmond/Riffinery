@@ -1,0 +1,168 @@
+{
+ "dsp_version": "a4a-2",
+ "method": "ITU-R BS.1770-4 integrated loudness; gain to processed = dry - processed; clamp +/-24.0 dB; A/B split never boosts",
+ "rows": [
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": -9.718161,
+   "ab_toned_peak_dbfs": -11.904316,
+   "dry_lufs": -13.066436,
+   "match_gain_db": -9.718161,
+   "params": {
+    "bypass": false,
+    "drive": 3.0,
+    "eq_high_db": -1.0,
+    "eq_low_db": 0.0,
+    "eq_mid_db": 1.0,
+    "hpf_hz": 80.0,
+    "input_gain_db": 0.0
+   },
+   "processed_lufs": -3.348275,
+   "processed_peak_after_match_dbfs": -11.904316,
+   "processed_peak_dbfs": -2.186155,
+   "raw_gain_db": -9.718161,
+   "setting": "starter",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": 0.0,
+   "ab_toned_peak_dbfs": -0.014588,
+   "dry_lufs": -13.066436,
+   "match_gain_db": 0.0,
+   "params": {
+    "bypass": true,
+    "drive": 0.0,
+    "eq_high_db": 0.0,
+    "eq_low_db": 0.0,
+    "eq_mid_db": 0.0,
+    "hpf_hz": 0.0,
+    "input_gain_db": 0.0
+   },
+   "processed_lufs": -13.066436,
+   "processed_peak_after_match_dbfs": -0.014588,
+   "processed_peak_dbfs": -0.014588,
+   "raw_gain_db": 0.0,
+   "setting": "bypass",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": -11.804428,
+   "ab_toned_peak_dbfs": -12.804428,
+   "dry_lufs": -13.066436,
+   "match_gain_db": -11.804428,
+   "params": {
+    "bypass": false,
+    "drive": 10.0,
+    "eq_high_db": 0.0,
+    "eq_low_db": 0.0,
+    "eq_mid_db": 0.0,
+    "hpf_hz": 0.0,
+    "input_gain_db": 0.0
+   },
+   "processed_lufs": -1.262008,
+   "processed_peak_after_match_dbfs": -12.804428,
+   "processed_peak_dbfs": -1.0,
+   "raw_gain_db": -11.804428,
+   "setting": "drive_max",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": -10.607683,
+   "ab_toned_peak_dbfs": -12.734633,
+   "dry_lufs": -13.066436,
+   "match_gain_db": -10.607683,
+   "params": {
+    "bypass": false,
+    "drive": 4.0,
+    "eq_high_db": -2.0,
+    "eq_low_db": 2.0,
+    "eq_mid_db": 3.0,
+    "hpf_hz": 80.0,
+    "input_gain_db": 0.0
+   },
+   "processed_lufs": -2.458753,
+   "processed_peak_after_match_dbfs": -12.734633,
+   "processed_peak_dbfs": -2.12695,
+   "raw_gain_db": -10.607683,
+   "setting": "drive_moderate",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": -13.14118,
+   "ab_toned_peak_dbfs": -14.14118,
+   "dry_lufs": -13.066436,
+   "match_gain_db": -13.14118,
+   "params": {
+    "bypass": false,
+    "drive": 10.0,
+    "eq_high_db": 12.0,
+    "eq_low_db": 12.0,
+    "eq_mid_db": -12.0,
+    "hpf_hz": 200.0,
+    "input_gain_db": 12.0
+   },
+   "processed_lufs": 0.074743,
+   "processed_peak_after_match_dbfs": -14.14118,
+   "processed_peak_dbfs": -1.0,
+   "raw_gain_db": -13.14118,
+   "setting": "extremes",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": 0.0,
+   "ab_toned_gain_db": -9.884633,
+   "ab_toned_peak_dbfs": -10.884633,
+   "dry_lufs": -13.066436,
+   "match_gain_db": -9.884633,
+   "params": {
+    "bypass": false,
+    "drive": 0.0,
+    "eq_high_db": 0.0,
+    "eq_low_db": 0.0,
+    "eq_mid_db": 0.0,
+    "hpf_hz": 0.0,
+    "input_gain_db": 12.0
+   },
+   "processed_lufs": -3.181803,
+   "processed_peak_after_match_dbfs": -10.884633,
+   "processed_peak_dbfs": -1.0,
+   "raw_gain_db": -9.884633,
+   "setting": "hot_clean",
+   "status": "ok"
+  },
+  {
+   "ab_dry_gain_db": -3.094516,
+   "ab_toned_gain_db": 0.0,
+   "ab_toned_peak_dbfs": -2.089942,
+   "dry_lufs": -13.066436,
+   "match_gain_db": 3.094516,
+   "params": {
+    "bypass": false,
+    "drive": 0.0,
+    "eq_high_db": 5.0,
+    "eq_low_db": 4.0,
+    "eq_mid_db": -3.0,
+    "hpf_hz": 80.0,
+    "input_gain_db": -3.0
+   },
+   "processed_lufs": -16.160952,
+   "processed_peak_after_match_dbfs": 1.004574,
+   "processed_peak_dbfs": -2.089942,
+   "raw_gain_db": 3.094516,
+   "setting": "tone",
+   "status": "ok"
+  }
+ ],
+ "take": {
+  "channels": 2,
+  "file": "strum_fs765330_alomsound_acoustic-gdc.f32.wav",
+  "frames": 1571973,
+  "licence": "CC BY 4.0, alomsound, https://freesound.org/s/765330/",
+  "samplerate": 44100,
+  "sha256": "22c87e4d2180a9b945ee7f1e069424baa08c111f20cca19e71ece9abc2472fd2"
+ }
+}
