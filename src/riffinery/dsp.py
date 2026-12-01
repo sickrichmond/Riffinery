@@ -26,18 +26,20 @@ transposed direct form II with zero initial state, i.e. ``scipy.signal.lfilter``
 
 Drive (exact formula, no other constants)::
 
-    k = 3 * drive                       (drive in (0, 10], so k in (0, 30])
-    S = 10 ** (-3 / 20)                 (saturation level, -3 dBFS; DRIVE_OUT_LEVEL_DB)
-    y = S * tanh(k * u) / tanh(k)       evaluated on u = the 8x-upsampled signal
+    k = 3 * drive                             (drive in (0, 10], so k in (0, 30])
+    g = k / tanh(k)                           (small-signal gain of tanh(k*u)/tanh(k); g -> 1 as k -> 0)
+    S = 10 ** ((-3 / 20) * (1 - 1 / g))       (= 10 ** (-0.15 * (1 - tanh(k) / k)); output level)
+    y = S * (tanh(k * u) / tanh(k))           evaluated on u = the 8x-upsampled signal
 
-drive = 0: the module is skipped (exact identity). For drive > 0 the stage includes a fixed
--3 dB output level S (documented gain staging), so it does not jump continuously out of drive = 0:
-at very small drive it is a plain -3 dB gain. S exists so that the saturated output sits 2 dB
-below the -1 dBFS guard and the oversampling FIR's overshoot near the top of the band (about
-+1.6 dB on a steady 5 kHz tone) does not reach the guard, which would hard-clip at the base rate
-and re-introduce aliasing. Small-signal gain is S * k / tanh(k) (+26.5 dB at drive 10);
-|y| <= S for |u| <= 1 and |y| < S / tanh(k) for any u. After the down-sampling FIR the stage
-output is bounded by S * sum(|h|) / tanh(k) (= 1.57 at drive 10).
+drive = 0: the module is skipped (exact identity). S is continuous in drive with S -> 1 (0 dB) as
+drive -> 0+, so there is no level step out of drive 0, and S -> -3 dB (DRIVE_OUT_LEVEL_DB) as
+drive grows (-2.75 dB at drive 4, -2.90 dB at drive 10). Small-signal level in dB is
+L(g) = 20*log10(g) - 3*(1 - 1/g), with dL/dg = (20/ln 10 * g - 3) / g**2 > 0 for g >= 1 and g
+increasing in k, so it never decreases with drive (+26.6 dB at drive 10). The -3 dB limit exists so
+that the saturated output sits about 2 dB below the -1 dBFS guard and the oversampling FIR's
+overshoot near the top of the band does not reach it (the guard would hard-clip at the base rate
+and re-introduce aliasing). |y| <= S for |u| <= 1 and |y| < S / tanh(k) for any u; after the
+down-sampling FIR the stage output is bounded by S * sum(|h|) / tanh(k).
 
 Oversampling: factor 8. Up: zero-stuff by 8, FIR h * 8. Down: FIR h, keep every 8th sample.
 h = scipy.signal.firwin(N, 0.925 / 8, window=("kaiser", beta)) with (N, beta) from
@@ -58,7 +60,7 @@ from scipy import signal
 
 from .params import ChainParams
 
-DSP_VERSION = "a4a-1"
+DSP_VERSION = "a4a-2"
 MODULE_ORDER = (
     "input_gain",
     "high_pass",
@@ -74,8 +76,7 @@ EQ_MID_HZ = 800.0
 EQ_MID_Q = 1.0
 EQ_HIGH_HZ = 3200.0
 DRIVE_K_PER_UNIT = 3.0
-DRIVE_OUT_LEVEL_DB = -3.0
-DRIVE_OUT_LEVEL = 10.0 ** (DRIVE_OUT_LEVEL_DB / 20.0)
+DRIVE_OUT_LEVEL_DB = -3.0  # limit of the drive output level as drive grows
 OVERSAMPLE = 8
 FIR_ATTEN_DB = 100.0
 FIR_WIDTH = 0.15  # transition width, fraction of the base-rate Nyquist
@@ -185,6 +186,14 @@ def drive_k(drive: float) -> float:
     return DRIVE_K_PER_UNIT * drive
 
 
+def drive_level(drive: float) -> float:
+    """Output level S(drive) = 10**((-3/20) * (1 - tanh(k)/k)), k = 3*drive; S(0) = 1."""
+    k = drive_k(drive)
+    if k == 0.0:
+        return 1.0
+    return 10.0 ** ((DRIVE_OUT_LEVEL_DB / 20.0) * (1.0 - math.tanh(k) / k))
+
+
 def soft_clip_oversampled(x: np.ndarray, drive: float, factor: int = OVERSAMPLE) -> np.ndarray:
     """1-D drive stage, zero latency. dtype of x (float32 or float64) is kept throughout.
 
@@ -193,7 +202,7 @@ def soft_clip_oversampled(x: np.ndarray, drive: float, factor: int = OVERSAMPLE)
     dt = x.dtype
     k = dt.type(drive_k(drive))
     norm = dt.type(np.tanh(k))
-    level = dt.type(DRIVE_OUT_LEVEL)
+    level = dt.type(drive_level(drive))
     n = x.shape[0]
     if factor == 1:
         return (level * (np.tanh(k * x) / norm)).astype(dt, copy=False)

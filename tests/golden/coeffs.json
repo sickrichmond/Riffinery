@@ -25,13 +25,12 @@
  },
  "bypass": "bypass=true returns the input samples unchanged; no module runs, not even the guard",
  "drive": {
-  "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render",
-  "formula": "k = 3*drive; S = 10**(-3/20); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0",
+  "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
+  "formula": "k = 3*drive; S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
   "k_per_drive_unit": 3.0,
-  "output_level_S": 0.7079457843841379,
-  "output_level_db": -3.0
+  "output_level_limit_db": -3.0
  },
- "dsp_version": "a4a-1",
+ "dsp_version": "a4a-2",
  "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
  "match_rule_for_ports": "bypass bit-identical; every other case same length, sample-aligned, max abs error <= 1e-05",
  "module_order": [

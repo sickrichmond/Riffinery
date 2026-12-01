@@ -1,4 +1,4 @@
-# A4a reference DSP chain (dsp_version `a4a-1`)
+# A4a reference DSP chain (dsp_version `a4a-2`)
 
 Source of truth: `src/riffinery/dsp.py`. Machine-readable: `tests/golden/coeffs.json` (oversampling
 FIR taps, float64) and each `tests/golden/cases/*.json` (exact params, sample rate, factor, module
@@ -15,9 +15,13 @@ its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the g
   state): high-pass 2nd-order Butterworth (Q = 1/sqrt 2) at `hpf_hz`; low shelf 120 Hz S = 1;
   peaking 800 Hz Q = 1; high shelf 3200 Hz S = 1. Coefficients depend on the sample rate and are
   computed for the file's own rate (44.1 and 48 kHz tested).
-- **drive** (`drive > 0`): `k = 3*drive`, `S = 10**(-3/20)`, `y = S * (tanh(k*u) / tanh(k))` on
-  `u` = the 8x-upsampled signal. `S` places the saturated level 2 dB under the guard so FIR
-  overshoot does not reach it. Small-signal gain `S*k/tanh(k)` (+26.5 dB at drive 10).
+- **drive** (`drive > 0`): `k = 3*drive`, `S = 10**((-3/20) * (1 - tanh(k)/k))`,
+  `y = S * (tanh(k*u) / tanh(k))` on `u` = the 8x-upsampled signal (S and tanh(k) computed once per
+  render in float64; per-case S is in each sidecar). S(0+) = 1 (0 dB, no step out of drive 0) and
+  S falls smoothly towards -3 dB (-2.75 dB at drive 4, -2.90 dB at drive 10) so the saturated level
+  stays about 2 dB under the guard and FIR overshoot does not reach it. Small-signal level
+  `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+26.6 dB at drive 10).
+  a4a-1 used a fixed S = -3 dB, which made a -3 dB step at drive 0 -> 0+ (fixed in a4a-2).
 - **Oversampling** (factor 8): `h = firwin(689, 0.925/8, window=('kaiser', 10.0613))` from
   `kaiserord(100 dB, 0.15/8)` with N raised to `2*D+1`, `D = 344` (a multiple of 8). Up: zero-stuff
   x8, convolve with `8*h`, keep indices `D .. D+8n-1`. Down: convolve with `h`, keep `D, D+8, ...`.

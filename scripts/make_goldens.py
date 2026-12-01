@@ -95,11 +95,10 @@ def coeffs_doc() -> dict:
         },
         "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
         "drive": {
-            "formula": "k = 3*drive; S = 10**(-3/20); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0",
-            "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render",
+            "formula": "k = 3*drive; S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
+            "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
             "k_per_drive_unit": dsp.DRIVE_K_PER_UNIT,
-            "output_level_S": dsp.DRIVE_OUT_LEVEL,
-            "output_level_db": dsp.DRIVE_OUT_LEVEL_DB,
+            "output_level_limit_db": dsp.DRIVE_OUT_LEVEL_DB,
         },
         "oversampling": {
             "factor": dsp.OVERSAMPLE,
@@ -165,7 +164,7 @@ def generate(out: Path) -> dict:
                         {"name": b.name, "b": list(b.b), "a": list(b.a)} for b in ([] if p.bypass else dsp.biquads(p, fs))
                     ],
                     "drive_k": 0.0 if p.bypass else dsp.drive_k(p.drive),
-                    "drive_output_level_S": dsp.DRIVE_OUT_LEVEL,
+                    "drive_output_level_S": 1.0 if p.bypass else dsp.drive_level(p.drive),
                     "guard_ceiling_float32": float(dsp.GUARD_CEILING),
                     "input": in_name,
                     "input_sha256": sha(files[in_name]),

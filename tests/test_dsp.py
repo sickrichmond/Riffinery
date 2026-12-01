@@ -151,7 +151,7 @@ def test_d_max_drive_bounded_without_guard():
     assert np.all(np.isfinite(y))
     h, _, _ = dsp.oversampling_fir()
     # |S*tanh/tanh(k)| <= S/tanh(k), then at most the down-sampling FIR's L1 gain
-    bound = dsp.DRIVE_OUT_LEVEL * float(np.sum(np.abs(h))) / math.tanh(dsp.drive_k(10.0))
+    bound = dsp.drive_level(10.0) * float(np.sum(np.abs(h))) / math.tanh(dsp.drive_k(10.0))
     peak = float(np.max(np.abs(y)))
     print(f"max-drive peak on +-4 uniform noise, no guard: {peak:.4f} (hard bound {bound:.4f})")
     assert peak <= bound
@@ -224,3 +224,18 @@ def test_rejects_non_finite_and_non_float32():
         dsp.process(np.array([0.0, np.nan], dtype=np.float32), ChainParams(), 48000)
     with pytest.raises(TypeError):
         dsp.process(np.zeros(4, dtype=np.float64), ChainParams(), 48000)
+
+
+def test_d_small_signal_level_monotonic_in_drive():
+    x = _sine(1000, 48000, 1.0, 0.1)
+    grid = sorted({0.0, 0.01, 0.1, 0.5} | {round(0.05 * i, 2) for i in range(0, 201)} | set(float(i) for i in range(1, 11)))
+    levels = {}
+    for d in grid:
+        y = dsp.process(x, ChainParams(drive=d), 48000)
+        levels[d] = dbfs(_rms(y[12000:36000])) - dbfs(_rms(x[12000:36000]))
+    assert abs(levels[0.0]) < 1e-9
+    for a, b in zip(grid, grid[1:]):
+        assert levels[b] - levels[a] >= -1e-6, f"drive {a} level {levels[a]} -> drive {b} level {levels[b]}"
+    assert abs(levels[0.01] - levels[0.0]) <= 0.1
+    pairs = " ".join(f"{d:g}={levels[d]:.3f}" for d in (0, 0.01, 0.1, 1, 4, 10))
+    print(f"small-signal level dB: {pairs}")
