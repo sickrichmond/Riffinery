@@ -57,3 +57,12 @@ opencode per OPENCODE.md for the mechanical parts. Announce before touching the 
 ## 2026-12-01 17:30: Step 1 ACCEPTED by PM (fbbb374), Step 2 GO
 - One copy change, which the Android Lead builds directly with no design round-trip: Output guard caption reads **"stops the sound from clipping"** (not "the export"; there's no export in A4c and the guard also runs on playback).
 - Logged for A5, not now: the Sound frame summary still lists "Speaker" and the Output guard caption there needs the same fix.
+
+## 2026-12-01 18:15: Step 2 ACCEPTED by PM (2677ff0), stop for Riccardo
+- A: PM clean clone at 2677ff0, `testDebugUnitTest assembleDebug assemblePreview --rerun-tasks` gives EXIT 0. The rebuilt preview APK's contents are identical to the delivered one; only the zip and signature bytes differ.
+- B: 105 tests, 0 failures, 0 errors, 6 skipped (PM count from the XML results).
+- C: jump_report covers the knob sequence and the drag sweep. Every change is accounted for: the live jump matches either the old setting held or the new one, with no extra transient. EQ mid +1→−6 gives a small step (0.632 against 0.602 held). Zipper noise or clicks are decided by ear (Riccardo and the Guitarist); if they're audible, A4d does smoothing.
+- D: screenshots at 1× and 200% font scale; 0 underruns and 3 late blocks out of 5677 over 2 minutes on the emulator. The emulator take was nearly silent, so this is weak evidence; the real check is Riccardo's phone.
+- E: `riffinery-preview-2677ff0.apk` (sha256 da9164d9…8b09), package com.riffinery.app.preview, debuggable=false, permissions RECORD_AUDIO plus the dynamic-receiver permission only.
+- Subnormal flush (|v|<1e-60 to 0 on live filter, xRing and yRing state): ACCEPTED as a real-time guard, not a DSP change. It's live path only, offline and goldens untouched, and its effect is far below audibility (around −1200 dB). Follow-up (not blocking): add a test showing silence-then-signal stays within 1e-9 of offline.
+- Noted for later: LiveChain duplicates the chain maths from DspChain/DspStream, so the two copies could drift apart. The bit-exact tests guard this; merge them when the cab and FX work starts.

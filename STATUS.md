@@ -206,3 +206,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - PM checked: only `design/` changed. The Tone frame at 1x and at 200% scrolled shows the real chain order, no Speaker, a fixed Low cut, no A/B in the player bar, Repeat as a state, and the starter values. Review's Apply tone is enabled. Render checks: 0 failures.
 - Copy fix built in Step 2: Output guard caption is "stops the sound from clipping". For A5: the Sound summary still says "Speaker".
 - Step 2 (Android Lead) started.
+
+## 2026-12-01 18:15 CET: A4c Step 2 accepted by PM (2677ff0), STOP for Riccardo
+- Live Tone screen: the loop plays live with knobs applied at block boundaries and a fixed 86-frame latency. Bit-exact with offline when settings don't change. 105 tests, 0 failures. Preview APK at `/workspace/riffinery-apk/riffinery-preview-2677ff0.apk` (non-debuggable, no new permissions).
+- Decision: the live-path subnormal flush is accepted (real-time guard, inaudible); a silence-then-signal test follows later.
+- Waiting on Riccardo: phone test (2 minutes of knob moves on a real take, dropout caption) plus listening to a4c_knob_sequence.wav and a4c_drag_sweep.wav. If there's zipper noise, A4d (smoothing) comes next; otherwise A5 (A/B, export, Sound-frame "Speaker" fix).
+- Team idle.
