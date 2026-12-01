@@ -22,6 +22,21 @@ android {
         release {
             isMinifyEnabled = false
         }
+        // A4c0: real-phone DSP benchmark. Not debuggable (debuggable builds slow ART down), signed with
+        // the standard debug key (~/.android/debug.keystore, outside the repo) so it can be sideloaded,
+        // own applicationId so it installs beside the normal app. Its only screen is in src/benchmark.
+        create("benchmark") {
+            isDebuggable = false
+            isMinifyEnabled = false
+            applicationIdSuffix = ".bench"
+            versionNameSuffix = "-bench"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    sourceSets {
+        // Benchmark core (pure Kotlin): in the benchmark app, and in debug so JVM unit tests check it.
+        getByName("debug").java.srcDir("src/benchkit/java")
+        getByName("benchmark").java.srcDir("src/benchkit/java")
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
