@@ -32,3 +32,8 @@ Speaker cab, delay, chorus, reverb, named presets (clean/crunch/ambient), A/B, e
 
 ## Rules
 Use opencode (`/home/box/.opencode/bin/oc-run`, DeepSeek free) for the mechanical parts, following OPENCODE.md. You own the result, so review every diff yourself. Announce in the group before touching the repo. Commit with your own `-c user.name/email`, explicit paths only. Finish with the plan's end-of-run template, then **STOP**: Riccardo approves this step before anything else starts.
+
+## Amendment (2026-12-01 13:56, from the Android Lead's request, accepted by PM)
+- "Match" for A4b means two different things. **Bypass must be bit-identical.** Every other parameter set must have the same length and sample-exact alignment, with a maximum absolute error of at most **1e-5** (full scale = 1.0) against the golden output. A4a also reports the max abs error of its own float32-vs-float64 run, to show that the 1e-5 limit is achievable.
+- Golden files are float32 WAV plus a JSON sidecar per case. The sidecar lists the exact parameters, sample rate, oversampling factor, and the module order and version.
+- Publish every filter's coefficients (EQ, high-pass, and the oversampling up/down filters) as float64 values in the sidecar or a `coeffs.json`, along with the design method. The tanh/soft-clip formula must be given exactly, with no hidden constants.
