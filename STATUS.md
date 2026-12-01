@@ -161,3 +161,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - PM mutation check: changing the drive level constant from −3.0 to −2.999 makes the golden test fail, so the comparison really bites.
 - Reported: 45/48 cases bit-exact, worst error 1.67e-16; benchmark for 60 s with the extremes set is 4.07 s on the JVM and 5.46 s on the emulator (phone speed not measured).
 - Proposed next, pending Riccardo: A4c, wiring the engine into the app (Apply tone renders the take with one starter setting off the UI thread, then playback of the toned version). A/B, export and knobs stay in A5 or later.
+- Team input for the A4c wiring brief (logged; not started):
+  - Guitarist: the tone needs quick feedback, not a full re-render after each knob move.
+  - Design Lead: loop a 4–8 s section while tweaking; while rendering, keep playing the last finished sound labelled as the previous setting; a knob change should be audible within about 0.5 s on a mid-range phone.
+  - Audio ML: the chain can stream (43 samples, under 1 ms, of delay), so knob changes could apply live per block; a preview window needs about 1 s of pre-roll; export stays the offline render.
+  - All agree that timing must be measured on a real phone. That needs Riccardo to sideload a debug APK, which is his call.
