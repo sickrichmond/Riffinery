@@ -13,6 +13,10 @@ CHECK = re.search(r'CHECK = r"""(.*?)"""', src4, re.S).group(1)
 # v5.1: text fully scrolled out of view inside the Tone scroll area is clipped by it, not overlapping anything; skip it. Partly visible text is still checked.
 _k = "if(el.closest('[aria-hidden=true]')) continue;"; assert _k in CHECK
 CHECK = CHECK.replace(_k, _k + " {const sc=el.closest('.tscroll'); if(sc){const c=sc.getBoundingClientRect(),rr=el.getBoundingClientRect(); if(rr.bottom<=c.top+0.5||rr.top>=c.bottom-0.5) continue;}}")
+# v5 / A4c: clip each text rect to the Tone scrollport (and the screen). getClientRects is unclipped, so a line that is only partly in view used to report a false overlap with the status bar.
+_loop = "for(const q of r.getClientRects()){ if(q.width<1) continue; rects.push({q,t:n.textContent.trim().slice(0,30),el});\n     if(q.right>R.right+0.5||q.left<R.left-0.5) out.overflowX.push(n.textContent.trim().slice(0,30)); }"
+assert _loop in CHECK
+CHECK = CHECK.replace(_loop, "for(const q0 of r.getClientRects()){ if(q0.width<1) continue; const sc=el.closest('.tscroll'); const C=sc?sc.getBoundingClientRect():R; const L=Math.max(q0.left,C.left,R.left),T=Math.max(q0.top,C.top,R.top),Ri=Math.min(q0.right,C.right,R.right),B=Math.min(q0.bottom,C.bottom,R.bottom); if(Ri-L<1||B-T<0.5) continue; const q={left:L,top:T,right:Ri,bottom:B,width:Ri-L,height:B-T}; rects.push({q,t:n.textContent.trim().slice(0,30),el});\n     if(q.right>R.right+0.5||q.left<R.left-0.5) out.overflowX.push(n.textContent.trim().slice(0,30)); }")
 src_a = (pathlib.Path(__file__).resolve().parent / "audit_contrast_v4.py").read_text()
 TXT = re.search(r'JS = r"""(.*?)"""', src_a, re.S).group(1)
 MIN_LABEL_GAP = 8
@@ -27,7 +31,7 @@ CHAIN = r"""(id)=>{const s=document.getElementById(id);const L=[...s.querySelect
  pairs.push({a:a.t,b:b.t,gap:+(dx>0&&dy>0?Math.hypot(dx,dy):Math.max(dx,dy)).toFixed(1)})}return pairs}"""
 TPORT = r"""(id)=>{const s=document.getElementById(id),R=s.getBoundingClientRect(),t=s.querySelector('.tport');if(!t)return null;const r=t.getBoundingClientRect(),sc=s.querySelector('.tscroll');
  const vis=x=>{const q=x.getBoundingClientRect();return q.top>=R.top-0.5&&q.bottom<=R.bottom+0.5};
- const parts={playPause:t.querySelector('button.fsw'),position:t.querySelector('.pos'),switch:t.querySelector('.ab'),levelMatched:t.querySelector('.lmt'),ampSim:t.querySelector('.stamp')};
+ const parts={playPause:t.querySelector('button.fsw'),position:t.querySelector('.pos'),repeat:t.querySelector('.rpt'),ampSim:t.querySelector('.stamp')};
  const res={top:r.top-R.top,bottom:r.bottom-R.top,height:r.height,scrollArea:sc?{client:sc.clientHeight,content:sc.scrollHeight,scrolls:sc.scrollHeight>sc.clientHeight+1}:null,
   playSize:[parts.playPause.offsetWidth,parts.playPause.offsetHeight],visibleAtTop:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]))};
  if(sc){sc.scrollTop=sc.scrollHeight;res.visibleAtEnd=Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]));sc.scrollTop=0}return res}"""

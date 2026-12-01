@@ -172,3 +172,19 @@ These are the Record-screen updates the Android Lead builds against for V5B. Sou
    At the clipped frame’s buffer of **−2.26 dBFS**: *k* = 0…37 are lit (safe), *k* = 38 is lit and hatched (−2.26 > −3.0), *k* = 39 is unlit hatch (−2.26 ≯ −1.5). TalkBack on the meter is “Input level -2 dB” (the live value, no “too loud zone lit” from the latch).
 
 Layout and overlap checks are clean on all six frames at 1x and 200 %. I looked at the PNGs: the rim is a clear 4 dp band, the clipped frames show a filled record-red “Clipped at 0:12” badge with white text and no LED, the live meter is unchanged (segments 0–37 lit safe, 38 lit hatched, 39 unlit), nothing is clipped or overlapping, and the hint is gone from every recording-state frame.
+
+## A4c delta (1 Dec 2026)
+
+The Tone frame is updated to match the real a4a-2 chain. The v5.1 look (Archivo, DSEG7, tokens, Stompbox components) is unchanged. Sound (A/B, level-matching, export) stays out of scope and is unchanged; it comes in A5.
+
+1. **Chain line** is Input gain → Low cut → EQ → Drive → Output guard.
+2. **Speaker row removed.** There is no cabinet yet.
+3. **Low cut** is a fixed row: “Always on”, no control, caption “trims phone-mic rumble”. No Hz or HPF in the UI.
+4. **Transport.** Keep the play/pause footswitch, the position and length display, and the AMP-SIM PREVIEW stamp. The Original/Toned switch and the Level-matched tag are removed (they belong to A5). A **Repeat** state is visible and always on: a lit LED plus the word “Repeat”, `role="status"`, accessible name “Repeat, on”. It is not a control. The loop seam itself is not a UI element.
+5. **Section On/Off switches stay** on Input gain, EQ and Drive. Off means neutral values (gain 0 dB, EQ flat, drive 0); the knob values are remembered and come back when the section is switched On. Low cut and Output guard stay Always on.
+6. **Starter values and steps**, no longer labelled as placeholders: Gain 0 dB, Drive 3, Bass 0, Mid +1, Treble −1, Low cut on. Steps: gain and EQ 0.5 dB, drive 0.5. Reset returns to these values. Ranges: gain ±12 dB, EQ ±12 dB per band, drive 0–10. Coarse travel stays 8 dp per step (fine mode 32 dp per step). Full sweep is therefore **384 dp** for gain and each EQ band, and 160 dp for Drive. TalkBack: Gain `ProgressBarRangeInfo(0f, -12f..12f, steps = 47)`; Drive `ProgressBarRangeInfo(3f, 0f..10f, steps = 19)`; Mid `ProgressBarRangeInfo(1f, -12f..12f, steps = 47)` (same range and steps for Bass and Treble, with their current values).
+7. **Review entry.** “Apply tone” is enabled and opens Tone directly. Visible label: **Apply tone**. TalkBack: **Apply tone, button. Opens the Tone screen to shape this take.** Markup: `aria-label="Apply tone"` and `aria-description="Opens the Tone screen to shape this take."` (the role supplies the word “button”; it is not repeated in the label). The Next line on Review now lists the real chain: “Next: an amp-style preset (input gain, low cut, EQ, drive, output guard). You can tweak it after.”
+
+**Layout.** The five modules are full width, in chain order, so the on-screen order matches the chain. At 1x the controls still fit with no scroll (scroll area 624 of 624 dp). At 200 % they scroll above the pinned transport (`v5/mockups-v5-tone-fs200-scrolled.png` is the end state). Render checks are clean on all six frames at 1x and 200 %, including the scrolled Tone frame: no overflow, overlap, clipped text or undersized targets; 0 contrast failures among 190 checked text nodes; only Archivo and DSEG7 are used. Chain-label minimum gap: **9 dp at 1x** (Input gain–Low cut), **10.2 dp at 200 %** (Input gain–EQ), both above the 8 dp fail line. Knob sweep room: every knob still fits the 776 dp screen; the tightest is Gain at 1x, which needs 192 dp up and has 222 dp (28 dp margin).
+
+Frames: `v5/mockups-v5-tone.png`, `mockups-v5-tone-fs200.png`, `mockups-v5-tone-fs200-scrolled.png`, `mockups-v5-review.png`, `mockups-v5-review-fs200.png`.

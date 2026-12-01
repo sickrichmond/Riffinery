@@ -1,4 +1,4 @@
-"""Knob interaction spec sheet (v5, blue palette, EQ +-12 and Drive 0-10 / 0.5 / default 3 placeholders) -> ../v5/knob-spec-v5.png. Drawn in Stompbox tokens; the same rules apply to Sleeve rulers and Grid step rows (horizontal drag)."""
+"""Knob interaction spec sheet (v5, blue palette, EQ +-12 and Drive 0-10 / 0.5 / default 3, A4c ranges) -> ../v5/knob-spec-v5.png. Drawn in Stompbox tokens; the same rules apply to Sleeve rulers and Grid step rows (horizontal drag)."""
 import math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_mockups_v5 as B5, palette_v5 as P5
@@ -35,14 +35,14 @@ table{{border-collapse:collapse;font-size:12px;width:100%}}td{{white-space:nowra
 code{{font-family:'Archivo';font-weight:600;font-stretch:87%;background:{S['surfaceContainerHigh']};padding:0 3px}}.foot{{font-size:13px;line-height:1.4;margin-top:16px;max-width:1400px;color:{S['onSurfaceVariant']}}}
 </style></head><body><div class="pg">
 <h1>Knob interaction spec · v5.1</h1>
-<p class="lead">This sheet applies to every Tone knob in v5.1 (Stompbox on blue). At 200 % the Tone controls scroll above a pinned transport; a drag that starts on a knob is captured by the knob and may travel over the transport. The Sound screen has no knobs: its preset row is one “Edit tone” button that opens Tone. <b>Ranges, steps and the Drive default are placeholders until the A4 brief</b> (gain ±12 dB, drive 0–10 in 0.5 steps with default 3, EQ ±12 dB per band). Every knob is 8 dp per step: Gain and EQ sweep 192 dp, Drive (20 steps) 160 dp.</p>
+<p class="lead">This sheet applies to every Tone knob in v5.1 (Stompbox on blue). At 200 % the Tone controls scroll above a pinned transport; a drag that starts on a knob is captured by the knob and may travel over the transport. The Sound screen has no knobs: its preset row is one “Edit tone” button that opens Tone. <b>A4c set the ranges and steps</b> (gain ±12 dB, drive 0–10 in 0.5 steps with default 3, EQ ±12 dB per band, all 0.5 steps). Every knob is 8 dp per step: Gain and EQ sweep 384 dp, Drive (20 steps) 160 dp.</p>
 <div class="grid">
 
 <div class="p"><span class="n">1 · Anatomy and target</span><h2>48 dp minimum, notch at the default</h2>
 <div class="stage">{big("Drive", 3.5)}
  <div class="tt" style="left:-6px;top:-6px;width:162px;height:200px"></div>
  <div class="call" style="left:180px;top:6px">Touch target is the whole cell: knob + name + value. It is never smaller than 48 × 48 dp, with 8 dp between neighbouring cells.</div>
- <div class="call" style="left:180px;top:92px">The notch (filled wedge) marks the <b>preset default</b> (Drive 3, placeholder), not the middle of the range.</div>
+ <div class="call" style="left:180px;top:92px">The notch (filled wedge) marks the <b>preset default</b> (Drive 3), not the middle of the range.</div>
  <div class="call" style="left:180px;top:160px">The pointer sweeps 270°, from −135° at the minimum to +135° at the maximum.</div>
  <div style="position:absolute;left:44px;top:156px;font:700 13px/1.2 'Archivo';text-align:center;width:64px">DRIVE<br><span style="font-size:18px">3.5</span></div>
 </div>
@@ -80,7 +80,7 @@ code{{font-family:'Archivo';font-weight:600;font-stretch:87%;background:{S['surf
 <div class="tl"><div class="ln"></div>
  <div class="m" style="left:0"></div><div class="m" style="left:30%"></div><div class="m" style="left:calc(100% - 3px)"></div>
  <div class="hz" style="left:0;transform:none">END TICK</div><div class="hz" style="left:30%">DEFAULT TICK</div><div class="hz" style="left:100%;transform:translateX(-100%)">END TICK</div>
- <div class="l" style="left:0;transform:none">Drive 0</div><div class="l" style="left:30%">3 (notch, placeholder)</div><div class="l" style="left:100%;transform:translateX(-100%)">10</div></div>
+ <div class="l" style="left:0;transform:none">Drive 0</div><div class="l" style="left:30%">3 (notch)</div><div class="l" style="left:100%;transform:translateX(-100%)">10</div></div>
 <ul><li><b>Double-tap</b> the knob to reset to the preset default. You feel a default tick and the value flashes once.</li>
 <li><b>Default tick:</b> fires each time the value lands on or crosses the default while dragging (<code>HapticFeedbackConstants.SEGMENT_TICK</code> on API 34+, <code>CLOCK_TICK</code> below).</li>
 <li><b>End tick:</b> fires once when the value reaches the minimum or maximum, and does not repeat while you keep pushing past it (<code>GESTURE_THRESHOLD_ACTIVATE</code> on API 34+, <code>CONFIRM</code> on API 30–33, <code>LONG_PRESS</code> below).</li>

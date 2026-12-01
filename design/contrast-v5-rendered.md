@@ -1,7 +1,7 @@
 # v5.1 rendered contrast audit (src/render_mockups_v5.py)
 
-Text nodes checked: 194 (6 frames × 1x/200 %: Record ready, Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: 9. Failing among checked text: 0. Text in teal/tangerine/meter colours: 0.
-"Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x, sound), #0E1420 on #DCE9FF = 15.04:1 (1x, tone), #0E1420 on #DCE9FF = 15.04:1 (200 %, sound), #0E1420 on #DCE9FF = 15.04:1 (200 %, tone).
+Text nodes checked: 190 (6 frames × 1x/200 %: Record ready, Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: 9. Failing among checked text: 0. Text in teal/tangerine/meter colours: 0.
+"Level-matched" label: #0E1420 on #DCE9FF = 15.04:1 (1x, sound), #0E1420 on #DCE9FF = 15.04:1 (200 %, sound).
 
 ## Exception: decorative ghost segments (not counted above)
 

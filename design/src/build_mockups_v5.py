@@ -1,5 +1,5 @@
 """Riffinery v5 screens: the Stompbox direction (v4 layout, type and components, reused from build_mockups_v4) on the v5 blue palette.
-v5 changes vs v4 Stompbox: palette_v5 colours; EQ placeholder range +-12 dB (A4 brief pending); "Level-matched" on the A/B switch (v1.2);
+v5 changes vs v4 Stompbox: palette_v5 colours; Tone chain matches the real DSP order (Input gain, Low cut, EQ, Drive, Output guard);
 "AMP-SIM PREVIEW" stamp also on Tone; Record has no knobs or tone controls (records dry first).
 Run: python3 build_mockups_v5.py -> ../v5/mockups-v5-fs1.html, -fs2.html. v4 files are not touched."""
 import pathlib, sys
@@ -7,9 +7,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_mockups_v4 as B
 import palette_v5 as P5
 D = pathlib.Path(__file__).resolve().parent.parent; OUT = D / "v5"
-# placeholder knob ranges until the A4 brief (PM 18:15/18:16): gain +-12 dB, drive 0-10, EQ +-12 dB per band
-B.PARAMS.update({"Bass": (-12, 12, 1, 0, " dB"), "Mid": (-12, 12, 1, 1, " dB"), "Treble": (-12, 12, 1, 0, " dB")})
-# Drive (Skeptical Guitarist review, 19 Nov): 0-10 in 0.5 steps (20 steps), preset default 3 -- placeholder until the A4 brief
+# Confirmed A4c knob ranges: gain +-12 dB, EQ +-12 dB per band, all in 0.5 steps
+B.PARAMS.update({"Gain": (-12, 12, 0.5, 0, " dB"), "Bass": (-12, 12, 0.5, 0, " dB"), "Mid": (-12, 12, 0.5, 1, " dB"), "Treble": (-12, 12, 0.5, 0, " dB")})
+# Drive (Skeptical Guitarist review, 19 Nov): 0-10 in 0.5 steps (20 steps), preset default 3
 B.PARAMS["Drive"] = (0, 10, 0.5, 3, ""); B.CUR["Drive"] = 3
 B.COPY["sub"] = B.COPY["sub"].replace("Drive 6", "Drive 3"); assert "Drive 3" in B.COPY["sub"]
 DP_STEP = {"Gain": 8, "Drive": 8, "Bass": 8, "Mid": 8, "Treble": 8}   # coarse dp per step; fine mode = 4x the distance, same step size
@@ -84,8 +84,8 @@ def review():
  <div class="disp wv">{B.bars(B.TK["peaks_96"], 360, 200, "hollow", P_)}
    <div class="row tm"><span class="pos">{B.seg7(B.mss(P_ * D_))}</span><span class="dur">{B.mss(D_)}</span></div></div>
  <div class="row tr"><button class="fsw sm" aria-label="Play">{B.ic("play", 26)}</button></div>
- <p class="nxt">{B.COPY["nxt"]}</p>
- <div class="foot2"><button class="tb">Re-record</button><button class="blk pri">Apply tone{B.ic("chain", 22)}</button></div>
+ <p class="nxt">Next: an <b>amp-style preset</b> (input gain, low cut, EQ, drive, output guard). You can tweak it after.</p>
+ <div class="foot2"><button class="tb">Re-record</button><button class="blk pri" aria-label="Apply tone" aria-description="Opens the Tone screen to shape this take.">Apply tone{B.ic("chain", 22)}</button></div>
 </div>{B.gesture()}'''
 def sound():
     h = B.st_sound()
@@ -102,30 +102,56 @@ def sound():
     a = '<span class="abl on">'
     i = h.index("</div>", h.index(a))
     return h[:i + 6] + '\n <div class="lm"><span class="lmt">Level-matched</span></div>' + h[i + 6:]
-def ab_block():
-    """The Original/Toned switch exactly as on Sound (icon + weight + check mark + switch position, not colour alone) and its Level-matched tag."""
-    h = B.st_sound(); i = h.index('<div class="ab"'); j = h.index("</div>", i) + 6
-    return h[i:j], '<span class="lmt">Level-matched</span>'
 def transport():
-    ab, lm = ab_block()
     return f'''<div class="tport" role="group" aria-label="Listen">
   <div class="tprow"><button class="fsw tpb2 on" aria-label="Pause">{B.ic("pause", 24)}</button>
    <div class="disp tpd"><div class="row tm"><span class="pos" aria-label="Position {B.mss(B.POS_SND * B.DUR)}">{B.seg7(B.mss(B.POS_SND * B.DUR))}</span><span class="dur" aria-label="Length {B.mss(B.DUR)}">{B.mss(B.DUR)}</span></div></div></div>
-  {ab}
-  <div class="tptags">{lm}<span class="stamp">AMP-SIM PREVIEW</span></div>
+  <div class="tptags"><span class="rpt" role="status" aria-label="Repeat, on"><i class="led on"></i>Repeat</span><span class="stamp">AMP-SIM PREVIEW</span></div>
  </div>'''
 def tone():
-    """v5.1: a pinned transport at the bottom (play/pause, position, Original/Toned + Level-matched, AMP-SIM PREVIEW stamp); the controls scroll above it."""
-    h = B.st_tone()
-    a = '<div class="body tone">'; i = h.index(a) + len(a)
-    end = h.rindex('</div><div class="gest">')
-    return h[:i] + '\n <div class="tscroll">' + h[i:end] + ' </div>\n ' + transport() + '\n' + h[end:]
+    """A4c: pinned transport (play/pause, position, Repeat state, AMP-SIM PREVIEW); controls scroll above it. Chain is the real a4a-2 order."""
+    def kb(name):
+        return (f'<div class="kc" {B.sl_attrs(name)}>'
+                f'{B.knob(B.frac(name), 64, name, B.frac(name, B.PARAMS[name][3]))}'
+                f'<span class="caps">{name}</span><span class="kv">{B.fmt(name)}</span></div>')
+    def hdr(name, sub, sw):
+        r = (f'<span class="aon">{B.ic("lock", 13)}<i class="led on"></i>Always on</span>'
+             if sw == "lock" else
+             f'<span class="sw"><i class="led on"></i>{B.toggle()}<b>On</b></span>')
+        return f'<div class="mh"><div><b>{name}</b><span class="sub">{sub}</span></div>{r}</div>'
+    chain = ["Input gain", "Low cut", "EQ", "Drive", "Output guard"]
+    aria = "Input gain, then Low cut, then EQ, then Drive, then Output guard"
+    flow = "".join(f'<span class="fb"><i></i><em>{n}</em></span>' for n in chain)
+    h = f'''{B.status()}
+<div class="body tone">
+ <div class="tscroll">
+ <div class="row hd2"><h1 class="t1 s">Amp-style preset</h1><span class="rr"><button class="tb sm">Reset</button><button class="x" aria-label="Close">{B.ic("close", 20)}</button></span></div>
+ <div class="flow" role="img" aria-label="{aria}">{flow}</div>
+ <div class="panel">
+  <div class="mod w">{hdr("Input gain", "level going into the amp", "sw")}<div class="ks">{kb("Gain")}</div></div>
+  <div class="mod w">{hdr("Low cut", "trims phone-mic rumble", "lock")}</div>
+  <div class="mod w">{hdr("EQ", "", "sw")}<div class="ks">{kb("Bass")}{kb("Mid")}{kb("Treble")}</div></div>
+  <div class="mod w">{hdr("Drive", "how hard the amp is pushed", "sw")}<div class="ks">{kb("Drive")}</div></div>
+  <div class="mod w">{hdr("Output guard", "stops the export from clipping", "lock")}</div>
+ </div>
+ </div>
+ {transport()}
+</div>{B.gesture()}'''
+    assert "Speaker" not in h
+    assert "Level-matched" not in h
+    assert "placeholder" not in h.lower()
+    assert "Hz" not in h and "HPF" not in h and "hpf" not in h.lower()
+    assert "Original" not in h and "Toned" not in h
+    assert 'role="status"' in h and "Repeat" in h and "AMP-SIM PREVIEW" in h
+    assert "trims phone-mic rumble" in h
+    assert "Always on" in h
+    return h
 _r, _c = TS["record"], TC["record"]
 SCREENS = [("record-ready", record_ready, " · ready · timer 0:00, meter idle, tune-up hint visible, Record footswitch"),
            ("record", record, f" · clean · strum (alomsound) at {_r['timer']}: 20 ms buffer {_r['buffer_span_s'][0]:.2f}–{_r['buffer_span_s'][1]:.2f} s, peak {_r['meter_dbfs']:.2f} dBFS; hint hidden".replace("-", "−")),
-           ("review", review, f" · strum, 0 clips: no warning card · at {B.mss(B.POS_REV * B.DUR)} of {B.mss(B.DUR)}"),
+           ("review", review, f" · strum, 0 clips: no warning card · at {B.mss(B.POS_REV * B.DUR)} of {B.mss(B.DUR)} · Apply tone enabled, opens Tone"),
            ("sound", sound, f" · at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · Toned waveform illustrative until A4 DSP exists (same take) · Drive 3 is a placeholder default until the A4 brief"),
-           ("tone", tone, f" · transport pinned, at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · knob ranges and Drive default 3 are placeholders until the A4 brief"),
+           ("tone", tone, f" · transport pinned, at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · A4c chain: Input gain → Low cut → EQ → Drive → Output guard; Repeat on"),
            ("record-clipped", record_clipped, f" · clipped · from app capture (emulator) · Easy Soup (Evandro.Meneses) at {_c['timer']}: 20 ms buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, peak {_c['meter_dbfs']:.2f} dBFS; first clip {TC['first_clip_s']:.3f} s; 4 dp record-red rim, filled record-red clip badge, live meter (no latched solid zone)".replace("-", "−"))]
 
 
@@ -136,6 +162,11 @@ CSS5 = lambda S: f"""
 .d-stompbox .lmd{{font-size:{S(12)};color:var(--on-surface-variant)}}
 .d-stompbox .stamprow{{padding:0 16px 8px}}.d-stompbox .stamp{{display:inline-block;color:var(--stamp);border-color:var(--stamp)}}
 .d-stompbox .notch{{fill:var(--notch)}}
+/* A4c: every Tone module is full width, so the v4 first-cell right border is gone */
+.d-stompbox .mod{{padding:5px 12px 3px 16px}}.d-stompbox .mod:nth-child(1){{border-right:none;padding-top:13px}}
+.d-stompbox .flow{{margin-bottom:4px}}.d-stompbox .ks{{margin-top:2px}}
+/* A4c: Repeat is a visible state, not a chip that looks like a control */
+.d-stompbox .rpt{{display:inline-flex;align-items:center;gap:6px;font:700 {S(12)}/1 'Archivo';color:var(--on-surface)}}
 /* v5.1 chain stops: five equal cells, stop and label centred, rule from first to last stop; 200 %: two columns with wider gaps */
 .d-stompbox .flow{{position:relative;border-top:none}}.d-stompbox .flow::before{{content:"";position:absolute;top:0;left:10%;right:10%;border-top:1.5px solid var(--on-surface)}}
 .d-stompbox .fb{{align-items:center;text-align:center}}.d-stompbox .fb em{{font-stretch:87%;letter-spacing:.6px}}
@@ -143,7 +174,7 @@ CSS5 = lambda S: f"""
 /* v5.1 Tone transport: pinned under a scrolling control area */
 .d-stompbox .body.tone{{min-height:0;padding-bottom:0}}.fs2 #v5-tone{{height:776px;overflow:hidden}}
 .d-stompbox .tscroll{{flex:1;min-height:0;overflow-y:auto}}.d-stompbox .tscroll .panel{{border-bottom:none}}
-.d-stompbox .tport{{flex:none;border-top:2px solid var(--on-surface);padding:10px 16px 8px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}}
+.d-stompbox .tport{{flex:none;border-top:2px solid var(--on-surface);padding:8px 16px 6px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}}
 .d-stompbox .tprow{{display:flex;align-items:center;gap:14px}}.d-stompbox .fsw.tpb2{{width:56px;height:56px;box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--on-surface);margin-left:5px}}
 .d-stompbox .tpd{{flex:1;min-width:0;padding:8px 0}}.d-stompbox .tpd .tm{{padding:0 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}}
 .d-stompbox .tport .ab{{padding:2px 0 0;min-height:48px}}

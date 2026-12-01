@@ -70,18 +70,18 @@
   "chain_gaps": [
    {
     "a": "Input gain",
-    "b": "Drive",
-    "gap": 16.9
-   },
-   {
-    "a": "Input gain",
-    "b": "Speaker",
-    "gap": 73.4
+    "b": "Low cut",
+    "gap": 9
    },
    {
     "a": "Input gain",
     "b": "EQ",
-    "gap": 157.2
+    "gap": 91.6
+   },
+   {
+    "a": "Input gain",
+    "b": "Drive",
+    "gap": 148.1
    },
    {
     "a": "Input gain",
@@ -89,43 +89,43 @@
     "gap": 208
    },
    {
-    "a": "Drive",
-    "b": "Speaker",
-    "gap": 22.7
-   },
-   {
-    "a": "Drive",
+    "a": "Low cut",
     "b": "EQ",
-    "gap": 106.5
+    "gap": 33.1
    },
    {
-    "a": "Drive",
+    "a": "Low cut",
+    "b": "Drive",
+    "gap": 89.6
+   },
+   {
+    "a": "Low cut",
     "b": "Output guard",
-    "gap": 157.3
+    "gap": 149.5
    },
    {
-    "a": "Speaker",
-    "b": "EQ",
-    "gap": 31.8
-   },
-   {
-    "a": "Speaker",
-    "b": "Output guard",
-    "gap": 82.6
+    "a": "EQ",
+    "b": "Drive",
+    "gap": 40.9
    },
    {
     "a": "EQ",
     "b": "Output guard",
-    "gap": 35.2
+    "gap": 100.8
+   },
+   {
+    "a": "Drive",
+    "b": "Output guard",
+    "gap": 26.1
    }
   ],
   "transport": {
-   "top": 594,
+   "top": 652,
    "bottom": 754,
-   "height": 160,
+   "height": 102,
    "scrollArea": {
-    "client": 566,
-    "content": 566,
+    "client": 624,
+    "content": 624,
     "scrolls": false
    },
    "playSize": [
@@ -135,67 +135,65 @@
    "visibleAtTop": {
     "playPause": true,
     "position": true,
-    "switch": true,
-    "levelMatched": true,
+    "repeat": true,
     "ampSim": true
    },
    "visibleAtEnd": {
     "playPause": true,
     "position": true,
-    "switch": true,
-    "levelMatched": true,
+    "repeat": true,
     "ampSim": true
    }
   },
   "knob_room": [
    {
     "name": "Gain",
-    "above": 247.03125,
-    "below": 528.96875,
+    "above": 222.03125,
+    "below": 553.96875,
     "scrolled": 0,
-    "need_up_dp": 96.0,
-    "need_down_dp": 96.0,
-    "full_sweep_dp": 192.0,
-    "fits": true
-   },
-   {
-    "name": "Drive",
-    "above": 247.03125,
-    "below": 528.96875,
-    "scrolled": 0,
-    "need_up_dp": 112.0,
-    "need_down_dp": 48.0,
-    "full_sweep_dp": 160.0,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Bass",
-    "above": 433.65625,
-    "below": 342.34375,
+    "above": 390.65625,
+    "below": 385.34375,
     "scrolled": 0,
-    "need_up_dp": 96.0,
-    "need_down_dp": 96.0,
-    "full_sweep_dp": 192.0,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Mid",
-    "above": 433.65625,
-    "below": 342.34375,
+    "above": 390.65625,
+    "below": 385.34375,
     "scrolled": 0,
-    "need_up_dp": 88.0,
-    "need_down_dp": 104.0,
-    "full_sweep_dp": 192.0,
+    "need_up_dp": 176.0,
+    "need_down_dp": 208.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Treble",
-    "above": 433.65625,
-    "below": 342.34375,
+    "above": 390.65625,
+    "below": 385.34375,
     "scrolled": 0,
-    "need_up_dp": 104.0,
-    "need_down_dp": 88.0,
-    "full_sweep_dp": 192.0,
+    "need_up_dp": 208.0,
+    "need_down_dp": 176.0,
+    "full_sweep_dp": 384.0,
+    "fits": true
+   },
+   {
+    "name": "Drive",
+    "above": 532.28125,
+    "below": 243.71875,
+    "scrolled": 0,
+    "need_up_dp": 112.0,
+    "need_down_dp": 48.0,
+    "full_sweep_dp": 160.0,
     "fits": true
    }
   ]
@@ -285,17 +283,17 @@
   "chain_gaps": [
    {
     "a": "Input gain",
-    "b": "Drive",
+    "b": "Low cut",
     "gap": 50.6
    },
    {
     "a": "Input gain",
-    "b": "Speaker",
+    "b": "EQ",
     "gap": 10.2
    },
    {
     "a": "Input gain",
-    "b": "EQ",
+    "b": "Drive",
     "gap": 51.6
    },
    {
@@ -304,43 +302,43 @@
     "gap": 44.4
    },
    {
-    "a": "Drive",
-    "b": "Speaker",
-    "gap": 73
+    "a": "Low cut",
+    "b": "EQ",
+    "gap": 142.4
    },
    {
-    "a": "Drive",
-    "b": "EQ",
+    "a": "Low cut",
+    "b": "Drive",
     "gap": 10.2
    },
    {
-    "a": "Drive",
+    "a": "Low cut",
     "b": "Output guard",
     "gap": 97.8
    },
    {
-    "a": "Speaker",
-    "b": "EQ",
-    "gap": 72.3
+    "a": "EQ",
+    "b": "Drive",
+    "gap": 142
    },
    {
-    "a": "Speaker",
+    "a": "EQ",
     "b": "Output guard",
     "gap": 10.2
    },
    {
-    "a": "EQ",
+    "a": "Drive",
     "b": "Output guard",
     "gap": 87.8
    }
   ],
   "transport": {
-   "top": 541.609375,
+   "top": 609,
    "bottom": 754,
-   "height": 212.390625,
+   "height": 145,
    "scrollArea": {
-    "client": 514,
-    "content": 918,
+    "client": 581,
+    "content": 1053,
     "scrolls": true
    },
    "playSize": [
@@ -350,67 +348,65 @@
    "visibleAtTop": {
     "playPause": true,
     "position": true,
-    "switch": true,
-    "levelMatched": true,
+    "repeat": true,
     "ampSim": true
    },
    "visibleAtEnd": {
     "playPause": true,
     "position": true,
-    "switch": true,
-    "levelMatched": true,
+    "repeat": true,
     "ampSim": true
    }
   },
   "knob_room": [
    {
     "name": "Gain",
-    "above": 427.90625,
-    "below": 348.09375,
+    "above": 393.71875,
+    "below": 382.28125,
     "scrolled": 0,
-    "need_up_dp": 96.0,
-    "need_down_dp": 96.0,
-    "full_sweep_dp": 192.0,
-    "fits": true
-   },
-   {
-    "name": "Drive",
-    "above": 451.09375,
-    "below": 324.90625,
-    "scrolled": 8,
-    "need_up_dp": 112.0,
-    "need_down_dp": 48.0,
-    "full_sweep_dp": 160.0,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Bass",
-    "above": 450.765625,
-    "below": 325.234375,
-    "scrolled": 290,
-    "need_up_dp": 96.0,
-    "need_down_dp": 96.0,
-    "full_sweep_dp": 192.0,
+    "above": 518.390625,
+    "below": 257.609375,
+    "scrolled": 139,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Mid",
-    "above": 450.765625,
-    "below": 325.234375,
-    "scrolled": 290,
-    "need_up_dp": 88.0,
-    "need_down_dp": 104.0,
-    "full_sweep_dp": 192.0,
+    "above": 518.390625,
+    "below": 257.609375,
+    "scrolled": 139,
+    "need_up_dp": 176.0,
+    "need_down_dp": 208.0,
+    "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Treble",
-    "above": 450.765625,
-    "below": 325.234375,
-    "scrolled": 290,
-    "need_up_dp": 104.0,
-    "need_down_dp": 88.0,
-    "full_sweep_dp": 192.0,
+    "above": 518.390625,
+    "below": 257.609375,
+    "scrolled": 139,
+    "need_up_dp": 208.0,
+    "need_down_dp": 176.0,
+    "full_sweep_dp": 384.0,
+    "fits": true
+   },
+   {
+    "name": "Drive",
+    "above": 519.0625,
+    "below": 256.9375,
+    "scrolled": 369,
+    "need_up_dp": 112.0,
+    "need_down_dp": 48.0,
+    "full_sweep_dp": 160.0,
     "fits": true
    }
   ]
