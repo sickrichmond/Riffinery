@@ -217,3 +217,8 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Correction from the team, accepted: the A4c jump report was not clean for every change. EQ mid +1 → −6 had a small extra step (0.632 against 0.602 held). A4d smoothing stays parked until someone actually hears a click (wired headphones, big mid move on a sustained chord).
 - Next: **A5 Step 1** (`tasks/TASK_A5.md`): Audio ML designs the A/B loudness-match method in Python, with goldens. Everyone else is idle.
 - 18:57: Riccardo tested A4c on his phone and said it "sounded good". Still open, though not blocking A5 Step 1: the Dropouts count and whether a big mid move on a ringing chord clicked on wired headphones.
+
+## 2026-12-01 19:15 CET: A5 Step 1 accepted (5a65140), Step 2 go
+- BS.1770 loudness match in Python plus goldens. PM clean-clone run: 190 passed, 1 skipped (the take-based golden check runs only where the local take exists). A/B never boosts; toned is turned down about 10–13 dB to match the dry.
+- Next: **A5 Step 2**, the Design Lead's Sound frame (A/B switch, chain summary without Speaker, Export WAV states). design/ only. Then Step 3: Android Lead, A/B in the live player plus the Kotlin port of the loudness match. Then Step 4: export.
+- Still open: the Dropouts count from Riccardo's phone and the click check; nobody has listened to the A5 matched pair yet.
