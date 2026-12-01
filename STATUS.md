@@ -137,3 +137,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 ## 2026-12-01 13:55 — Riccardo approved V5B ("Looks good to me, let's go on")
 - Next task: **A4a** (`tasks/TASK_A4a.md`), the Python reference DSP chain plus golden vectors, owned by the Audio ML Engineer. Everyone else stays idle; this is a checkpoint for Riccardo after it lands.
 - Queued after A4a, in order: A4b, the Kotlin port of the chain against the golden vectors (Android Lead); A5. The font-scale reset fix and A3 come after that, and the plan's iOS→Android doc edit is also pending.
+
+## 2026-12-01 14:25 — A4a (0c90c37) reviewed by PM: one fix required
+- Reproduced from a clean clone with the README commands: 162 passed. My own FFT check matches the aliasing numbers (−14.43 dBc without oversampling, −79.89 dBc at 8×). Impulse at sample 12345 stays at 12345 for drive 10 and for hpf 80 + drive 4, with length unchanged. Licences are recorded.
+- Shelf reading accepted (flat part).
+- Required fix: the fixed −3 dB after the drive makes loudness jump. On a −20 dBFS sine: drive 0 = 0 dB, 0.01 = −3.0, 0.1 = −2.75, 1.0 = +6.4. Make the level continuous in drive with no dip near 0 (S(0) = 0 dB), regenerate the goldens, and add a monotonic small-signal level test.
+- Report: % of samples at the guard for the strum clip at drive 10 and with the `extremes` set (known limitation, decision later).
