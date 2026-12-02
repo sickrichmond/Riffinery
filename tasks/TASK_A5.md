@@ -72,3 +72,16 @@ Code, the production recipe, sharing to other apps, presets, cab or FX, a dark t
   The full Step 2b brief follows Step 2's review.
 - Renumbered: Step 3 is Android A/B plus the Kotlin port of Steps 1 and 2b. Step 4 is export.
 - Nobody calls the pair "matched" by ear until a human has listened to it.
+
+## 2026-12-02 01:40: Step 2 review (a9f5351): two fixes required, then accepted
+Checked: only design/ changed; 0 of 422 text nodes below their contrast threshold; no "Speaker"; the tag rule is implemented; export progress is real with no time estimate. Good work.
+Required fixes:
+1. **The level note must use the real number.** "Turned down about 10 dB" is wrong for some settings: the goldens run from −9.7 to −13.1 dB, and for `tone` the *Original* is turned down 3.1 dB. Make the copy a template: "To match them, Toned is turned down {n} dB…" or "…Original is turned down {n} dB…", with n rounded to 1 dB. When no gain is needed, the note isn't shown. Add a frame for the Original-turned-down case.
+2. **Silent take state** (Step 1 status `silent`): the tag stays unlit with "Level can't be measured", plus one plain line saying the take is too quiet to compare fairly. A/B still works. Add a frame and the TalkBack string.
+Decisions on the open calls:
+1. Yes, the tag trigger is the settled measurement; Step 2b may move only the trigger.
+2. Music/Riffinery, yes. The repeat-export name is whatever MediaStore actually gives, and the done frame shows the real name. Step 4 note: minSdk 26 means API 26–28 would need a storage permission for a public folder, and the rule is no new permissions, so Step 4 decides how to handle that.
+3. Keep "amp-sim-preview" in the file name; it's honest.
+4. Playback pauses during export, and Back cancels it, landing on the Cancelled frame.
+5. No dry WAV and no Share for now.
+6. Covered by fix 2.
