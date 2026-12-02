@@ -36,7 +36,7 @@ TPORT = r"""(id)=>{const s=document.getElementById(id),R=s.getBoundingClientRect
   playSize:[parts.playPause.offsetWidth,parts.playPause.offsetHeight],visibleAtTop:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]))};
  if(sc){sc.scrollTop=sc.scrollHeight;res.visibleAtEnd=Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]));sc.scrollTop=0}return res}"""
 GHOST = r"""(id)=>[...document.getElementById(id).querySelectorAll('.seg .g')].map(g=>({t:g.textContent,hidden:!!g.closest('[aria-hidden=true]'),fg:getComputedStyle(g).color}))"""
-SCR = ["record-ready", "record", "review", "sound", "tone", "record-clipped"]
+SCR = ["record-ready", "record", "review", "sound", "sound-matching", "sound-original", "sound-export-run", "sound-export-done", "sound-export-cancel", "sound-export-full", "tone", "record-clipped"]
 def hx(c): v = [int(float(x)) for x in re.findall(r"[\d.]+", c)[:3]]; return "#%02X%02X%02X" % tuple(v)
 def platform_fonts(pg):
     """Every element under .wrap -> the platform fonts Chrome actually used to draw its text (CDP), summed by family."""
@@ -64,6 +64,8 @@ def main():
             for s in SCR:
                 sid = f"v5-{s}"; r = pg.evaluate(CHECK, sid); r["fonts"] = fontproof[f]["loaded"]; sfx = "" if sc == 1 else "-fs200"
                 r["chain_gaps"] = pg.evaluate(CHAIN, sid) if s == "tone" else []
+                if s.startswith("sound"): r["scroll"] = pg.evaluate("(id)=>{const sc=document.querySelector('#'+id+' .tscroll');return sc?{client:sc.clientHeight,content:sc.scrollHeight,scrolls:sc.scrollHeight>sc.clientHeight+1}:null}", sid)
+                r["speaker_text"] = pg.evaluate("(id)=>/speaker/i.test(document.getElementById(id).innerText)", sid)
                 if s == "tone":
                     r["transport"] = pg.evaluate(TPORT, sid)
                     r["knob_room"] = []
@@ -77,6 +79,13 @@ def main():
                     pg.evaluate("document.querySelector('#v5-tone .tscroll').scrollTop=1e5")
                     pg.locator(f"#{sid}").screenshot(path=str(V / "mockups-v5-tone-fs200-scrolled.png")); rep[sid + sfx + "-scrolled"] = {**pg.evaluate(CHECK, sid), "chain_gaps": []}
                     pg.evaluate("document.querySelector('#v5-tone .tscroll').scrollTop=0")
+                if s.startswith("sound") and sc == 2 and r["scroll"] and r["scroll"]["scrolls"]:
+                    pg.evaluate(f"document.querySelector('#{sid} .tscroll').scrollTop=1e5")
+                    pg.locator(f"#{sid}").screenshot(path=str(V / f"mockups-v5-{s}-fs200-scrolled.png")); rep[sid + sfx + "-scrolled"] = {**pg.evaluate(CHECK, sid), "chain_gaps": []}
+                    if s in ("sound", "sound-matching"):
+                        pg.evaluate(f"(()=>{{const sc=document.querySelector('#{sid} .tscroll'),c=sc.querySelector('.chain');sc.scrollTop=c.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-16}})()")
+                        pg.locator(f"#{sid}").screenshot(path=str(V / f"mockups-v5-{s}-fs200-scrolled-chain.png")); rep[sid + sfx + "-scrolled-chain"] = {**pg.evaluate(CHECK, sid), "chain_gaps": []}
+                    pg.evaluate(f"document.querySelector('#{sid} .tscroll').scrollTop=0")
                 for g in pg.evaluate(GHOST, sid): ghosts.append((s, sc, g["t"], hx(g["fg"]), g["hidden"]))
                 for t in pg.evaluate(TXT, sid):
                     fg, bg = hx(t["fg"]), hx(t["bg"]); cr = ratio(fg, bg)
@@ -89,11 +98,11 @@ def main():
     fails = [r for r in rows if r[5] < r[6]]; wv = [r for r in rows if r[7]]
     uniq = {}
     for r in rows: uniq.setdefault((r[3], r[4]), r)
-    lm = [r for r in rows if r[2].startswith("Level-matched")]
+    lm = [r for r in rows if r[2].startswith("Level-matched") or r[2].startswith("Matching level")]
     gh_pairs = sorted({(g[3], P5.SCHEME["display"].upper()) for g in ghosts})
     md = ["# v5.1 rendered contrast audit (src/render_mockups_v5.py)", "",
-          f"Text nodes checked: {len(rows)} (6 frames × 1x/200 %: Record ready, Record clean, Review, Sound, Tone, Record clipped). Distinct fg/bg pairs: {len(uniq)}. Failing among checked text: {len(fails)}. Text in teal/tangerine/meter colours: {len(wv)}.",
-          f"\"Level-matched\" label: {', '.join(f'{r[3]} on {r[4]} = {r[5]}:1 ({'1x' if r[1]==1 else '200 %'}, {r[0]})' for r in lm) or 'NOT FOUND'}.", "",
+          f"Text nodes checked: {len(rows)} ({len(SCR)} frames × 1x/200 %: " + ", ".join(SCR) + f"). Distinct fg/bg pairs: {len(uniq)}. Failing among checked text: {len(fails)}. Text in teal/tangerine/meter colours: {len(wv)}.",
+          f"Level tag (Level-matched / Matching level…): {', '.join(f'{r[3]} on {r[4]} = {r[5]}:1 ({'1x' if r[1]==1 else '200 %'}, {r[0]})' for r in lm) or 'NOT FOUND'}.", "",
           "## Exception: decorative ghost segments (not counted above)", "",
           f"The unlit \"8\" segments behind every DSEG7 readout are drawn in {', '.join(f'{a} on {b} = {ratio(a, b):.2f}:1' for a, b in gh_pairs)}. "
           f"That is **below 3:1 on purpose**: they imitate unlit LCD segments and carry no information. {len(ghosts)} instances in the renders, "
@@ -110,6 +119,10 @@ def main():
             m = min(r["chain_gaps"], key=lambda x: x["gap"]); print("   chain min label gap", m); bad_gap |= m["gap"] < MIN_LABEL_GAP
         if r.get("transport"): print("   transport", json.dumps(r["transport"]))
         for kr in r.get("knob_room", []): print("   knob", kr["name"], "up", kr["need_up_dp"], "/", round(kr["above"]), "down", kr["need_down_dp"], "/", round(kr["below"]), "fits" if kr["fits"] else "NO ROOM")
+        if k.startswith("v5-sound"): print("   scroll", k, json.dumps(r.get("scroll")))
+    spk = [k for k, r in rep.items() if r.get("speaker_text")]
+    for k in spk: print("SPEAKER TEXT in", k)
+    if spk: sys.exit("FAIL: speaker text found in " + ", ".join(spk))
     lo = min(uniq.values(), key=lambda r: r[5])
     print("nodes", len(rows), "fails", len(fails), "wave-text", len(wv), "lowest", lo, "LM", [(r[3], r[4], r[5]) for r in lm])
     print("ghosts", len(ghosts), gh_pairs, "all hidden", all(g[4] for g in ghosts))

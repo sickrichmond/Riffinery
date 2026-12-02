@@ -6,6 +6,7 @@ import pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_mockups_v4 as B
 import palette_v5 as P5
+import sound_v5
 D = pathlib.Path(__file__).resolve().parent.parent; OUT = D / "v5"
 # Confirmed A4c knob ranges: gain +-12 dB, EQ +-12 dB per band, all in 0.5 steps
 B.PARAMS.update({"Gain": (-12, 12, 0.5, 0, " dB"), "Bass": (-12, 12, 0.5, 0, " dB"), "Mid": (-12, 12, 0.5, 1, " dB"), "Treble": (-12, 12, 0.5, 0, " dB")})
@@ -87,21 +88,6 @@ def review():
  <p class="nxt">Next: an <b>amp-style preset</b> (input gain, low cut, EQ, drive, output guard). You can tweak it after.</p>
  <div class="foot2"><button class="tb">Re-record</button><button class="blk pri" aria-label="Apply tone" aria-description="Opens the Tone screen to shape this take.">Apply tone{B.ic("chain", 22)}</button></div>
 </div>{B.gesture()}'''
-def sound():
-    h = B.st_sound()
-    # review fix: no value-only mini knobs; the preset block (label, name, summary, chevron) is one 48 dp button that opens Tone
-    i0 = h.index('<span class="minis">'); h = h[:i0] + h[h.index("</span></div>", i0) + 7:]
-    assert "minis" not in h and "knob" not in h
-    a = '<div class="tp"><span class="caps">Tone</span>'
-    assert a in h
-    h = h.replace(a, '<button class="tpb" aria-label="Edit tone" aria-describedby="tone-sum"><span class="tp"><span class="caps">Edit tone</span>', 1)   # span: a button may only hold phrasing content
-    h = h.replace(f'<span class="sub">{B.COPY["sub"]}</span>', f'<span class="sub" id="tone-sum">{B.COPY["sub"]}</span>', 1)
-    j = h.index('</div>', h.index('id="tone-sum"')); h = h[:j] + "</span>" + h[j + 6:]; j += 7   # end of .tp
-    k = h.index('</svg>', j) + 6                                  # end of chevron icon
-    h = h[:k] + "</button>" + h[k:]
-    a = '<span class="abl on">'
-    i = h.index("</div>", h.index(a))
-    return h[:i + 6] + '\n <div class="lm"><span class="lmt">Level-matched</span></div>' + h[i + 6:]
 def transport():
     return f'''<div class="tport" role="group" aria-label="Listen">
   <div class="tprow"><button class="fsw tpb2 on" aria-label="Pause">{B.ic("pause", 24)}</button>
@@ -132,7 +118,7 @@ def tone():
   <div class="mod w">{hdr("Low cut", "trims phone-mic rumble", "lock")}</div>
   <div class="mod w">{hdr("EQ", "", "sw")}<div class="ks">{kb("Bass")}{kb("Mid")}{kb("Treble")}</div></div>
   <div class="mod w">{hdr("Drive", "how hard the amp is pushed", "sw")}<div class="ks">{kb("Drive")}</div></div>
-  <div class="mod w">{hdr("Output guard", "stops the export from clipping", "lock")}</div>
+  <div class="mod w">{hdr("Output guard", "stops the sound from clipping", "lock")}</div>
  </div>
  </div>
  {transport()}
@@ -144,13 +130,21 @@ def tone():
     assert "Original" not in h and "Toned" not in h
     assert 'role="status"' in h and "Repeat" in h and "AMP-SIM PREVIEW" in h
     assert "trims phone-mic rumble" in h
+    assert "stops the sound from clipping" in h and "stops the export" not in h
     assert "Always on" in h
     return h
 _r, _c = TS["record"], TC["record"]
+SND = sound_v5.build(B, TS, B.ic)
 SCREENS = [("record-ready", record_ready, " · ready · timer 0:00, meter idle, tune-up hint visible, Record footswitch"),
            ("record", record, f" · clean · strum (alomsound) at {_r['timer']}: 20 ms buffer {_r['buffer_span_s'][0]:.2f}–{_r['buffer_span_s'][1]:.2f} s, peak {_r['meter_dbfs']:.2f} dBFS; hint hidden".replace("-", "−")),
            ("review", review, f" · strum, 0 clips: no warning card · at {B.mss(B.POS_REV * B.DUR)} of {B.mss(B.DUR)} · Apply tone enabled, opens Tone"),
-           ("sound", sound, f" · at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · Toned waveform illustrative until A4 DSP exists (same take) · Drive 3 is a placeholder default until the A4 brief"),
+           ("sound", SND["sound"], f" · A5 step 2 · Toned playing, level-matched tag lit · at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · Toned waveform illustrative until the app renders it"),
+           ("sound-matching", SND["matching"], " · tag unlit, reads Matching level… after a tone change; no countdown, no spinner"),
+           ("sound-original", SND["original"], " · Original playing, level-matched tag lit"),
+           ("sound-export-run", SND["run"], " · Export WAV running: progress from rendered samples, Cancel"),
+           ("sound-export-done", SND["done"], " · Export done"),
+           ("sound-export-cancel", SND["cancel"], " · Export cancelled"),
+           ("sound-export-full", SND["full"], " · Export failed: storage full"),
            ("tone", tone, f" · transport pinned, at {B.mss(B.POS_SND * B.DUR)} of {B.mss(B.DUR)} · A4c chain: Input gain → Low cut → EQ → Drive → Output guard; Repeat on"),
            ("record-clipped", record_clipped, f" · clipped · from app capture (emulator) · Easy Soup (Evandro.Meneses) at {_c['timer']}: 20 ms buffer {_c['buffer_span_s'][0]:.2f}–{_c['buffer_span_s'][1]:.2f} s, peak {_c['meter_dbfs']:.2f} dBFS; first clip {TC['first_clip_s']:.3f} s; 4 dp record-red rim, filled record-red clip badge, live meter (no latched solid zone)".replace("-", "−"))]
 
@@ -187,6 +181,7 @@ CSS5 = lambda S: f"""
 .d-stompbox .disp.latched{{box-shadow:0 0 0 4px var(--record);margin:4px}}
 .d-stompbox .latch{{border:0;background:var(--record);color:var(--on-record);padding:0 12px}}
 .d-stompbox .ladder i.h.on{{background:repeating-linear-gradient(-45deg,var(--meter-hot) 0 5px,var(--meter-track) 5px 6px)}}
+{sound_v5.CSS(S)}
 """
 
 def build(scale):
