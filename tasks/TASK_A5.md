@@ -85,3 +85,5 @@ Decisions on the open calls:
 4. Playback pauses during export, and Back cancels it, landing on the Cancelled frame.
 5. No dry WAV and no Share for now.
 6. Covered by fix 2.
+3. (01:45) **File name:** `take-<n>_amp-sim-preview_d<drive>_<HHMM>.wav`. The MediaStore suffix is only for an exact clash, and the done frame shows the real name. This replaces the "(2)" call.
+**Before the full-level copy is final:** the Audio ML Engineer reports the guard's gain reduction (max and the % of samples above the guard threshold) at drive 10 and at the starter setting on the alomsound take, with the command used. This is a measurement only, no code change. If the reduction is material, the export note says the file can sound a little more compressed than the matched A/B.
