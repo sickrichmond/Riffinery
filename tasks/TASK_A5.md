@@ -87,3 +87,23 @@ Decisions on the open calls:
 6. Covered by fix 2.
 3. (01:45) **File name:** `take-<n>_amp-sim-preview_d<drive>_<HHMM>.wav`. The MediaStore suffix is only for an exact clash, and the done frame shows the real name. This replaces the "(2)" call.
 **Before the full-level copy is final:** the Audio ML Engineer reports the guard's gain reduction (max and the % of samples above the guard threshold) at drive 10 and at the starter setting on the alomsound take, with the command used. This is a measurement only, no code change. If the reduction is material, the export note says the file can sound a little more compressed than the matched A/B.
+
+## 2026-12-02 01:55: Step 2 ACCEPTED (a9f5351 + 99212ae)
+The fixes are verified: the level-note template, the original-down and silent frames, and the file-name pattern. Only design/ changed. 0 of 540 text nodes below their contrast threshold.
+Guard numbers (Audio ML, measured on their computer, not committed): drive_max gives at most 1.03 dB on 0.0011% of samples, 0.000 LU; the starter setting is 0 dB. A/B and export are the same signal (the match gain is applied after the guard), so no compression copy is needed.
+Carried to Step 4: the done frame says "mono", so Step 4 confirms the export channel count against the real take, and the copy follows the file.
+Open issue (not in A5): `hot_clean` (+12 dB input gain, no drive) hard-clips 16% of samples by up to 13 dB through the guard (−2.1 LU). Nobody has listened to it yet. It goes to the cab/drive work after A5 (input gain range or a soft guard).
+
+## Step 2b brief: running level match (Audio ML, Python only)
+Goal: the A/B match follows knob changes within about 1 s, so there is no ~3 s pumping after a drive change, and it stays still on a held setting.
+Do:
+- `src/riffinery/loudness.py` (or a new `running_match.py`): a block-wise running gain from the ratio of K-weighted dry power to toned power, smoothed over about 1 s (time constants stated). Clamp ±24 dB, never boost (the same rule as Step 1). Once the knobs have been still for long enough for an integrated measurement, glide to the Step 1 integrated gain. Apply the subnormal flush rule from A4c.
+- Tag rule unchanged: it lights only when the integrated measurement is applied. State the exact trigger in the doc.
+Tests and evidence (a clean-clone pytest count, plus a reproducible script):
+1. Drive 0→10 and 10→0 step changes on the alomsound take and on the same take 12 dB quieter. Report the time for the running gain to come within 1 dB of the final integrated gain (target ≤1.5 s) and the largest overshoot (target ≤2 dB).
+2. Pumping: starter setting held for 30 s; the peak-to-peak gain after the first 2 s (target ≤0.5 dB).
+3. Silence then signal, and the silent-take status: no NaN, no boost, and the tag never lights.
+4. Goldens JSON (per-block gains for fixed inputs) for the Kotlin port in Step 3.
+5. Cost per sample: ops per sample and Python time per minute of audio.
+6. One listening WAV: a drive sweep with the running match applied, in /workspace/riffinery-shots/a5/step2b/.
+Not in scope: Kotlin/Android, UI, cab, any change to the chain itself. Report with the plan template, then STOP.
