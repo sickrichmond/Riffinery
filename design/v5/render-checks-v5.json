@@ -104,6 +104,46 @@
   },
   "speaker_text": false
  },
+ "v5-sound-original-down": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "chain_gaps": [],
+  "scroll": {
+   "client": 663,
+   "content": 663,
+   "scrolls": false
+  },
+  "speaker_text": false
+ },
+ "v5-sound-silent": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "chain_gaps": [],
+  "scroll": {
+   "client": 663,
+   "content": 663,
+   "scrolls": false
+  },
+  "speaker_text": false
+ },
  "v5-sound-export-run": {
   "overflowX": [],
   "overlap": [],
@@ -443,7 +483,7 @@
   "chain_gaps": [],
   "scroll": {
    "client": 609,
-   "content": 1271,
+   "content": 1239,
    "scrolls": true
   },
   "speaker_text": false
@@ -489,6 +529,96 @@
   "speaker_text": false
  },
  "v5-sound-original-fs200-scrolled": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-sound-original-fs200-scrolled-chain": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-sound-original-down-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "chain_gaps": [],
+  "scroll": {
+   "client": 609,
+   "content": 1272,
+   "scrolls": true
+  },
+  "speaker_text": false
+ },
+ "v5-sound-original-down-fs200-scrolled": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-sound-original-down-fs200-scrolled-chain": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-sound-silent-fs200": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "fonts": [
+   "Archivo",
+   "DSEG7"
+  ],
+  "chain_gaps": [],
+  "scroll": {
+   "client": 609,
+   "content": 1138,
+   "scrolls": true
+  },
+  "speaker_text": false
+ },
+ "v5-sound-silent-fs200-scrolled": {
+  "overflowX": [],
+  "overlap": [],
+  "clipped": [],
+  "small": [],
+  "h": 776,
+  "sh": 776,
+  "overflowY": false,
+  "chain_gaps": []
+ },
+ "v5-sound-silent-fs200-scrolled-chain": {
   "overflowX": [],
   "overlap": [],
   "clipped": [],

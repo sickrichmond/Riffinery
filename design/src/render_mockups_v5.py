@@ -36,7 +36,7 @@ TPORT = r"""(id)=>{const s=document.getElementById(id),R=s.getBoundingClientRect
   playSize:[parts.playPause.offsetWidth,parts.playPause.offsetHeight],visibleAtTop:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]))};
  if(sc){sc.scrollTop=sc.scrollHeight;res.visibleAtEnd=Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,vis(v)]));sc.scrollTop=0}return res}"""
 GHOST = r"""(id)=>[...document.getElementById(id).querySelectorAll('.seg .g')].map(g=>({t:g.textContent,hidden:!!g.closest('[aria-hidden=true]'),fg:getComputedStyle(g).color}))"""
-SCR = ["record-ready", "record", "review", "sound", "sound-matching", "sound-original", "sound-export-run", "sound-export-done", "sound-export-cancel", "sound-export-full", "tone", "record-clipped"]
+SCR = ["record-ready", "record", "review", "sound", "sound-matching", "sound-original", "sound-original-down", "sound-silent", "sound-export-run", "sound-export-done", "sound-export-cancel", "sound-export-full", "tone", "record-clipped"]
 def hx(c): v = [int(float(x)) for x in re.findall(r"[\d.]+", c)[:3]]; return "#%02X%02X%02X" % tuple(v)
 def platform_fonts(pg):
     """Every element under .wrap -> the platform fonts Chrome actually used to draw its text (CDP), summed by family."""
@@ -82,7 +82,7 @@ def main():
                 if s.startswith("sound") and sc == 2 and r["scroll"] and r["scroll"]["scrolls"]:
                     pg.evaluate(f"document.querySelector('#{sid} .tscroll').scrollTop=1e5")
                     pg.locator(f"#{sid}").screenshot(path=str(V / f"mockups-v5-{s}-fs200-scrolled.png")); rep[sid + sfx + "-scrolled"] = {**pg.evaluate(CHECK, sid), "chain_gaps": []}
-                    if s in ("sound", "sound-matching"):
+                    if s in ("sound", "sound-matching", "sound-original", "sound-original-down", "sound-silent"):
                         pg.evaluate(f"(()=>{{const sc=document.querySelector('#{sid} .tscroll'),c=sc.querySelector('.chain');sc.scrollTop=c.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-16}})()")
                         pg.locator(f"#{sid}").screenshot(path=str(V / f"mockups-v5-{s}-fs200-scrolled-chain.png")); rep[sid + sfx + "-scrolled-chain"] = {**pg.evaluate(CHECK, sid), "chain_gaps": []}
                     pg.evaluate(f"document.querySelector('#{sid} .tscroll').scrollTop=0")
@@ -98,11 +98,11 @@ def main():
     fails = [r for r in rows if r[5] < r[6]]; wv = [r for r in rows if r[7]]
     uniq = {}
     for r in rows: uniq.setdefault((r[3], r[4]), r)
-    lm = [r for r in rows if r[2].startswith("Level-matched") or r[2].startswith("Matching level")]
+    lm = [r for r in rows if r[2].startswith("Level-matched") or r[2].startswith("Matching level") or r[2].startswith("Level can't")]
     gh_pairs = sorted({(g[3], P5.SCHEME["display"].upper()) for g in ghosts})
     md = ["# v5.1 rendered contrast audit (src/render_mockups_v5.py)", "",
           f"Text nodes checked: {len(rows)} ({len(SCR)} frames × 1x/200 %: " + ", ".join(SCR) + f"). Distinct fg/bg pairs: {len(uniq)}. Failing among checked text: {len(fails)}. Text in teal/tangerine/meter colours: {len(wv)}.",
-          f"Level tag (Level-matched / Matching level…): {', '.join(f'{r[3]} on {r[4]} = {r[5]}:1 ({'1x' if r[1]==1 else '200 %'}, {r[0]})' for r in lm) or 'NOT FOUND'}.", "",
+          f"Level tag (Level-matched / Matching level… / Level can't be measured): {', '.join(f'{r[3]} on {r[4]} = {r[5]}:1 ({'1x' if r[1]==1 else '200 %'}, {r[0]})' for r in lm) or 'NOT FOUND'}.", "",
           "## Exception: decorative ghost segments (not counted above)", "",
           f"The unlit \"8\" segments behind every DSEG7 readout are drawn in {', '.join(f'{a} on {b} = {ratio(a, b):.2f}:1' for a, b in gh_pairs)}. "
           f"That is **below 3:1 on purpose**: they imitate unlit LCD segments and carry no information. {len(ghosts)} instances in the renders, "
