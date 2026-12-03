@@ -236,3 +236,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-12-03 08:40: 2b fix 2 (58192a3) accepted: clean clone 202 passed/1 skipped reproduced. Lock at 4.9 s held starter, 1.21 dB under whole-take match (known limitation). Fix 1 (lead sweep) BLOCKED: no licensed lead-line take; asked Riccardo for a ~10 s phone lead take (held note, bend+vibrato, palm mutes, hard/soft pick). Step 2b closes when sweep is listened to.
 
 - 2026-12-03 15:57: Riccardo on the lead sweep (AcousticTwang 108-118 s): drive 4 already "crazy distorted". Drive character confirmed as the problem. Proposed next step: Python-only tone fix (gentler drive curve, plus a basic licensed cab IR stage), judged by re-sweeping the same phrase; A5 Steps 3-4 held. Awaiting his OK.
+
+- 2026-12-03 15:58: Riccardo approved tone fix first. A5 Step 2b closed (accepted). A5 Steps 3-4 on hold. New step T1 (Audio ML, Python only): gentler drive curve + basic cab stage after drive; evidence = same-phrase re-sweep + old/new drive-4 A/B. Stop for Riccardo listening.
