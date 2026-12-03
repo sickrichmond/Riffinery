@@ -232,3 +232,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-12-03 08:30: A5 Step 2b (8307fcd) reviewed. Clean clone 200 passed/1 skipped reproduced; scope Python/docs/tests only. Steps pass (0.44-1.15 s, overshoot <=0.63 dB). MISS: held wobble 2.08 dB p-p 2-30 s (0.29 dB 10-30 s), drive-compression drift; not waived. Sweep segments drive 6/8 end ~0.6-1 dB off dry. Waiting on Riccardo: listen to sweep (distortion verdict decides cab-earlier) and the drift. Step 3 not started.
 
 - 2026-12-03 08:33: Riccardo: drive 4 also too distorted (heard on flawed sweep). Points to drive character -> cab stage moves to right after A5 (per his OK); confirm with same-phrase sweep. 2b fixes assigned: same-phrase sweep + lock-when-stable tag rule.
+
+- 2026-12-03 08:40: 2b fix 2 (58192a3) accepted: clean clone 202 passed/1 skipped reproduced. Lock at 4.9 s held starter, 1.21 dB under whole-take match (known limitation). Fix 1 (lead sweep) BLOCKED: no licensed lead-line take; asked Riccardo for a ~10 s phone lead take (held note, bend+vibrato, palm mutes, hard/soft pick). Step 2b closes when sweep is listened to.
