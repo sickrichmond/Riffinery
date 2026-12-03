@@ -228,3 +228,5 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-12-02 14:40: History purged of 64 third-party reference images (Riccardo approved). Every commit hash changed; the old-to-new map is in .git/filter-repo/commit-map, and the pre-purge backup is /workspace/riffinery-backup-prepurge-20261202-1433. Pushed master (11520e2) to https://github.com/sickrichmond/Riffinery, then logged out of GitHub on the box. The repo is publicly readable.
 
 - 2026-12-03 08:20: Riccardo approved moving the cab stage earlier if the drive sweep (0-10, level-matched) shows the drive character itself, not just the max setting, is too distorted. Step 2b stalled 23:37 (aborted command), resumed 08:2x.
+
+- 2026-12-03 08:30: A5 Step 2b (8307fcd) reviewed. Clean clone 200 passed/1 skipped reproduced; scope Python/docs/tests only. Steps pass (0.44-1.15 s, overshoot <=0.63 dB). MISS: held wobble 2.08 dB p-p 2-30 s (0.29 dB 10-30 s), drive-compression drift; not waived. Sweep segments drive 6/8 end ~0.6-1 dB off dry. Waiting on Riccardo: listen to sweep (distortion verdict decides cab-earlier) and the drift. Step 3 not started.
