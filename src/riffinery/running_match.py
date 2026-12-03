@@ -13,7 +13,7 @@ match gain (dB to apply to toned so it is as loud as dry):
   above -70 LKFS) has been collected since the last change, the target
   is the Step 1 gated integrated match (400 ms blocks built from four 100 ms sub-blocks, -70 LKFS
   absolute and -10 LU relative gates) over everything since the change. With no change at all this
-  equals ``loudness.match_gain_db`` on the same audio.
+  equals ``loudness.match_gain_db`` on the same audio until it locks.
 * ``hold``: no measurable block since the change; the previous target is kept.
 * ``silent``: nothing measurable yet at all; target 0 dB.
 
@@ -21,8 +21,10 @@ The target is clamped to +/- CLAMP_DB and split with the Step 1 never-boost rule
 (dry = min(0, -g), toned = min(0, g)). Each side's applied gain glides linearly in dB to its new
 target over RAMP_S (100 ms), i.e. during the sub-block after the one that was measured.
 
-Tag rule (Step 2): ``tag`` is lit for a sub-block when the target used for it and for the one
-before it were both integrated, i.e. once the glide onto a measured integrated gain has finished.
+Lock and tag rule (Step 2b fix): once the last LOCK_WINDOW_S (2 s) of measured targets since the
+change (running or integrated sub-blocks only) span at most LOCK_P2P_DB (0.5 dB) peak to peak, the
+target locks at that value (mode ``locked``) and stays fixed until ``notify_change()``. ``tag`` is lit
+exactly on locked sub-blocks, starting with the one where the lock happens.
 
 ``notify_change()`` is called when any chain parameter changes; it discards the partial
 sub-block, restarts sub-block alignment at that sample and clears the since-change history.
@@ -46,6 +48,8 @@ TAU_S = 1.0
 SETTLE_S = 3.0
 RAMP_S = 0.1
 SMOOTH_S = 0.3  # one-pole smoothing of the running-mode target
+LOCK_WINDOW_S = 2.0  # stability window for the lock
+LOCK_P2P_DB = 0.5  # max peak-to-peak of the target over the window to lock
 SUBS_PER_BLOCK = 4  # 400 ms gating block = 4 x 100 ms sub-blocks
 MAX_SUBS = 3000  # since-change history kept for the integrated measurement (300 s)
 TINY = 1e-60
@@ -76,6 +80,7 @@ class RunningMatch:
         self.alpha = 1.0 - math.exp(-HOP_S / tau_s)
         self.beta = 1.0 - math.exp(-HOP_S / smooth_s) if smooth_s > 0 else 1.0
         self.settle_subs = int(round(settle_s / HOP_S))
+        self.lock_subs = int(round(LOCK_WINDOW_S / HOP_S))
         self.ramp = max(1, int(round(ramp_s * fs)))
         self.sos = k_weighting_sos(fs)
         self.zd = np.zeros((self.sos.shape[0], 2, channels))
@@ -83,7 +88,6 @@ class RunningMatch:
         self.pos = 0
         self.target_db = 0.0
         self.mode = "silent"
-        self.prev_integrated = False
         self.ever_measured = False
         self.cur = np.zeros(2)  # applied dB: [dry, toned]
         self.step = np.zeros(2)  # dB per sample during the glide
@@ -98,10 +102,11 @@ class RunningMatch:
         self.pt: list[float] = []
         self.sd = self.st = 0.0
         self.n_gated = 0
+        self.hist: list[float] = []  # measured targets since the change (running/integrated only)
+        self.locked = False
 
     def notify_change(self) -> None:
         self._reset_since_change()
-        self.prev_integrated = False
 
     def _gains(self, m: int) -> np.ndarray:
         """Applied dB for the next m samples, shape (m, 2), advancing the glide."""
@@ -163,6 +168,9 @@ class RunningMatch:
             w = max(1.0 / self.n_gated, self.alpha)
             self.sd += w * (pd - self.sd)
             self.st += w * (pt - self.st)
+        if self.locked:
+            self._emit(pd, pt, "locked", self.target_db, True)
+            return
         g = None
         mode = "running"
         if self.n_gated >= self.settle_subs:
@@ -177,9 +185,15 @@ class RunningMatch:
         else:
             self.ever_measured = True
         g = min(max(g, -self.clamp_db), self.clamp_db)
-        integ = mode == "integrated"
-        tag = integ and self.prev_integrated
-        self.prev_integrated = integ
+        tag = False
+        if mode in ("running", "integrated"):
+            self.hist.append(g)
+            w = self.hist[-self.lock_subs:]
+            if len(w) == self.lock_subs and max(w) - min(w) <= LOCK_P2P_DB:
+                self.locked, mode, tag = True, "locked", True
+        self._emit(pd, pt, mode, g, tag)
+
+    def _emit(self, pd: float, pt: float, mode: str, g: float, tag: bool) -> None:
         self.target_db, self.mode = g, mode
         self.goal = np.array([min(0.0, -g), min(0.0, g)])
         self.step = (self.goal - self.cur) / self.ramp

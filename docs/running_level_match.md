@@ -18,6 +18,7 @@ Target g = dB to apply to toned so it is as loud as dry. Modes, per sub-block:
 | `hold` | nothing measurable since the last knob change | previous target |
 | `running` | fewer than 30 measurable sub-blocks since the change | smoothed EMA ratio (below) |
 | `integrated` | 30 or more measurable sub-blocks (3 s, `SETTLE_S`) since the change | Step 1 integrated match over everything since the change |
+| `locked` | the target stopped moving (see Lock below), until the next knob change | fixed at the value it locked on |
 
 A sub-block is measurable when both sides are above -70 LKFS. Silence never counts toward the 3 s.
 
@@ -33,7 +34,7 @@ measured on the take, drive 0 to 10).
 Integrated target: 400 ms blocks built from 4 consecutive sub-blocks (hop 100 ms), -70 LKFS
 absolute gate and -10 LU relative gate, exactly as Step 1, over at most `MAX_SUBS` = 3000
 sub-blocks (300 s) since the change. It is applied without smoothing. With no change at all, the
-value equals `loudness.match_gain_db` on the same audio (tested to 1e-9 dB).
+value equals `loudness.match_gain_db` on the same audio for as long as it is not locked.
 
 Every target is clamped to +/-24 dB (`CLAMP_DB`) and split with the never-boost rule:
 dry gain = min(0, -g), toned gain = min(0, g). Each side glides linearly in dB to its new value
@@ -43,13 +44,25 @@ over 100 ms (`RAMP_S`), during the sub-block after the one that was measured.
 restarts sub-block alignment at that sample and clears the since-change history. The applied gain
 is not reset; it glides from where it is.
 
-## Tag trigger (exact)
+## Lock and tag trigger (exact)
 
-The level-matched tag is lit for a sub-block exactly when that sub-block's target and the previous
-sub-block's target were both in `integrated` mode with no `notify_change()` between them. In plain
-terms: it lights 100 ms after the integrated gain is first applied, i.e. once the glide onto it has
-finished, which is 3.1 s of measurable audio after the last knob change at the earliest. Any knob
-change turns it off at once. It never lights during silence or in a silent take.
+"Stopped moving" means the last 20 measured targets since the last knob change (2 s,
+`LOCK_WINDOW_S`, counting only sub-blocks in `running` or `integrated` mode, never `hold` or
+`silent`) span at most 0.5 dB peak to peak (`LOCK_P2P_DB`). On the sub-block where that first
+becomes true, the target is locked at that sub-block's value and the mode becomes `locked`.
+While locked nothing is re-measured into the target: the gain stays fixed until
+`notify_change()` (any knob move), which unlocks at once and clears the history.
+
+The level-matched tag is lit exactly on `locked` sub-blocks, from the sub-block where the lock
+happens until the next knob change. It never lights in `running`, `integrated`, `hold` or
+`silent` mode, so never during silence or in a silent take. The earliest it can light is 2 s of
+measurable audio after a change. A lock can happen in `running` mode, before the 3 s integrated
+switch, if the running target is already steady. The lock value is applied with the normal
+100 ms glide, which is under 0.5 dB by construction.
+
+If the playing changes after the lock, the gain does not follow. That is the intended trade:
+the A/B level stays still, and it can be off from the whole-take match (see the limitation
+below).
 
 ## Subnormals (A4c)
 
@@ -69,11 +82,15 @@ gate) if it shows up in profiles.
 
 Python reference speed on the box: 0.64 s per minute of stereo 44.1 kHz audio (evidence run, Dec 3 2026).
 
-## Known limitation: held-setting wobble
+## Known limitation: lock value versus whole-take match
 
-On the alomsound take at the starter setting the target moves about 2 dB in the first 10 s while
-nothing is touched (from about -11.7 dB to about -9.7 dB), then stays within about 0.3 dB. The
-cause is real: the drive compresses, so the toned/dry ratio of single 100 ms sub-blocks ranges
-from about -7 dB to -16 dB depending on how hard that passage is played, and the take's quieter
-opening seconds need a deeper cut than the rest. Neither a longer EMA nor the smoothing removes
-this; only a measurement over more of the take does.
+On the alomsound take at the starter setting, with nothing touched, the gain locks at 4.9 s at
+-10.93 dB. The whole-take Step 1 match is -9.72 dB, so the locked toned side is 1.21 dB quieter
+than a whole-take match. After the lock the gain moves 0.00 dB (fixed by construction); from 2 s
+to the lock it moves 0.98 dB. The cause is real: the drive compresses, so the toned/dry ratio of
+single 100 ms sub-blocks ranges from about -7 dB to -16 dB depending on how hard that passage is
+played, and the take's quieter opening seconds need a deeper cut than the rest. Before the lock
+rule the gain kept following and drifted 2.08 dB over the first 10 s instead.
+
+After knob steps on the same take the lock lands 0.02 to 0.34 dB from the post-change
+whole-take match.

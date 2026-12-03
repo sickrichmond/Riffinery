@@ -47,10 +47,13 @@ def step_metrics(dry, ta, tb, fs, T):
     first_in = None if first.size == 0 else first[0] / fs
     after = g[T:]
     over = max(0.0, final - after.min()) if final < before else max(0.0, after.max() - final)
+    lk = next((b for b in rm.log if b.end_sample > T and b.mode == "locked"), None)
     tag_at = next(((b.end_sample - T) / fs for b in rm.log if b.end_sample > T and b.tag), None)
     return dict(gain_before_db=_r(before, 3), final_integrated_db=_r(final, 3), settle_within_1db_s=_r(settle, 3),
                 first_within_1db_s=_r(first_in, 3), overshoot_db=_r(over, 3), tag_lit_after_s=_r(tag_at, 3),
-                live_integrated_at_end_db=_r(rm.target_db, 3))
+                locked_db=_r(lk.target_db if lk else None, 3),
+                locked_minus_whole_db=_r(lk.target_db - final if lk else None, 3),
+                live_at_end_db=_r(rm.target_db, 3))
 
 
 def evidence(wav_dir: Path | None):
@@ -71,8 +74,18 @@ def evidence(wav_dir: Path | None):
     secs = time.perf_counter() - t0
     g = gt - gd
     win = g[int(2 * fs):int(30 * fs)]
-    out["held_starter"] = dict(p2p_2s_to_30s_db=_r(win.max() - win.min(), 4), final_live_db=_r(rm.target_db, 4),
-                               step1_offline_db=_r(loudness.match_gain_db(x, rs, fs).gain_db, 4))
+    whole = loudness.match_gain_db(x, rs, fs).gain_db
+    lk = next((b for b in rm.log if b.mode == "locked"), None)
+    held = dict(p2p_2s_to_30s_db=_r(win.max() - win.min(), 4), final_live_db=_r(rm.target_db, 4),
+                step1_offline_db=_r(whole, 4), locked_at_s=None, locked_db=None, locked_minus_whole_db=None,
+                p2p_after_lock_db=None, locked_within_15s=False)
+    if lk is not None:
+        a = lk.end_sample + rm.ramp  # after the glide onto the locked value
+        after = g[a:int(30 * fs)]
+        held.update(locked_at_s=_r(lk.end_sample / fs, 2), locked_db=_r(lk.target_db, 4),
+                    locked_minus_whole_db=_r(lk.target_db - whole, 4),
+                    p2p_after_lock_db=_r(after.max() - after.min(), 4), locked_within_15s=lk.end_sample <= 15 * fs)
+    out["held_starter"] = held
     out["python_seconds_per_minute_audio"] = _r(secs * 60.0 / (x.shape[0] / fs), 3)
     if wav_dir is not None:
         out["sweep"] = sweep(x, fs, wav_dir)
@@ -158,8 +171,9 @@ def golden_case(case: dict) -> dict:
 
 
 def goldens() -> dict:
-    return {"version": "a5-2b-1",
+    return {"version": "a5-2b-2",
             "constants": dict(hop_s=rmod.HOP_S, tau_s=rmod.TAU_S, settle_s=rmod.SETTLE_S, ramp_s=rmod.RAMP_S,
+                              smooth_s=rmod.SMOOTH_S, lock_window_s=rmod.LOCK_WINDOW_S, lock_p2p_db=rmod.LOCK_P2P_DB,
                               clamp_db=loudness.CLAMP_DB, abs_gate_lkfs=loudness.ABS_GATE_LKFS,
                               rel_gate_lu=loudness.REL_GATE_LU, max_subs=rmod.MAX_SUBS, flush_below=rmod.TINY),
             "input_formula": "dry = 0.3*sin(2*pi*220*t)*(0.6+0.4*sin(2*pi*0.5*t)), t=n/fs, zeroed in silence_s "

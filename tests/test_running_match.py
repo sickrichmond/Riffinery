@@ -37,12 +37,12 @@ def test_matches_step1_when_held():
     toned = (dry * 10 ** (-7 / 20)).astype(np.float32)
     m, gd, gt = rm.run(dry, toned, 48000)
     last = m.log[-1]
-    assert last.mode == "integrated"
+    assert last.mode == "locked"
     assert last.tag is True
     ref = loudness.match_gain_db(dry, toned, 48000).gain_db
-    assert abs(last.target_db - ref) <= 1e-9
-    np.testing.assert_allclose(gd[-480:], -7.0, atol=1e-9)
-    np.testing.assert_allclose(gt[-480:], 0.0, atol=1e-9)
+    assert abs(last.target_db - ref) <= 0.01
+    np.testing.assert_allclose(gd[-480:], -7.0, atol=0.01)
+    np.testing.assert_allclose(gt[-480:], 0.0, atol=1e-12)
 
 
 def test_step_change_settles_fast():
@@ -61,11 +61,11 @@ def test_never_boosts(rel_db):
     m, gd, gt = rm.run(dry, toned, 48000)
     assert np.all(gd <= 0.0) and np.all(gt <= 0.0)
     if rel_db > 0:
-        np.testing.assert_allclose(gd[-1], -rel_db, atol=1e-9)
+        np.testing.assert_allclose(gd[-1], -rel_db, atol=0.01)
         np.testing.assert_allclose(gt[-1], 0.0, atol=1e-9)
     else:
         np.testing.assert_allclose(gd[-1], 0.0, atol=1e-9)
-        np.testing.assert_allclose(gt[-1], rel_db, atol=1e-9)
+        np.testing.assert_allclose(gt[-1], rel_db, atol=0.01)
 
 
 def test_clamp():
@@ -87,7 +87,33 @@ def test_silence_then_signal():
     silent = [b for b in m.log if b.end_sample <= signal]
     assert silent and all(b.mode == "silent" and not b.tag for b in silent)
     tagged = [b for b in m.log if b.tag]
-    assert tagged and tagged[0].end_sample - signal >= 3.0 * fs
+    assert tagged and tagged[0].mode == "locked"
+    assert tagged[0].end_sample - signal >= rm.LOCK_WINDOW_S * fs
+
+
+def test_lock_holds_until_knob_moves():
+    fs = 48000
+    dry = _pink(12)
+    toned = (dry * 10 ** (-6 / 20)).astype(np.float32)
+    toned[6 * fs:] *= np.float32(10 ** (-6 / 20))  # playing gets quieter on the toned side, no knob change
+    m, gd, gt = rm.run(dry, toned, fs)
+    locked = [b for b in m.log if b.mode == "locked"]
+    assert locked and locked[0].end_sample < 6 * fs
+    assert all(b.tag and b.target_db == locked[0].target_db for b in m.log if b.end_sample >= locked[0].end_sample)
+    # a knob change unlocks at once and the tag goes off
+    m, gd, gt = rm.run(dry, toned, fs, changes=(8 * fs,))
+    after = [b for b in m.log if b.end_sample > 8 * fs]
+    assert not after[0].tag and after[0].mode != "locked"
+    assert any(b.mode == "locked" for b in after)
+
+
+def test_never_locks_while_gain_keeps_moving():
+    fs = 48000
+    dry = _pink(10)
+    ramp_db = -1.0 * np.arange(dry.size) / fs  # toned falls 1 dB per second, steadily
+    toned = (dry * 10 ** (ramp_db / 20)).astype(np.float32)
+    m, _, _ = rm.run(dry, toned, fs)
+    assert not any(b.mode == "locked" or b.tag for b in m.log)
 
 
 def test_all_silent():
