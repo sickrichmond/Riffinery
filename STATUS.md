@@ -238,3 +238,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - 2026-12-03 15:57: Riccardo on the lead sweep (AcousticTwang 108-118 s): drive 4 already "crazy distorted". Drive character confirmed as the problem. Proposed next step: Python-only tone fix (gentler drive curve, plus a basic licensed cab IR stage), judged by re-sweeping the same phrase; A5 Steps 3-4 held. Awaiting his OK.
 
 - 2026-12-03 15:58: Riccardo approved tone fix first. A5 Step 2b closed (accepted). A5 Steps 3-4 on hold. New step T1 (Audio ML, Python only): gentler drive curve + basic cab stage after drive; evidence = same-phrase re-sweep + old/new drive-4 A/B. Stop for Riccardo listening.
+
+## 2026-12-03 16:25 — T1 tone fix (03fba61 on 013db4a) reviewed
+- PM reproduced: clean clone 221 passed, 1 skipped. Renders in /workspace/riffinery-shots/t1b/.
+- First report (013db4a) sent back: missing pickup filter, input reference, per-note distortion, hex k. Rework 03fba61 covers all of them.
+- Drive 4 per-note distortion: soft 0.13-0.51 %, hard 3.1-5.0 % (old: 10-26 % / 60-70 %). Numerically meets target; untested by ear.
+- Open: drives 0 and 2 sit ~4 dB under dry after lock (listening bias). Defaults for pickup/cab (on? switch?) are Riccardo's call; Design Lead recommends cab always on.
+- STOP: waiting for Riccardo to listen. A5 Steps 3-4 stay on hold.
