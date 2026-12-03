@@ -57,7 +57,8 @@
  "cab_trim_db": 0.0,
  "case": "44100_pluck__extremes",
  "channels": 1,
- "drive_k": 11.999999999999996,
+ "drive_k": 12.0,
+ "drive_k_hex": "0x1.8000000000000p+3",
  "drive_output_level_S": 0.7286181745116443,
  "dsp_version": "t1-1",
  "expected": "cases/44100_pluck__extremes.wav",
@@ -76,6 +77,7 @@
   "eq_low_shelf",
   "eq_mid_peak",
   "eq_high_shelf",
+  "pickup",
   "drive",
   "cab",
   "output_guard"
@@ -90,8 +92,10 @@
   "eq_low_db": 12.0,
   "eq_mid_db": -12.0,
   "hpf_hz": 200.0,
-  "input_gain_db": 12.0
+  "input_gain_db": 12.0,
+  "pickup": false
  },
+ "pickup_biquads": [],
  "reference_precision": "float64 pipeline, rounded to float32 before the guard",
  "sample_rate": 44100,
  "signal": "pluck"

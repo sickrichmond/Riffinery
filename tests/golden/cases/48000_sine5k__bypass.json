@@ -5,6 +5,7 @@
  "case": "48000_sine5k__bypass",
  "channels": 1,
  "drive_k": 0.0,
+ "drive_k_hex": "0x0.0p+0",
  "drive_output_level_S": 1.0,
  "dsp_version": "t1-1",
  "expected": "cases/48000_sine5k__bypass.wav",
@@ -23,6 +24,7 @@
   "eq_low_shelf",
   "eq_mid_peak",
   "eq_high_shelf",
+  "pickup",
   "drive",
   "cab",
   "output_guard"
@@ -37,8 +39,10 @@
   "eq_low_db": 0.0,
   "eq_mid_db": 0.0,
   "hpf_hz": 0.0,
-  "input_gain_db": 0.0
+  "input_gain_db": 0.0,
+  "pickup": false
  },
+ "pickup_biquads": [],
  "reference_precision": "float64 pipeline, rounded to float32 before the guard",
  "sample_rate": 48000,
  "signal": "sine5k"

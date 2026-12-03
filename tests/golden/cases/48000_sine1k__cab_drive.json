@@ -123,14 +123,15 @@
  "cab_trim_db": -1.8357955012172429,
  "case": "48000_sine1k__cab_drive",
  "channels": 1,
- "drive_k": 5.503641872214073,
- "drive_output_level_S": 0.7537959097940837,
+ "drive_k": 6.3655336003463185,
+ "drive_k_hex": "0x1.9764e70ac4e69p+2",
+ "drive_output_level_S": 0.7474192236880681,
  "dsp_version": "t1-1",
  "expected": "cases/48000_sine1k__cab_drive.wav",
- "expected_peak_abs": 0.8226379156112671,
- "expected_sha256": "23e06e4fd5120e1e3482e278f134a765331cd095721e1c01db3e1d89b4ef81ff",
- "float32_f64biquads_pipeline_max_abs_error": 3.8743019104003906e-07,
- "float32_pipeline_max_abs_error": 0.00010780990123748779,
+ "expected_peak_abs": 0.8423745632171631,
+ "expected_sha256": "f1190d51d950927036dcfe93b89817cc2bb7540298a061e79a2560c2e1c2f1d9",
+ "float32_f64biquads_pipeline_max_abs_error": 3.5762786865234375e-07,
+ "float32_pipeline_max_abs_error": 0.0001074075698852539,
  "frames": 7200,
  "guard_ceiling_float32": 0.8912509083747864,
  "input": "inputs/48000_sine1k.wav",
@@ -142,6 +143,7 @@
   "eq_low_shelf",
   "eq_mid_peak",
   "eq_high_shelf",
+  "pickup",
   "drive",
   "cab",
   "output_guard"
@@ -156,8 +158,37 @@
   "eq_low_db": 0.0,
   "eq_mid_db": 1.0,
   "hpf_hz": 80.0,
-  "input_gain_db": 0.0
+  "input_gain_db": 0.0,
+  "pickup": true
  },
+ "pickup_biquads": [
+  {
+   "a": [
+    1.0,
+    -1.193913367720578,
+    0.4359073982443403
+   ],
+   "b": [
+    0.06049850763094056,
+    0.12099701526188111,
+    0.06049850763094056
+   ],
+   "name": "pickup_lpf"
+  },
+  {
+   "a": [
+    1.0,
+    -1.970696202420686,
+    0.971128503474701
+   ],
+   "b": [
+    0.9946725931267365,
+    -1.970696202420686,
+    0.9764559103479646
+   ],
+   "name": "pickup_body_cut"
+  }
+ ],
  "reference_precision": "float64 pipeline, rounded to float32 before the guard",
  "sample_rate": 48000,
  "signal": "sine1k"

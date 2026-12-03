@@ -4,7 +4,8 @@
  "cab_trim_db": 0.0,
  "case": "48000_impulse__drive_max",
  "channels": 1,
- "drive_k": 11.999999999999996,
+ "drive_k": 12.0,
+ "drive_k_hex": "0x1.8000000000000p+3",
  "drive_output_level_S": 0.7286181745116443,
  "dsp_version": "t1-1",
  "expected": "cases/48000_impulse__drive_max.wav",
@@ -23,6 +24,7 @@
   "eq_low_shelf",
   "eq_mid_peak",
   "eq_high_shelf",
+  "pickup",
   "drive",
   "cab",
   "output_guard"
@@ -37,8 +39,10 @@
   "eq_low_db": 0.0,
   "eq_mid_db": 0.0,
   "hpf_hz": 0.0,
-  "input_gain_db": 0.0
+  "input_gain_db": 0.0,
+  "pickup": false
  },
+ "pickup_biquads": [],
  "reference_precision": "float64 pipeline, rounded to float32 before the guard",
  "sample_rate": 48000,
  "signal": "impulse"

@@ -45,11 +45,12 @@ class ChainParams:
     eq_low_db: float = 0.0
     eq_mid_db: float = 0.0
     eq_high_db: float = 0.0
+    pickup: bool = False
     drive: float = 0.0
     cab: bool = False
 
     def __post_init__(self) -> None:
-        for flag in ("bypass", "cab"):
+        for flag in ("bypass", "pickup", "cab"):
             if not isinstance(getattr(self, flag), bool):
                 raise ParamError(
                     f"{flag}={getattr(self, flag)!r} must be a bool (True or False)"

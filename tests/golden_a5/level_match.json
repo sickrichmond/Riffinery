@@ -4,10 +4,10 @@
  "rows": [
   {
    "ab_dry_gain_db": 0.0,
-   "ab_toned_gain_db": -0.604918,
-   "ab_toned_peak_dbfs": -1.604918,
+   "ab_toned_gain_db": -1.27255,
+   "ab_toned_peak_dbfs": -2.272551,
    "dry_lufs": -13.066436,
-   "match_gain_db": -0.604918,
+   "match_gain_db": -1.27255,
    "params": {
     "bypass": false,
     "drive": 3.0,
@@ -17,10 +17,10 @@
     "hpf_hz": 80.0,
     "input_gain_db": 0.0
    },
-   "processed_lufs": -12.461518,
-   "processed_peak_after_match_dbfs": -1.604918,
+   "processed_lufs": -11.793886,
+   "processed_peak_after_match_dbfs": -2.272551,
    "processed_peak_dbfs": -1.0,
-   "raw_gain_db": -0.604918,
+   "raw_gain_db": -1.27255,
    "setting": "starter",
    "status": "ok"
   },
@@ -38,7 +38,8 @@
     "eq_low_db": 0.0,
     "eq_mid_db": 0.0,
     "hpf_hz": 0.0,
-    "input_gain_db": 0.0
+    "input_gain_db": 0.0,
+    "pickup": false
    },
    "processed_lufs": -13.066436,
    "processed_peak_after_match_dbfs": -0.014588,
@@ -49,10 +50,10 @@
   },
   {
    "ab_dry_gain_db": 0.0,
-   "ab_toned_gain_db": -6.154926,
-   "ab_toned_peak_dbfs": -7.154927,
+   "ab_toned_gain_db": -5.538376,
+   "ab_toned_peak_dbfs": -6.538377,
    "dry_lufs": -13.066436,
-   "match_gain_db": -6.154926,
+   "match_gain_db": -5.538376,
    "params": {
     "bypass": false,
     "cab": true,
@@ -61,12 +62,13 @@
     "eq_low_db": 0.0,
     "eq_mid_db": 1.0,
     "hpf_hz": 80.0,
-    "input_gain_db": 0.0
+    "input_gain_db": 0.0,
+    "pickup": true
    },
-   "processed_lufs": -6.91151,
-   "processed_peak_after_match_dbfs": -7.154927,
+   "processed_lufs": -7.52806,
+   "processed_peak_after_match_dbfs": -6.538377,
    "processed_peak_dbfs": -1.0,
-   "raw_gain_db": -6.154926,
+   "raw_gain_db": -5.538376,
    "setting": "cab_drive",
    "status": "ok"
   },
@@ -84,7 +86,8 @@
     "eq_low_db": 0.0,
     "eq_mid_db": 0.0,
     "hpf_hz": 0.0,
-    "input_gain_db": 0.0
+    "input_gain_db": 0.0,
+    "pickup": false
    },
    "processed_lufs": -2.652781,
    "processed_peak_after_match_dbfs": -11.703455,
@@ -95,10 +98,10 @@
   },
   {
    "ab_dry_gain_db": 0.0,
-   "ab_toned_gain_db": -1.973289,
-   "ab_toned_peak_dbfs": -2.973289,
+   "ab_toned_gain_db": -3.113641,
+   "ab_toned_peak_dbfs": -4.113641,
    "dry_lufs": -13.066436,
-   "match_gain_db": -1.973289,
+   "match_gain_db": -3.113641,
    "params": {
     "bypass": false,
     "cab": false,
@@ -107,12 +110,13 @@
     "eq_low_db": 2.0,
     "eq_mid_db": 3.0,
     "hpf_hz": 80.0,
-    "input_gain_db": 0.0
+    "input_gain_db": 0.0,
+    "pickup": false
    },
-   "processed_lufs": -11.093147,
-   "processed_peak_after_match_dbfs": -2.973289,
+   "processed_lufs": -9.952795,
+   "processed_peak_after_match_dbfs": -4.113641,
    "processed_peak_dbfs": -1.0,
-   "raw_gain_db": -1.973289,
+   "raw_gain_db": -3.113641,
    "setting": "drive_moderate",
    "status": "ok"
   },
@@ -130,7 +134,8 @@
     "eq_low_db": 12.0,
     "eq_mid_db": -12.0,
     "hpf_hz": 200.0,
-    "input_gain_db": 12.0
+    "input_gain_db": 12.0,
+    "pickup": false
    },
    "processed_lufs": -0.334479,
    "processed_peak_after_match_dbfs": -13.731957,
@@ -153,7 +158,8 @@
     "eq_low_db": 0.0,
     "eq_mid_db": 0.0,
     "hpf_hz": 0.0,
-    "input_gain_db": 12.0
+    "input_gain_db": 12.0,
+    "pickup": false
    },
    "processed_lufs": -3.181803,
    "processed_peak_after_match_dbfs": -10.884633,
@@ -176,7 +182,8 @@
     "eq_low_db": 4.0,
     "eq_mid_db": -3.0,
     "hpf_hz": 80.0,
-    "input_gain_db": -3.0
+    "input_gain_db": -3.0,
+    "pickup": false
    },
    "processed_lufs": -16.160952,
    "processed_peak_after_match_dbfs": 1.004574,

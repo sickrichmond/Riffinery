@@ -5,7 +5,7 @@ Record the idea. Hear the record. Offline Python reference for Riffinery's proce
 ## Current state (A4a: reference DSP chain)
 
 `python -m riffinery render` runs one WAV through a fixed chain:
-input gain -> high-pass -> 3-band EQ -> 8x oversampled soft-clip drive -> cab (optional parametric
+input gain -> high-pass -> 3-band EQ -> pickup filter (optional) -> 8x oversampled soft-clip drive -> cab (optional parametric
 speaker model) -> output guard (-1 dBFS).
 There is no cab, effects, presets other than `bypass`, or ML. Details, formulas and filter
 design: `docs/A4A_DSP_REFERENCE.md`. Golden vectors for the Android port: `tests/golden/`.
@@ -31,7 +31,8 @@ python3.11 -m venv .venv
 
 `params.json` keys (all optional, out-of-range values are rejected, never clamped):
 `bypass` (bool), `input_gain_db` (-12..12), `hpf_hz` (0 = off, or 20..200), `eq_low_db`,
-`eq_mid_db`, `eq_high_db` (-12..12 each), `drive` (0..10), `cab` (true/false, default false). Input: 16/24-bit PCM or float32 WAV,
+`eq_mid_db`, `eq_high_db` (-12..12 each), `drive` (0..10), `pickup` and `cab` (true/false, default false).
+Input reference level: normalise the whole take to -18 LUFS first (`loudness.input_reference_gain_db`). Input: 16/24-bit PCM or float32 WAV,
 mono or stereo, at its own sample rate. Output: float32 WAV at the same rate and length.
 
 ## Regenerate the golden vectors

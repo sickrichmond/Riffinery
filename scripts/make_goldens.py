@@ -41,7 +41,7 @@ PARAM_SETS: dict[str, ChainParams] = {
     "drive_moderate": ChainParams(hpf_hz=80.0, eq_low_db=2.0, eq_mid_db=3.0, eq_high_db=-2.0, drive=4.0),
     "drive_max": ChainParams(drive=10.0),
     "extremes": ChainParams(input_gain_db=12.0, hpf_hz=200.0, eq_low_db=12.0, eq_mid_db=-12.0, eq_high_db=12.0, drive=10.0),
-    "cab_drive": ChainParams(hpf_hz=80.0, eq_mid_db=1.0, eq_high_db=-1.0, drive=8.0, cab=True),
+    "cab_drive": ChainParams(hpf_hz=80.0, eq_mid_db=1.0, eq_high_db=-1.0, pickup=True, drive=8.0, cab=True),
 }
 SIGNALS_BY_RATE = {
     48000: ["impulse", "sine100", "sine1k", "sine5k", "sweep", "pluck"],
@@ -96,11 +96,13 @@ def coeffs_doc() -> dict:
         },
         "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
         "drive": {
-            "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
+            "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1.5, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
             "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
             "curve_B": dsp.DRIVE_B,
             "curve_C": dsp.DRIVE_C,
             "k_at_drive_0_to_10": [dsp.drive_k(float(d)) for d in range(11)],
+            "k_at_drive_0_to_10_hex": [float(dsp.drive_k(float(d))).hex() for d in range(11)],
+            "porting_note": "ports may test against the stored k (drive_k_hex in each sidecar) instead of relying on exp() matching NumPy bit for bit",
             "output_level_limit_db": dsp.DRIVE_OUT_LEVEL_DB,
         },
         "oversampling": {
@@ -117,6 +119,13 @@ def coeffs_doc() -> dict:
             "delay_D_high_rate": int(d),
             "kaiser_beta": beta,
             "taps": [float(v) for v in h],
+        },
+        "pickup": {
+            "when": "pickup=true only (off = module skipped, exact identity); after the EQ, before the drive",
+            "sections_in_order": [
+                {"name": "pickup_lpf", "type": "RBJ low-pass (2nd-order Butterworth)", "fc_hz": dsp.PICKUP_LPF_HZ, "Q": dsp.PICKUP_LPF_Q},
+                {"name": "pickup_body_cut", "type": "RBJ peaking EQ", "f0_hz": dsp.PICKUP_BODY[0], "Q": dsp.PICKUP_BODY[1], "gain_db": dsp.PICKUP_BODY[2]},
+            ],
         },
         "cab": {
             "when": "cab=true only (off = module skipped, exact identity); after drive, before the guard",
@@ -179,12 +188,17 @@ def generate(out: Path) -> dict:
                     "active_biquads": [
                         {"name": b.name, "b": list(b.b), "a": list(b.a)} for b in ([] if p.bypass else dsp.biquads(p, fs))
                     ],
+                    "pickup_biquads": [
+                        {"name": b.name, "b": list(b.b), "a": list(b.a)}
+                        for b in ([] if p.bypass or not p.pickup else dsp.pickup_biquads(fs))
+                    ],
                     "cab_biquads": [
                         {"name": b.name, "b": list(b.b), "a": list(b.a)}
                         for b in ([] if p.bypass or not p.cab else dsp.cab_biquads(fs))
                     ],
                     "cab_trim_db": dsp.CAB_TRIM_DB if (p.cab and not p.bypass) else 0.0,
                     "drive_k": 0.0 if p.bypass else dsp.drive_k(p.drive),
+                    "drive_k_hex": float(0.0 if p.bypass else dsp.drive_k(p.drive)).hex(),
                     "drive_output_level_S": 1.0 if p.bypass else dsp.drive_level(p.drive),
                     "guard_ceiling_float32": float(dsp.GUARD_CEILING),
                     "input": in_name,

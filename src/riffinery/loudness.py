@@ -125,3 +125,19 @@ def ab_gains(gain_db: float) -> tuple[float, float]:
     side stays at or below the -1 dBFS guard.
     """
     return (0.0, gain_db) if gain_db <= 0.0 else (-gain_db, 0.0)
+
+
+INPUT_REF_LUFS = -18.0  # T1 input reference level for the whole chain
+
+
+def input_reference_gain_db(x, fs: int) -> float:
+    """Fixed gain (dB) that brings a whole take to INPUT_REF_LUFS before the chain (T1).
+
+    Measured once on the whole take with BS.1770-4 integrated loudness and applied as a constant,
+    so the drive knob means the same thing on quiet and loud takes. Clamped to +-CLAMP_DB; a take
+    with no gated blocks (silence, integrated_loudness None) gets 0 dB. This replaces per-phrase peak normalisation.
+    """
+    lufs = integrated_loudness(x, fs)
+    if lufs is None or not math.isfinite(lufs):
+        return 0.0
+    return float(max(-CLAMP_DB, min(CLAMP_DB, INPUT_REF_LUFS - lufs)))

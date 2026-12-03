@@ -28,7 +28,7 @@ def _thd_pct(drive: float, amp_db: float = -6.0, f: float = 200.0) -> float:
 
 def test_drive_curve_anchor_points_and_monotonic():
     assert dsp.drive_k(0.0) == 0.0
-    assert dsp.drive_k(4.0) == pytest.approx(1.0, abs=1e-12)
+    assert dsp.drive_k(4.0) == pytest.approx(1.5, abs=1e-12)
     assert dsp.drive_k(10.0) == pytest.approx(12.0, abs=1e-9)
     ks = [dsp.drive_k(d / 10) for d in range(101)]
     assert all(b > a for a, b in zip(ks, ks[1:]))
@@ -43,10 +43,11 @@ def test_drive_10_equals_old_drive_4():
 def test_drive_thd_regions_on_minus6dbfs_sine():
     thd = {d: _thd_pct(float(d)) for d in (2, 4, 7, 10)}
     print("THD% at -6 dBFS 200 Hz:", {d: round(v, 2) for d, v in thd.items()})
-    assert thd[2] < 0.5  # clean
-    assert thd[4] < 3.0  # edge of breakup
-    assert thd[7] > 10.0  # heavy
+    assert thd[2] < 1.0  # clean
+    assert thd[4] < 6.0  # edge of breakup on a loud note
+    assert thd[7] > 15.0  # heavy
     assert thd[10] > 30.0
+    assert _thd_pct(4.0, amp_db=-18.0) < 0.5  # a soft note stays near clean at drive 4
     assert thd[2] < thd[4] < thd[7] < thd[10]
 
 
@@ -93,3 +94,53 @@ def test_cab_reduces_energy_above_5k_on_driven_noise():
     a = hf_ratio(dsp.process(x, ChainParams(drive=8.0), FS))
     b = hf_ratio(dsp.process(x, ChainParams(drive=8.0, cab=True), FS))
     assert b < 0.1 * a
+
+
+def test_pickup_response_and_identity():
+    f = np.array([1000.0, 160.0, 9000.0, 18000.0])
+    h = np.ones(len(f), dtype=complex)
+    from scipy import signal
+    for bq in dsp.pickup_biquads(FS):
+        h *= signal.freqz(bq.b, bq.a, worN=f, fs=FS)[1]
+    db = 20 * np.log10(np.abs(h))
+    assert abs(db[0]) < 0.3
+    assert db[1] == pytest.approx(-4.0, abs=0.1)
+    assert db[2] < -12.0 and db[3] < -30.0
+    x = np.random.default_rng(3).uniform(-0.5, 0.5, 2000).astype(np.float32)
+    assert np.array_equal(dsp.process(x, ChainParams(pickup=False), FS), x)
+    with pytest.raises(ParamError):
+        ChainParams(pickup="yes")
+
+
+def test_pickup_adds_no_frames():
+    x = np.zeros(4800, dtype=np.float32)
+    x[1000] = 0.5
+    y = dsp.process(x, ChainParams(pickup=True), FS)
+    assert y.shape == x.shape and np.all(y[:1000] == 0.0) and y[1000] != 0.0
+
+
+def test_input_reference_gain():
+    from riffinery import loudness
+    t = np.arange(4 * FS) / FS
+    x = (0.1 * np.sin(2 * np.pi * 997 * t)).astype(np.float32)[:, None].repeat(2, 1)
+    g = loudness.input_reference_gain_db(x, FS)
+    y = (x * 10 ** (g / 20)).astype(np.float32)
+    assert loudness.integrated_loudness(y, FS) == pytest.approx(loudness.INPUT_REF_LUFS, abs=0.05)
+    assert loudness.input_reference_gain_db(np.zeros((FS, 2), np.float32), FS) == 0.0
+    assert loudness.input_reference_gain_db(x * np.float32(1e-2), FS) == loudness.CLAMP_DB
+
+
+def test_golden_sidecars_store_exact_k_as_hex():
+    import json
+    from pathlib import Path
+    driven = 0
+    for p in sorted(Path(__file__).parent.joinpath("golden", "cases").glob("*.json")):
+        meta = json.loads(p.read_text())
+        if "drive_k" not in meta:
+            continue
+        assert float.fromhex(meta["drive_k_hex"]) == meta["drive_k"]
+        params = meta.get("params", {})
+        if not params.get("bypass", False) and params.get("drive", 0.0) > 0:
+            assert float.fromhex(meta["drive_k_hex"]) == dsp.drive_k(params["drive"])
+            driven += 1
+    assert driven > 0

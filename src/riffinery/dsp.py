@@ -3,12 +3,12 @@
 Fixed module order (``MODULE_ORDER``)::
 
     input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf
-    -> drive (8x oversampled soft clip) -> cab (parametric speaker model, optional)
+    -> pickup (optional pre-drive pickup filter) -> drive (8x oversampled soft clip) -> cab (parametric speaker model, optional)
     -> output_guard (-1 dBFS sample-peak clamp)
 
 * ``bypass=True`` returns the input samples unchanged (float32, bit-identical). Nothing runs,
   not even the guard, so a 0 dBFS input stays at 0 dBFS.
-* Otherwise every module at its neutral setting (gain 0 dB, hpf_hz 0, band 0 dB, drive 0, cab off) is
+* Otherwise every module at its neutral setting (gain 0 dB, hpf_hz 0, band 0 dB, pickup off, drive 0, cab off) is
   skipped, i.e. it is an exact identity, and the guard always runs last.
 * No module adds latency: biquads are causal IIR with no delay line, and the oversampling FIRs are
   linear-phase (type I, odd length N = 2*D + 1) with their group delay D (a multiple of the factor)
@@ -32,19 +32,21 @@ Drive (exact formula, no other constants; T1 curve, replaces a4a-2's k = 3 * dri
     S = 10 ** ((-3 / 20) * (1 - 1 / g))       (= 10 ** (-0.15 * (1 - tanh(k) / k)); output level)
     y = S * (tanh(k * u) / tanh(k))           evaluated on u = the 8x-upsampled signal
 
-DRIVE_B and DRIVE_C are the unique exponential curve with k(0) = 0, k(4) = 1 and k(10) = 12
-(DRIVE_B = 0.37622159360051965, DRIVE_C = 1 / (exp(4 * DRIVE_B) - 1) = 0.2854172990483373).
-Why: a4a-2 put k = 12 at drive 4, which Riccardo judged far too distorted. The new curve keeps
-0..4 near-linear (k <= 1: small-signal gain <= +2.4 dB, a full-scale peak is compressed by about
-2.4 dB at drive 4, i.e. only the loudest peaks bend), makes 5..6 the transition (k 1.6..2.4) and
-puts the heavy region at 7..10 (k 3.7..12). Drive 10 now equals a4a-2's drive 4 (k = 12), the
-heaviest setting tested so far. The curve is exponential so that each knob step multiplies k by
-a similar factor (x1.46 per step at the top), instead of a4a-2's linear steps that left almost
-all of the knob in heavy saturation.
+DRIVE_B and DRIVE_C are the unique exponential curve with k(0) = 0, k(4) = 1.5 and k(10) = 12
+(DRIVE_B = 0.29417782074603904, DRIVE_C = 1.5 / (exp(4 * DRIVE_B) - 1) = 0.6685418323467256).
+k at drive 0..10: 0, 0.23, 0.54, 0.95, 1.50, 2.24, 3.24, 4.57, 6.37, 8.77, 12.0.
+Why: a4a-2 put k = 12 at drive 4, which Riccardo judged far too distorted. The curve is tuned at
+the T1 input reference level (input loudness-normalised to INPUT_REF_LUFS = -18 LUFS, see
+loudness.input_reference_gain_db) with the pickup stage on, so that on the reference phrase
+drive 4 leaves the softest note starts near clean and only the hardest ones break up, and
+7..10 is heavy (measured numbers in docs/A4A_DSP_REFERENCE.md). Drive 10 equals a4a-2's drive 4
+(k = 12), the heaviest setting tested so far. The curve is exponential so that each knob step
+multiplies k by a similar factor (x1.37 per step at the top), instead of a4a-2's linear steps
+that left almost all of the knob in heavy saturation.
 
 drive = 0: the module is skipped (exact identity). S is continuous in drive with S -> 1 (0 dB) as
 drive -> 0+, so there is no level step out of drive 0, and S -> -3 dB (DRIVE_OUT_LEVEL_DB) as
-drive grows (-0.70 dB at drive 4, -2.75 dB at drive 10). Small-signal level in dB is
+drive grows (-1.19 dB at drive 4, -2.75 dB at drive 10). Small-signal level in dB is
 L(g) = 20*log10(g) - 3*(1 - 1/g), with dL/dg = (20/ln 10 * g - 3) / g**2 > 0 for g >= 1 and g
 increasing in k, so it never decreases with drive (+21.6 dB at drive 10). The -3 dB limit exists so
 that the saturated output sits about 2 dB below the -1 dBFS guard and the oversampling FIR's
@@ -56,6 +58,12 @@ Oversampling: factor 8. Up: zero-stuff by 8, FIR h * 8. Down: FIR h, keep every 
 h = scipy.signal.firwin(N, 0.925 / 8, window=("kaiser", beta)) with (N, beta) from
 scipy.signal.kaiserord(100 dB, 0.15 / 8), N raised to 2*D + 1 with D a multiple of 8
 (N = 689, D = 344).
+
+Pickup (``pickup=True``; off = skipped, exact identity): runs after the EQ, before the drive, so the
+drive sees roughly what a magnetic pickup would pass instead of the mic's pick click and body
+boom. Two RBJ biquads: low-pass 4500 Hz, Q 0.7071 (2nd-order Butterworth, -12 dB/octave), then a
+peaking cut 160 Hz, Q 0.9, -4 dB (covers about 100..250 Hz). No trim (it never boosts by more
+than the Butterworth's 0 dB passband), no latency.
 
 Cab (``cab=True``; off = skipped, exact identity): a minimal parametric speaker model, filters
 only, no impulse response, so no licence is involved. Seven RBJ biquads after the drive, in order:
@@ -87,6 +95,7 @@ MODULE_ORDER = (
     "eq_low_shelf",
     "eq_mid_peak",
     "eq_high_shelf",
+    "pickup",
     "drive",
     "cab",
     "output_guard",
@@ -96,8 +105,11 @@ EQ_LOW_HZ = 120.0
 EQ_MID_HZ = 800.0
 EQ_MID_Q = 1.0
 EQ_HIGH_HZ = 3200.0
-DRIVE_B = 0.37622159360051965  # k(d) = DRIVE_C * (exp(DRIVE_B * d) - 1); k(4) = 1, k(10) = 12
-DRIVE_C = 0.2854172990483373
+DRIVE_B = 0.29417782074603904  # k(d) = DRIVE_C * (exp(DRIVE_B * d) - 1); k(4) = 1.5, k(10) = 12
+DRIVE_C = 0.6685418323467256
+PICKUP_LPF_HZ = 4500.0
+PICKUP_LPF_Q = 1.0 / math.sqrt(2.0)
+PICKUP_BODY = (160.0, 0.9, -4.0)  # (f0, Q, dB) body-boom cut
 CAB_HPF_HZ = 70.0
 CAB_PEAKS = ((120.0, 1.2, 2.0), (500.0, 0.8, -2.0), (2200.0, 1.0, 2.0))  # (f0, Q, dB)
 CAB_LPF_HZ = 4800.0
@@ -200,6 +212,13 @@ def biquads(p: ChainParams, fs: int) -> list[Biquad]:
     if p.eq_high_db != 0.0:
         out.append(high_shelf(EQ_HIGH_HZ, p.eq_high_db, fs))
     return out
+
+
+def pickup_biquads(fs: int) -> list[Biquad]:
+    """The pickup stage's two biquads in order."""
+    f0, q, g = PICKUP_BODY
+    return [lowpass(PICKUP_LPF_HZ, PICKUP_LPF_Q, fs, name="pickup_lpf"),
+            peaking(f0, q, g, fs, name="pickup_body_cut")]
 
 
 def cab_biquads(fs: int) -> list[Biquad]:
@@ -320,6 +339,10 @@ def process(
     for bq in biquads(params, fs):
         y = signal.lfilter(np.array(bq.b, dtype=bq_dt), np.array(bq.a, dtype=bq_dt), y.astype(bq_dt), axis=0)
         y = y.astype(dt)
+    if params.pickup:
+        for bq in pickup_biquads(fs):
+            y = signal.lfilter(np.array(bq.b, dtype=bq_dt), np.array(bq.a, dtype=bq_dt), y.astype(bq_dt), axis=0)
+            y = y.astype(dt)
     if params.drive != 0.0:
         if y.ndim == 1:
             y = soft_clip_oversampled(y, params.drive, oversample)

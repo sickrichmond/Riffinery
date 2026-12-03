@@ -5,7 +5,7 @@ FIR taps, float64) and each `tests/golden/cases/*.json` (exact params, sample ra
 order, the active biquads' float64 `b`/`a`).
 
 ## Order
-`input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> drive -> cab -> output_guard`
+`input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> pickup -> drive -> cab -> output_guard`
 (DSP version t1-1; the T1 drive curve and cab are described below and in `src/riffinery/dsp.py`).
 `bypass=true`: input returned unchanged (no module runs, not even the guard). Otherwise a module at
 its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the guard always runs.
@@ -16,12 +16,13 @@ its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the g
   state): high-pass 2nd-order Butterworth (Q = 1/sqrt 2) at `hpf_hz`; low shelf 120 Hz S = 1;
   peaking 800 Hz Q = 1; high shelf 3200 Hz S = 1. Coefficients depend on the sample rate and are
   computed for the file's own rate (44.1 and 48 kHz tested).
-- **drive** (`drive > 0`): T1 curve `k = C*(exp(B*drive) - 1)`, B = 0.37622159360051965,
-  C = 0.2854172990483373, so k(4) = 1 and k(10) = 12 (a4a-2 used `k = 3*drive`; drive 10 now equals
+- **drive** (`drive > 0`): T1 curve `k = C*(exp(B*drive) - 1)`, B = 0.29417782074603904,
+  C = 0.6685418323467256, so k(4) = 1.5 and k(10) = 12 (k at 0..10: 0, 0.23, 0.54, 0.95, 1.50, 2.24,
+  3.24, 4.57, 6.37, 8.77, 12.0) (a4a-2 used `k = 3*drive`; drive 10 now equals
   a4a-2's drive 4). Then `S = 10**((-3/20) * (1 - tanh(k)/k))`,
   `y = S * (tanh(k*u) / tanh(k))` on `u` = the 8x-upsampled signal (S and tanh(k) computed once per
   render in float64; per-case S is in each sidecar). S(0+) = 1 (0 dB, no step out of drive 0) and
-  S falls smoothly towards -3 dB (-0.70 dB at drive 4, -2.75 dB at drive 10) so the saturated level
+  S falls smoothly towards -3 dB (-1.19 dB at drive 4, -2.75 dB at drive 10) so the saturated level
   stays about 2 dB under the guard and FIR overshoot does not reach it. Small-signal level
   `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+21.6 dB at drive 10).
   a4a-1 used a fixed S = -3 dB, which made a -3 dB step at drive 0 -> 0+ (fixed in a4a-2).
@@ -40,6 +41,20 @@ bit-identical; other cases same length, sample-aligned, max abs error <= 1e-5. M
 goldens: an all-float32 pipeline misses it (up to 5.6e-3, the low-frequency biquads with float32
 coefficients/state); float32 everywhere except float64 biquad coefficients and state stays within
 6.0e-6. The port should keep the biquads in double.
+
+## T1 input reference level
+
+The chain is calibrated for input loudness-normalised to **-18 LUFS** (BS.1770-4 integrated, whole
+take): `loudness.input_reference_gain_db(x, fs)` returns the constant gain (clamped +-24 dB, 0 dB for
+silence) to apply to the take before the chain. This replaces per-phrase peak normalisation, so a
+given drive setting means the same thing on quiet and loud takes. The drive curve was tuned at this
+level with the pickup stage on.
+
+## T1 pickup (`pickup: true`)
+
+Before the drive, after the EQ: 2nd-order Butterworth low-pass at 4500 Hz (Q 0.7071, -12 dB/octave),
+then a peaking cut at 160 Hz, Q 0.9, -4 dB (about 100..250 Hz body boom). Off = skipped (identity).
+No latency.
 
 ## T1 cab (`cab: true`)
 

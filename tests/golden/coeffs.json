@@ -72,24 +72,38 @@
   "when": "cab=true only (off = module skipped, exact identity); after drive, before the guard"
  },
  "drive": {
-  "curve_B": 0.37622159360051965,
-  "curve_C": 0.2854172990483373,
+  "curve_B": 0.29417782074603904,
+  "curve_C": 0.6685418323467256,
   "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
-  "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
+  "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1.5, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
   "k_at_drive_0_to_10": [
    0.0,
-   0.1303700336838099,
-   0.32028917577621446,
-   0.5969576670998787,
-   1.0000000000000002,
-   1.5871399425803652,
-   2.442467743242693,
-   3.6884835454902425,
-   5.503641872214073,
-   8.14790990246837,
-   11.999999999999996
+   0.22865636349270246,
+   0.5355183530749194,
+   0.9473340542083007,
+   1.5000000000000004,
+   2.24169014633783,
+   3.237055026992096,
+   4.572857114335192,
+   6.3655336003463185,
+   8.77134581904798,
+   12.0
   ],
-  "output_level_limit_db": -3.0
+  "k_at_drive_0_to_10_hex": [
+   "0x0.0p+0",
+   "0x1.d449c999c99dcp-3",
+   "0x1.122f7629baa79p-1",
+   "0x1.e508f81a6c699p-1",
+   "0x1.8000000000002p+0",
+   "0x1.1eefb3e524a9ep+1",
+   "0x1.9e57d1b224481p+1",
+   "0x1.24a9b0e2d66ffp+2",
+   "0x1.9764e70ac4e69p+2",
+   "0x1.18aedd6d56f50p+3",
+   "0x1.8000000000000p+3"
+  ],
+  "output_level_limit_db": -3.0,
+  "porting_note": "ports may test against the stored k (drive_k_hex in each sidecar) instead of relying on exp() matching NumPy bit for bit"
  },
  "dsp_version": "t1-1",
  "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
@@ -100,6 +114,7 @@
   "eq_low_shelf",
   "eq_mid_peak",
   "eq_high_shelf",
+  "pickup",
   "drive",
   "cab",
   "output_guard"
@@ -809,5 +824,23 @@
    -2.0137514808288648e-07
   ],
   "upsample": "zero-stuff by factor (x at indices 0, L, 2L...), convolve with h*factor, keep indices D .. D+n*L-1"
+ },
+ "pickup": {
+  "sections_in_order": [
+   {
+    "Q": 0.7071067811865475,
+    "fc_hz": 4500.0,
+    "name": "pickup_lpf",
+    "type": "RBJ low-pass (2nd-order Butterworth)"
+   },
+   {
+    "Q": 0.9,
+    "f0_hz": 160.0,
+    "gain_db": -4.0,
+    "name": "pickup_body_cut",
+    "type": "RBJ peaking EQ"
+   }
+  ],
+  "when": "pickup=true only (off = module skipped, exact identity); after the EQ, before the drive"
  }
 }
