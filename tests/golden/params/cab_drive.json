@@ -1,0 +1,10 @@
+{
+ "bypass": false,
+ "cab": true,
+ "drive": 8.0,
+ "eq_high_db": -1.0,
+ "eq_low_db": 0.0,
+ "eq_mid_db": 1.0,
+ "hpf_hz": 80.0,
+ "input_gain_db": 0.0
+}

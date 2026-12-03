@@ -46,12 +46,14 @@ class ChainParams:
     eq_mid_db: float = 0.0
     eq_high_db: float = 0.0
     drive: float = 0.0
+    cab: bool = False
 
     def __post_init__(self) -> None:
-        if not isinstance(self.bypass, bool):
-            raise ParamError(
-                f"bypass={self.bypass!r} must be a bool (True or False)"
-            )
+        for flag in ("bypass", "cab"):
+            if not isinstance(getattr(self, flag), bool):
+                raise ParamError(
+                    f"{flag}={getattr(self, flag)!r} must be a bool (True or False)"
+                )
         for name, (lo, hi) in RANGES.items():
             value = _check_number(name, getattr(self, name), lo, hi)
             if name == "hpf_hz" and 0 < value < 20:

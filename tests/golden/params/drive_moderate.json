@@ -1,5 +1,6 @@
 {
  "bypass": false,
+ "cab": false,
  "drive": 4.0,
  "eq_high_db": -2.0,
  "eq_low_db": 2.0,

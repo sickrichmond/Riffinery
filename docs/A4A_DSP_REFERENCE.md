@@ -5,7 +5,8 @@ FIR taps, float64) and each `tests/golden/cases/*.json` (exact params, sample ra
 order, the active biquads' float64 `b`/`a`).
 
 ## Order
-`input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> drive -> output_guard`.
+`input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> drive -> cab -> output_guard`
+(DSP version t1-1; the T1 drive curve and cab are described below and in `src/riffinery/dsp.py`).
 `bypass=true`: input returned unchanged (no module runs, not even the guard). Otherwise a module at
 its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the guard always runs.
 
@@ -15,12 +16,14 @@ its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the g
   state): high-pass 2nd-order Butterworth (Q = 1/sqrt 2) at `hpf_hz`; low shelf 120 Hz S = 1;
   peaking 800 Hz Q = 1; high shelf 3200 Hz S = 1. Coefficients depend on the sample rate and are
   computed for the file's own rate (44.1 and 48 kHz tested).
-- **drive** (`drive > 0`): `k = 3*drive`, `S = 10**((-3/20) * (1 - tanh(k)/k))`,
+- **drive** (`drive > 0`): T1 curve `k = C*(exp(B*drive) - 1)`, B = 0.37622159360051965,
+  C = 0.2854172990483373, so k(4) = 1 and k(10) = 12 (a4a-2 used `k = 3*drive`; drive 10 now equals
+  a4a-2's drive 4). Then `S = 10**((-3/20) * (1 - tanh(k)/k))`,
   `y = S * (tanh(k*u) / tanh(k))` on `u` = the 8x-upsampled signal (S and tanh(k) computed once per
   render in float64; per-case S is in each sidecar). S(0+) = 1 (0 dB, no step out of drive 0) and
-  S falls smoothly towards -3 dB (-2.75 dB at drive 4, -2.90 dB at drive 10) so the saturated level
+  S falls smoothly towards -3 dB (-0.70 dB at drive 4, -2.75 dB at drive 10) so the saturated level
   stays about 2 dB under the guard and FIR overshoot does not reach it. Small-signal level
-  `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+26.6 dB at drive 10).
+  `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+21.6 dB at drive 10).
   a4a-1 used a fixed S = -3 dB, which made a -3 dB step at drive 0 -> 0+ (fixed in a4a-2).
 - **Oversampling** (factor 8): `h = firwin(689, 0.925/8, window=('kaiser', 10.0613))` from
   `kaiserord(100 dB, 0.15/8)` with N raised to `2*D+1`, `D = 344` (a multiple of 8). Up: zero-stuff
@@ -37,3 +40,13 @@ bit-identical; other cases same length, sample-aligned, max abs error <= 1e-5. M
 goldens: an all-float32 pipeline misses it (up to 5.6e-3, the low-frequency biquads with float32
 coefficients/state); float32 everywhere except float64 biquad coefficients and state stays within
 6.0e-6. The port should keep the biquads in double.
+
+## T1 cab (`cab: true`)
+
+Minimal parametric speaker model, filters only (no impulse response, so no licence). After the
+drive, before the guard, seven RBJ biquads: high-pass 70 Hz (Q 0.7071); peaks 120 Hz +2 dB (Q 1.2),
+500 Hz -2 dB (Q 0.8), 2200 Hz +2 dB (Q 1.0); 4th-order Butterworth low-pass at 4800 Hz as two
+low-pass biquads (Q 0.5412, 1.3066). Then a fixed trim of -1.8357955012172429 dB, which is minus the
+peak of the cab's magnitude response at 48 kHz, so the cab never boosts. Off = skipped (identity).
+Causal IIR: no frames added, the impulse peak trails by the low-pass group delay (a few samples).
+Coefficients per case are in each sidecar (`cab_biquads`, `cab_trim_db`); the design is in `coeffs.json`.

@@ -1,5 +1,8 @@
 # A/B loudness match (A5 Step 1)
 
+> T1 note: the numbers below were measured with DSP a4a-2. The T1 drive curve and cab change the
+> driven rows; current values are in `tests/golden_a5/level_match.json`.
+
 Python reference: `src/riffinery/loudness.py`. Golden table: `tests/golden_a5/level_match.json`
 (regenerate with `PYTHONPATH=src python scripts/a5_level_match.py`). Nobody has listened to any output.
 

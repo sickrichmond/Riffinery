@@ -3,11 +3,12 @@
 Fixed module order (``MODULE_ORDER``)::
 
     input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf
-    -> drive (8x oversampled soft clip) -> output_guard (-1 dBFS sample-peak clamp)
+    -> drive (8x oversampled soft clip) -> cab (parametric speaker model, optional)
+    -> output_guard (-1 dBFS sample-peak clamp)
 
 * ``bypass=True`` returns the input samples unchanged (float32, bit-identical). Nothing runs,
   not even the guard, so a 0 dBFS input stays at 0 dBFS.
-* Otherwise every module at its neutral setting (gain 0 dB, hpf_hz 0, band 0 dB, drive 0) is
+* Otherwise every module at its neutral setting (gain 0 dB, hpf_hz 0, band 0 dB, drive 0, cab off) is
   skipped, i.e. it is an exact identity, and the guard always runs last.
 * No module adds latency: biquads are causal IIR with no delay line, and the oversampling FIRs are
   linear-phase (type I, odd length N = 2*D + 1) with their group delay D (a multiple of the factor)
@@ -24,18 +25,28 @@ transposed direct form II with zero initial state, i.e. ``scipy.signal.lfilter``
 * eq_mid_peak: peaking, f0 = 800 Hz, Q = 1.0, gain ``eq_mid_db``.
 * eq_high_shelf: high shelf, f0 = 3200 Hz, S = 1, gain ``eq_high_db``.
 
-Drive (exact formula, no other constants)::
+Drive (exact formula, no other constants; T1 curve, replaces a4a-2's k = 3 * drive)::
 
-    k = 3 * drive                             (drive in (0, 10], so k in (0, 30])
+    k = DRIVE_C * (exp(DRIVE_B * drive) - 1)  (drive in (0, 10], so k in (0, 12])
     g = k / tanh(k)                           (small-signal gain of tanh(k*u)/tanh(k); g -> 1 as k -> 0)
     S = 10 ** ((-3 / 20) * (1 - 1 / g))       (= 10 ** (-0.15 * (1 - tanh(k) / k)); output level)
     y = S * (tanh(k * u) / tanh(k))           evaluated on u = the 8x-upsampled signal
 
+DRIVE_B and DRIVE_C are the unique exponential curve with k(0) = 0, k(4) = 1 and k(10) = 12
+(DRIVE_B = 0.37622159360051965, DRIVE_C = 1 / (exp(4 * DRIVE_B) - 1) = 0.2854172990483373).
+Why: a4a-2 put k = 12 at drive 4, which Riccardo judged far too distorted. The new curve keeps
+0..4 near-linear (k <= 1: small-signal gain <= +2.4 dB, a full-scale peak is compressed by about
+2.4 dB at drive 4, i.e. only the loudest peaks bend), makes 5..6 the transition (k 1.6..2.4) and
+puts the heavy region at 7..10 (k 3.7..12). Drive 10 now equals a4a-2's drive 4 (k = 12), the
+heaviest setting tested so far. The curve is exponential so that each knob step multiplies k by
+a similar factor (x1.46 per step at the top), instead of a4a-2's linear steps that left almost
+all of the knob in heavy saturation.
+
 drive = 0: the module is skipped (exact identity). S is continuous in drive with S -> 1 (0 dB) as
 drive -> 0+, so there is no level step out of drive 0, and S -> -3 dB (DRIVE_OUT_LEVEL_DB) as
-drive grows (-2.75 dB at drive 4, -2.90 dB at drive 10). Small-signal level in dB is
+drive grows (-0.70 dB at drive 4, -2.75 dB at drive 10). Small-signal level in dB is
 L(g) = 20*log10(g) - 3*(1 - 1/g), with dL/dg = (20/ln 10 * g - 3) / g**2 > 0 for g >= 1 and g
-increasing in k, so it never decreases with drive (+26.6 dB at drive 10). The -3 dB limit exists so
+increasing in k, so it never decreases with drive (+21.6 dB at drive 10). The -3 dB limit exists so
 that the saturated output sits about 2 dB below the -1 dBFS guard and the oversampling FIR's
 overshoot near the top of the band does not reach it (the guard would hard-clip at the base rate
 and re-introduce aliasing). |y| <= S for |u| <= 1 and |y| < S / tanh(k) for any u; after the
@@ -45,6 +56,15 @@ Oversampling: factor 8. Up: zero-stuff by 8, FIR h * 8. Down: FIR h, keep every 
 h = scipy.signal.firwin(N, 0.925 / 8, window=("kaiser", beta)) with (N, beta) from
 scipy.signal.kaiserord(100 dB, 0.15 / 8), N raised to 2*D + 1 with D a multiple of 8
 (N = 689, D = 344).
+
+Cab (``cab=True``; off = skipped, exact identity): a minimal parametric speaker model, filters
+only, no impulse response, so no licence is involved. Seven RBJ biquads after the drive, in order:
+high-pass 70 Hz (Q 0.7071), peak 120 Hz +2 dB (Q 1.2, cone resonance), peak 500 Hz -2 dB (Q 0.8,
+box scoop), peak 2200 Hz +2 dB (Q 1.0, presence), then a 4th-order Butterworth low-pass at
+4800 Hz as two RBJ low-pass biquads (Q 0.5412 and 1.3066; -24 dB/octave, the main thing a guitar
+speaker does: it removes the fizz above about 5 kHz). A fixed trim CAB_TRIM_DB follows so the
+cab's peak magnitude response (measured at 48 kHz) is 0 dB: the cab never boosts any frequency,
+so it cannot push a signal into the guard. The cab adds no latency (causal IIR, no delay line).
 
 Output guard: ceiling ``GUARD_CEILING`` = the largest float32 <= 10**(-1/20) (-1 dBFS). Applied to
 the float32 output: samples with |x| <= ceiling are untouched (bit-identical); samples above it are
@@ -60,7 +80,7 @@ from scipy import signal
 
 from .params import ChainParams
 
-DSP_VERSION = "a4a-2"
+DSP_VERSION = "t1-1"
 MODULE_ORDER = (
     "input_gain",
     "high_pass",
@@ -68,6 +88,7 @@ MODULE_ORDER = (
     "eq_mid_peak",
     "eq_high_shelf",
     "drive",
+    "cab",
     "output_guard",
 )
 HPF_Q = 1.0 / math.sqrt(2.0)
@@ -75,7 +96,13 @@ EQ_LOW_HZ = 120.0
 EQ_MID_HZ = 800.0
 EQ_MID_Q = 1.0
 EQ_HIGH_HZ = 3200.0
-DRIVE_K_PER_UNIT = 3.0
+DRIVE_B = 0.37622159360051965  # k(d) = DRIVE_C * (exp(DRIVE_B * d) - 1); k(4) = 1, k(10) = 12
+DRIVE_C = 0.2854172990483373
+CAB_HPF_HZ = 70.0
+CAB_PEAKS = ((120.0, 1.2, 2.0), (500.0, 0.8, -2.0), (2200.0, 1.0, 2.0))  # (f0, Q, dB)
+CAB_LPF_HZ = 4800.0
+CAB_LPF_QS = (0.5411961001461970, 1.3065629648763766)  # 4th-order Butterworth sections
+CAB_TRIM_DB = -1.8357955012172429  # = -max|H_cab| in dB at 48 kHz (tests re-measure it)
 DRIVE_OUT_LEVEL_DB = -3.0  # limit of the drive output level as drive grows
 OVERSAMPLE = 8
 FIR_ATTEN_DB = 100.0
@@ -146,12 +173,19 @@ def high_shelf(f0: float, gain_db: float, fs: int) -> Biquad:
     )
 
 
-def peaking(f0: float, q: float, gain_db: float, fs: int) -> Biquad:
+def lowpass(fc: float, q: float, fs: int, name: str = "lowpass") -> Biquad:
+    w0 = 2.0 * math.pi * fc / fs
+    c, s = math.cos(w0), math.sin(w0)
+    al = s / (2.0 * q)
+    return _norm(name, (1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al)
+
+
+def peaking(f0: float, q: float, gain_db: float, fs: int, name: str = "eq_mid_peak") -> Biquad:
     A = 10.0 ** (gain_db / 40.0)
     w0 = 2.0 * math.pi * f0 / fs
     c, s = math.cos(w0), math.sin(w0)
     al = s / (2.0 * q)
-    return _norm("eq_mid_peak", 1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A)
+    return _norm(name, 1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A)
 
 
 def biquads(p: ChainParams, fs: int) -> list[Biquad]:
@@ -166,6 +200,31 @@ def biquads(p: ChainParams, fs: int) -> list[Biquad]:
     if p.eq_high_db != 0.0:
         out.append(high_shelf(EQ_HIGH_HZ, p.eq_high_db, fs))
     return out
+
+
+def cab_biquads(fs: int) -> list[Biquad]:
+    """The cab's seven biquads in order (trim not included)."""
+    hp = highpass(CAB_HPF_HZ, fs)
+    out = [Biquad("cab_hpf", hp.b, hp.a)]
+    for i, (f0, q, g) in enumerate(CAB_PEAKS):
+        out.append(peaking(f0, q, g, fs, name=f"cab_peak{i + 1}"))
+    for i, q in enumerate(CAB_LPF_QS):
+        out.append(lowpass(CAB_LPF_HZ, q, fs, name=f"cab_lpf{i + 1}"))
+    return out
+
+
+def cab_response_db(freqs_hz: np.ndarray, fs: int, trim: bool = True) -> np.ndarray:
+    h = np.ones(len(freqs_hz), dtype=complex)
+    for bq in cab_biquads(fs):
+        _, hb = signal.freqz(bq.b, bq.a, worN=np.asarray(freqs_hz, float), fs=fs)
+        h *= hb
+    db = 20.0 * np.log10(np.maximum(np.abs(h), 1e-300))
+    return db + (CAB_TRIM_DB if trim else 0.0)
+
+
+def _measure_cab_trim() -> float:
+    f = np.linspace(1.0, 23999.0, 48000)
+    return -float(np.max(cab_response_db(f, 48000, trim=False)))
 
 
 _FIR_CACHE: dict[int, tuple[np.ndarray, int, float]] = {}
@@ -183,11 +242,13 @@ def oversampling_fir(factor: int = OVERSAMPLE) -> tuple[np.ndarray, int, float]:
 
 
 def drive_k(drive: float) -> float:
-    return DRIVE_K_PER_UNIT * drive
+    if drive == 0.0:
+        return 0.0
+    return DRIVE_C * math.expm1(DRIVE_B * drive)
 
 
 def drive_level(drive: float) -> float:
-    """Output level S(drive) = 10**((-3/20) * (1 - tanh(k)/k)), k = 3*drive; S(0) = 1."""
+    """Output level S(drive) = 10**((-3/20) * (1 - tanh(k)/k)), k = drive_k(drive); S(0) = 1."""
     k = drive_k(drive)
     if k == 0.0:
         return 1.0
@@ -268,5 +329,10 @@ def process(
                  for c in range(y.shape[1])],
                 axis=1,
             )
+    if params.cab:
+        for bq in cab_biquads(fs):
+            y = signal.lfilter(np.array(bq.b, dtype=bq_dt), np.array(bq.a, dtype=bq_dt), y.astype(bq_dt), axis=0)
+            y = y.astype(dt)
+        y = y * dt(10.0 ** (CAB_TRIM_DB / 20.0))
     out = np.ascontiguousarray(y.astype(np.float32))
     return guard(out) if apply_guard else out

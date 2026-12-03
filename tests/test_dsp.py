@@ -68,9 +68,15 @@ def test_b_impulse_peak_index_and_length(fs, name, amp):
     n, i0 = 9001, 3000
     x = np.zeros(n, dtype=np.float32)
     x[i0] = amp
-    y = dsp.process(x, ALL_SETS[name], fs)
+    p = ALL_SETS[name]
+    y = dsp.process(x, p, fs)
     assert y.shape == x.shape
-    assert int(np.argmax(np.abs(y))) == i0
+    if p.cab and not p.bypass:
+        # T1: the cab is a causal minimum-phase IIR (4th-order low-pass), so the impulse peak
+        # trails by its group delay (a few samples). No frames are added: see test_t1_tone.py.
+        assert i0 <= int(np.argmax(np.abs(y))) <= i0 + 8
+    else:
+        assert int(np.argmax(np.abs(y))) == i0
 
 
 @pytest.mark.parametrize("fs", RATES)
@@ -158,7 +164,7 @@ def test_d_max_drive_bounded_without_guard():
 
 
 def test_d_drive_produces_harmonics():
-    for drive, min_h3 in [(4.0, -30.0), (10.0, -15.0)]:
+    for drive, min_h3 in [(4.0, -40.0), (7.0, -20.0), (10.0, -15.0)]:  # T1 curve: 4 is edge of breakup
         r = aliasing_db(8, f0=1000.0, drive=drive)
         assert r["h3_dbc"] > min_h3, r
 

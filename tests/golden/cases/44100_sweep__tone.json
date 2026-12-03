@@ -53,11 +53,13 @@
    "name": "eq_high_shelf"
   }
  ],
+ "cab_biquads": [],
+ "cab_trim_db": 0.0,
  "case": "44100_sweep__tone",
  "channels": 1,
  "drive_k": 0.0,
  "drive_output_level_S": 1.0,
- "dsp_version": "a4a-2",
+ "dsp_version": "t1-1",
  "expected": "cases/44100_sweep__tone.wav",
  "expected_peak_abs": 0.62936931848526,
  "expected_sha256": "d19ecd3ebd792f47a77342000dadc1852c564a643dcfe391060299b3278f79c6",
@@ -75,12 +77,14 @@
   "eq_mid_peak",
   "eq_high_shelf",
   "drive",
+  "cab",
   "output_guard"
  ],
  "oversampling_factor": 8,
  "param_set": "tone",
  "params": {
   "bypass": false,
+  "cab": false,
   "drive": 0.0,
   "eq_high_db": 5.0,
   "eq_low_db": 4.0,

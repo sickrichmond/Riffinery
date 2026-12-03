@@ -41,6 +41,7 @@ PARAM_SETS: dict[str, ChainParams] = {
     "drive_moderate": ChainParams(hpf_hz=80.0, eq_low_db=2.0, eq_mid_db=3.0, eq_high_db=-2.0, drive=4.0),
     "drive_max": ChainParams(drive=10.0),
     "extremes": ChainParams(input_gain_db=12.0, hpf_hz=200.0, eq_low_db=12.0, eq_mid_db=-12.0, eq_high_db=12.0, drive=10.0),
+    "cab_drive": ChainParams(hpf_hz=80.0, eq_mid_db=1.0, eq_high_db=-1.0, drive=8.0, cab=True),
 }
 SIGNALS_BY_RATE = {
     48000: ["impulse", "sine100", "sine1k", "sine5k", "sweep", "pluck"],
@@ -95,9 +96,11 @@ def coeffs_doc() -> dict:
         },
         "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
         "drive": {
-            "formula": "k = 3*drive; S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
+            "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
             "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
-            "k_per_drive_unit": dsp.DRIVE_K_PER_UNIT,
+            "curve_B": dsp.DRIVE_B,
+            "curve_C": dsp.DRIVE_C,
+            "k_at_drive_0_to_10": [dsp.drive_k(float(d)) for d in range(11)],
             "output_level_limit_db": dsp.DRIVE_OUT_LEVEL_DB,
         },
         "oversampling": {
@@ -114,6 +117,19 @@ def coeffs_doc() -> dict:
             "delay_D_high_rate": int(d),
             "kaiser_beta": beta,
             "taps": [float(v) for v in h],
+        },
+        "cab": {
+            "when": "cab=true only (off = module skipped, exact identity); after drive, before the guard",
+            "type": "parametric speaker model, filters only (no impulse response, no licence involved)",
+            "sections_in_order": [
+                {"name": "cab_hpf", "type": "RBJ high-pass", "fc_hz": dsp.CAB_HPF_HZ, "Q": dsp.HPF_Q},
+                *[{"name": f"cab_peak{i + 1}", "type": "RBJ peaking EQ", "f0_hz": f, "Q": q, "gain_db": g}
+                  for i, (f, q, g) in enumerate(dsp.CAB_PEAKS)],
+                *[{"name": f"cab_lpf{i + 1}", "type": "RBJ low-pass", "fc_hz": dsp.CAB_LPF_HZ, "Q": q}
+                  for i, q in enumerate(dsp.CAB_LPF_QS)],
+            ],
+            "trim_db": dsp.CAB_TRIM_DB,
+            "trim_rule": "y *= 10**(trim_db/20) after the seven biquads; trim_db = -max|H| at 48 kHz, so the cab never boosts",
         },
         "output_guard": {
             "ceiling_float32": float(dsp.GUARD_CEILING),
@@ -163,6 +179,11 @@ def generate(out: Path) -> dict:
                     "active_biquads": [
                         {"name": b.name, "b": list(b.b), "a": list(b.a)} for b in ([] if p.bypass else dsp.biquads(p, fs))
                     ],
+                    "cab_biquads": [
+                        {"name": b.name, "b": list(b.b), "a": list(b.a)}
+                        for b in ([] if p.bypass or not p.cab else dsp.cab_biquads(fs))
+                    ],
+                    "cab_trim_db": dsp.CAB_TRIM_DB if (p.cab and not p.bypass) else 0.0,
                     "drive_k": 0.0 if p.bypass else dsp.drive_k(p.drive),
                     "drive_output_level_S": 1.0 if p.bypass else dsp.drive_level(p.drive),
                     "guard_ceiling_float32": float(dsp.GUARD_CEILING),
