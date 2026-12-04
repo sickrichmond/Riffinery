@@ -90,3 +90,10 @@ def load_params_json(path: str | os.PathLike[str]) -> ChainParams:
 
 BYPASS = ChainParams(bypass=True)
 PRESETS = {"bypass": BYPASS}
+
+
+# Starter preset (T1d): no low cut, flat EQ, filters off, so at drive 0 the chain output is
+# bit-identical to the input (exact identity of every neutral module). Riccardo: "drive 0 should
+# sound like dry". Earlier starter (a5): hpf_hz=80, eq_mid_db=+1, eq_high_db=-1.
+STARTER_PRESET: dict = dict(bypass=False, input_gain_db=0.0, hpf_hz=0.0, eq_low_db=0.0, eq_mid_db=0.0,
+                            eq_high_db=0.0, pickup=False, drive=3.0, cab=False)

@@ -96,7 +96,7 @@ def coeffs_doc() -> dict:
         },
         "input_gain": "y = x * 10**(input_gain_db/20) (module off at 0 dB)",
         "drive": {
-            "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(4) = 1.5, k(10) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
+            "formula": "k = C*(exp(B*drive) - 1) with B, C below (k(3) = 1.5, k(8.5) = 12); S = 10**((-3/20)*(1 - tanh(k)/k)); y = S*(tanh(k*u)/tanh(k)), u = oversampled signal; module off at drive = 0 (S(0) = 1)",
             "evaluation_order": "y = S * (tanh(k*u) / tanh(k)) with tanh(k) and S computed once per render in float64; per-case S is in each sidecar",
             "curve_B": dsp.DRIVE_B,
             "curve_C": dsp.DRIVE_C,

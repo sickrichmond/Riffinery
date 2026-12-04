@@ -16,15 +16,15 @@ its neutral value (0 dB, `hpf_hz` 0, drive 0) is skipped (exact identity); the g
   state): high-pass 2nd-order Butterworth (Q = 1/sqrt 2) at `hpf_hz`; low shelf 120 Hz S = 1;
   peaking 800 Hz Q = 1; high shelf 3200 Hz S = 1. Coefficients depend on the sample rate and are
   computed for the file's own rate (44.1 and 48 kHz tested).
-- **drive** (`drive > 0`): T1 curve `k = C*(exp(B*drive) - 1)`, B = 0.29417782074603904,
-  C = 0.6685418323467256, so k(4) = 1.5 and k(10) = 12 (k at 0..10: 0, 0.23, 0.54, 0.95, 1.50, 2.24,
-  3.24, 4.57, 6.37, 8.77, 12.0) (a4a-2 used `k = 3*drive`; drive 10 now equals
-  a4a-2's drive 4). Then `S = 10**((-3/20) * (1 - tanh(k)/k))`,
+- **drive** (`drive > 0`): T1d curve `k = C*(exp(B*drive) - 1)`, B = 0.29733257189670953,
+  C = 1.0416672378623126, so k(3) = 1.5 and k(8.5) = 12 = a4a-2's drive 4, k(10) = 19.3301
+  (k at 0..10: 0.00, 0.36, 0.85, 1.50, 2.38, 3.56, 5.16, 7.31, 10.20, 14.09, 19.33) (a4a-2 used `k = 3*drive`). The exact k per golden is stored as a hex double
+  (`drive_k_hex`). Then `S = 10**((-3/20) * (1 - tanh(k)/k))`,
   `y = S * (tanh(k*u) / tanh(k))` on `u` = the 8x-upsampled signal (S and tanh(k) computed once per
   render in float64; per-case S is in each sidecar). S(0+) = 1 (0 dB, no step out of drive 0) and
-  S falls smoothly towards -3 dB (-1.19 dB at drive 4, -2.75 dB at drive 10) so the saturated level
+  S falls smoothly towards -3 dB (-1.76 dB at drive 4, -2.84 dB at drive 10) so the saturated level
   stays about 2 dB under the guard and FIR overshoot does not reach it. Small-signal level
-  `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+21.6 dB at drive 10).
+  `20*log10(g) - 3*(1 - 1/g)` dB with `g = k/tanh(k)`: increasing in drive (+22.9 dB at drive 10).
   a4a-1 used a fixed S = -3 dB, which made a -3 dB step at drive 0 -> 0+ (fixed in a4a-2).
 - **Oversampling** (factor 8): `h = firwin(689, 0.925/8, window=('kaiser', 10.0613))` from
   `kaiserord(100 dB, 0.15/8)` with N raised to `2*D+1`, `D = 344` (a multiple of 8). Up: zero-stuff

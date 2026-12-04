@@ -27,28 +27,30 @@ transposed direct form II with zero initial state, i.e. ``scipy.signal.lfilter``
 
 Drive (exact formula, no other constants; T1 curve, replaces a4a-2's k = 3 * drive)::
 
-    k = DRIVE_C * (exp(DRIVE_B * drive) - 1)  (drive in (0, 10], so k in (0, 12])
+    k = DRIVE_C * (exp(DRIVE_B * drive) - 1)  (drive in (0, 10], so k in (0, 19.33])
     g = k / tanh(k)                           (small-signal gain of tanh(k*u)/tanh(k); g -> 1 as k -> 0)
     S = 10 ** ((-3 / 20) * (1 - 1 / g))       (= 10 ** (-0.15 * (1 - tanh(k) / k)); output level)
     y = S * (tanh(k * u) / tanh(k))           evaluated on u = the 8x-upsampled signal
 
-DRIVE_B and DRIVE_C are the unique exponential curve with k(0) = 0, k(4) = 1.5 and k(10) = 12
-(DRIVE_B = 0.29417782074603904, DRIVE_C = 1.5 / (exp(4 * DRIVE_B) - 1) = 0.6685418323467256).
-k at drive 0..10: 0, 0.23, 0.54, 0.95, 1.50, 2.24, 3.24, 4.57, 6.37, 8.77, 12.0.
+DRIVE_B and DRIVE_C are the unique exponential curve with k(0) = 0, k(3) = 1.5 and k(8.5) = 12
+(T1d; DRIVE_B = 0.29733257189670953 solves expm1(8.5 B) / expm1(3 B) = 8,
+DRIVE_C = 1.5 / (exp(3 * DRIVE_B) - 1) = 1.0416672378623126). k(10) = 19.3301.
+k at drive 0..10: 0.00, 0.36, 0.85, 1.50, 2.38, 3.56, 5.16, 7.31, 10.20, 14.09, 19.33.
+Ports should test against the stored k (drive_k_hex in each golden sidecar), not exp() last bits.
 Why: a4a-2 put k = 12 at drive 4, which Riccardo judged far too distorted. The curve is tuned at
 the T1 input reference level (input loudness-normalised to INPUT_REF_LUFS = -18 LUFS, see
-loudness.input_reference_gain_db) with the pickup stage on, so that on the reference phrase
-drive 4 leaves the softest note starts near clean and only the hardest ones break up, and
-7..10 is heavy (measured numbers in docs/A4A_DSP_REFERENCE.md). Drive 10 equals a4a-2's drive 4
-(k = 12), the heaviest setting tested so far. The curve is exponential so that each knob step
-multiplies k by a similar factor (x1.37 per step at the top), instead of a4a-2's linear steps
+loudness.input_reference_gain_db) so that on the reference phrase k = 1.5 leaves the softest note starts near clean and
+only the hardest ones break up, and the top of the knob is heavy (measured numbers in docs/A4A_DSP_REFERENCE.md). T1d (Riccardo's listen, filters
+off): dirt must build steadily across the knob, not stay clean up to 7; T1's drive 4 (k = 1.5) moves
+to 3 and a4a-2's drive 4 (k = 12) sits at 8.5, between 8 and 9; 10 goes past it. The curve is exponential so that each knob
+step multiplies k by a similar factor (x1.37 per step at the top), instead of a4a-2's linear steps
 that left almost all of the knob in heavy saturation.
 
 drive = 0: the module is skipped (exact identity). S is continuous in drive with S -> 1 (0 dB) as
 drive -> 0+, so there is no level step out of drive 0, and S -> -3 dB (DRIVE_OUT_LEVEL_DB) as
-drive grows (-1.19 dB at drive 4, -2.75 dB at drive 10). Small-signal level in dB is
+drive grows (-1.76 dB at drive 4, -2.84 dB at drive 10). Small-signal level in dB is
 L(g) = 20*log10(g) - 3*(1 - 1/g), with dL/dg = (20/ln 10 * g - 3) / g**2 > 0 for g >= 1 and g
-increasing in k, so it never decreases with drive (+21.6 dB at drive 10). The -3 dB limit exists so
+increasing in k, so it never decreases with drive (+22.9 dB at drive 10). The -3 dB limit exists so
 that the saturated output sits about 2 dB below the -1 dBFS guard and the oversampling FIR's
 overshoot near the top of the band does not reach it (the guard would hard-clip at the base rate
 and re-introduce aliasing). |y| <= S for |u| <= 1 and |y| < S / tanh(k) for any u; after the
@@ -105,8 +107,8 @@ EQ_LOW_HZ = 120.0
 EQ_MID_HZ = 800.0
 EQ_MID_Q = 1.0
 EQ_HIGH_HZ = 3200.0
-DRIVE_B = 0.29417782074603904  # k(d) = DRIVE_C * (exp(DRIVE_B * d) - 1); k(4) = 1.5, k(10) = 12
-DRIVE_C = 0.6685418323467256
+DRIVE_B = 0.29733257189670953  # k(d) = DRIVE_C * (exp(DRIVE_B * d) - 1); k(3) = 1.5, k(8.5) = 12
+DRIVE_C = 1.0416672378623126
 PICKUP_LPF_HZ = 4500.0
 PICKUP_LPF_Q = 1.0 / math.sqrt(2.0)
 PICKUP_BODY = (160.0, 0.9, -4.0)  # (f0, Q, dB) body-boom cut

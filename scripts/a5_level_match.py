@@ -20,8 +20,9 @@ from riffinery.wavio import read_wav, write_wav
 ROOT = Path(__file__).resolve().parents[1]
 TAKE = ROOT / "data" / "a2b" / "strum_fs765330_alomsound_acoustic-gdc.f32.wav"
 OUT = ROOT / "tests" / "golden_a5" / "level_match.json"
-STARTER = dict(bypass=False, input_gain_db=0.0, hpf_hz=80.0, eq_low_db=0.0, eq_mid_db=1.0,
-               eq_high_db=-1.0, drive=3.0)
+from riffinery.params import STARTER_PRESET  # noqa: E402
+
+STARTER = dict(STARTER_PRESET)
 
 
 def _settings() -> dict[str, dict]:

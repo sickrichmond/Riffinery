@@ -28,27 +28,30 @@ def _thd_pct(drive: float, amp_db: float = -6.0, f: float = 200.0) -> float:
 
 def test_drive_curve_anchor_points_and_monotonic():
     assert dsp.drive_k(0.0) == 0.0
-    assert dsp.drive_k(4.0) == pytest.approx(1.5, abs=1e-12)
-    assert dsp.drive_k(10.0) == pytest.approx(12.0, abs=1e-9)
+    assert dsp.drive_k(3.0) == pytest.approx(1.5, abs=1e-12)
+    assert dsp.drive_k(8.5) == pytest.approx(12.0, abs=1e-9)
+    assert dsp.drive_k(10.0) == pytest.approx(19.330, abs=1e-3)
     ks = [dsp.drive_k(d / 10) for d in range(101)]
     assert all(b > a for a, b in zip(ks, ks[1:]))
     assert dsp.drive_k(1e-6) < 1e-6  # continuous out of drive 0
 
 
-def test_drive_10_equals_old_drive_4():
-    # a4a-2 had k = 3 * drive; the new top of the knob is a4a-2's drive 4 (k = 12)
-    assert dsp.drive_k(10.0) == pytest.approx(3.0 * 4.0, abs=1e-9)
+def test_drive_8_5_equals_old_drive_4():
+    # a4a-2 had k = 3 * drive; T1d puts a4a-2's drive 4 (k = 12) at 8.5, and 10 goes past it
+    assert dsp.drive_k(8.5) == pytest.approx(3.0 * 4.0, abs=1e-9)
+    assert dsp.drive_k(10.0) > 3.0 * 4.0
 
 
 def test_drive_thd_regions_on_minus6dbfs_sine():
-    thd = {d: _thd_pct(float(d)) for d in (2, 4, 7, 10)}
+    thd = {d: _thd_pct(float(d)) for d in (1, 2, 3, 7, 10)}
     print("THD% at -6 dBFS 200 Hz:", {d: round(v, 2) for d, v in thd.items()})
-    assert thd[2] < 1.0  # clean
-    assert thd[4] < 6.0  # edge of breakup on a loud note
+    assert thd[1] < 1.0  # clean
+    assert thd[2] < 2.0  # T1d: dirt builds from low on the knob (measured 1.44 %)
+    assert thd[3] < 6.0  # edge of breakup on a loud note (T1d: k = 1.5 moved from drive 4 to 3)
     assert thd[7] > 15.0  # heavy
     assert thd[10] > 30.0
-    assert _thd_pct(4.0, amp_db=-18.0) < 0.5  # a soft note stays near clean at drive 4
-    assert thd[2] < thd[4] < thd[7] < thd[10]
+    assert _thd_pct(3.0, amp_db=-18.0) < 0.5  # a soft note stays near clean at drive 3
+    assert thd[1] < thd[2] < thd[3] < thd[7] < thd[10]
 
 
 @pytest.mark.parametrize("fs", [44100, 48000])
@@ -144,3 +147,13 @@ def test_golden_sidecars_store_exact_k_as_hex():
             assert float.fromhex(meta["drive_k_hex"]) == dsp.drive_k(params["drive"])
             driven += 1
     assert driven > 0
+
+
+@pytest.mark.parametrize("fs", [44100, 48000])
+def test_starter_preset_at_drive_0_is_bit_identical_to_dry(fs):
+    from riffinery.params import STARTER_PRESET, ChainParams
+    rng = np.random.default_rng(1234)
+    x = np.clip(0.1 * rng.standard_normal((fs, 2)), -0.85, 0.85).astype(np.float32)  # under the -1 dBFS guard
+    y = dsp.process(x, ChainParams.from_dict({**STARTER_PRESET, "drive": 0.0}), fs)
+    assert y.dtype == x.dtype and y.shape == x.shape
+    assert np.array_equal(y, x)
