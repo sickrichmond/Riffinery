@@ -273,3 +273,10 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Required: (1) a Riccardo-run section in RESULTS.md that states what the automated live run toggles and moves, with those counts logged in results.txt; (2) the click check normalised by the applied gains (worst ratio 0.999 gained vs 4.25 for an instant switch; the reported 0.73 is ungained).
 - Notes: drive 0 vs dry is asserted at ≤1 ulp in the live path (0 ulp observed). The A5 bench screen is debug/preview only. A/B moves from Tone to Sound in Step 4 (Design Lead). Design level-note example fixed in c68d74d. The emulator setfacl on /dev/kvm reverted itself; no lasting system change.
 - Next: Android Lead fixes, then the PM sends the run to Riccardo, then Xiaomi results are compared with Python. STOP for Riccardo before Step 4.
+
+## 2026-12-04 12:25 CET: mono levelling decided and fixed; A5 Step 3 sent to Riccardo for the Xiaomi run
+- Decision (PM): a mono take is measured as dual-mono for the −18 LUFS input reference, so the phone hears the drive level Riccardo approved in T1d (+16.886 dB on the phrase, not +19.896).
+- Audio ML c834a90 (Python): clean clone 224 passed, 1 skipped (reproduced by PM); goldens and T1d evidence unchanged.
+- Android 273acfe (run steps, gain-normalised click check: drive 7 crossfade about 1.0 vs instant switch 2.8–5.0; drive-3 phrase row marked not a pass) and ef12aaf (dual-mono port): clean clone 141 tests, 0 failures (reproduced by PM). Kotlin vs Python at drives 3 and 7 on the phrase: max sample difference 0.0. Phrase lock −3.09 dB, so the note reads "about 3 dB" (expected; −2.4966 is the stereo starter golden).
+- APK /workspace/riffinery-apk/riffinery-preview-ef12aaf.apk. Waiting on Riccardo's Xiaomi run (RESULTS.md steps), then the box compare, then STOP for his approval before Step 4.
+- Step 4 item: A/B moves from the Tone screen to the Sound screen.
