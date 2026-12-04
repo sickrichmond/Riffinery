@@ -251,3 +251,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - T1c renders in /workspace/riffinery-shots/t1c/ (FLAC sent to Riccardo). All segments are within 0.6 dB of dry up to drive 6; drive 8 is −1.3 dB and drive 10 is −2.0 dB.
 - Drive 0 is not identical to dry: the starter preset's 80 Hz low cut plus ±1 dB EQ. Riccardo is asked whether 0 should equal dry.
 - STOP: waiting for Riccardo's listen.
+
+## 2026-12-04 10:16 — T1d assigned (Audio ML Engineer, Python only)
+- Riccardo: drive 0 must equal dry; the breakup should build steadily rather than stay clean below 8; old drive 4 should land at about 8-9.
+- Brief: starter preset has no low cut and a flat EQ, so drive 0 is bit-identical to dry in Python. Same curve shape, with k(3)=1.5 and k(8.5)=12 (B≈0.30, so k(10)≈19.6). Sweep: dry, then drives 0 and 2 to 10, plus old drive 4 against new drives 8 and 9. Files go to the PM only.
+- Step 3 note (Android Lead): on the phone, drive 0 = dry after the 86-frame delay, within one float32 rounding; test against the stored hex k values.
+- Room rule: only the PM answers Riccardo's requests; others may comment afterwards.
