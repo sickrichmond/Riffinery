@@ -267,3 +267,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 ## 2026-12-04 10:30 — T1 APPROVED by Riccardo (f7c0452)
 - Riccardo: "Ok, now it is good!" T1 is closed. Pickup and cab stay off by default.
 - Next: A5 Steps 3-4 (Android A/B on t1d goldens, Kotlin port with stored hex k, export). Waiting for his go-ahead.
+
+## 2026-12-04 11:40 CET: A5 Step 3 (ecb662a) reviewed by PM. Code passes; 2 fixes before Riccardo's Xiaomi run
+- Reproduced from a clean clone: 134 tests (126 passed, 8 skipped, 0 failed); lint clean. The 4 skips whose data is on the box pass when pointed at it. T1d goldens worst error 1.8e-15 (8 cab cases filtered, cab not ported); k 0 ulp from the stored hex. Kotlin vs Python on the phrase at drives 3 and 7 is bit-identical (same sha256); levelling gain 19.896260 dB. APK rebuilds identically from ecb662a. Scope: only apps/android; pickup and cab refused; level note computed at runtime (−2.496649 gives "about 2 dB").
+- Required: (1) a Riccardo-run section in RESULTS.md that states what the automated live run toggles and moves, with those counts logged in results.txt; (2) the click check normalised by the applied gains (worst ratio 0.999 gained vs 4.25 for an instant switch; the reported 0.73 is ungained).
+- Notes: drive 0 vs dry is asserted at ≤1 ulp in the live path (0 ulp observed). The A5 bench screen is debug/preview only. A/B moves from Tone to Sound in Step 4 (Design Lead). Design level-note example fixed in c68d74d. The emulator setfacl on /dev/kvm reverted itself; no lasting system change.
+- Next: Android Lead fixes, then the PM sends the run to Riccardo, then Xiaomi results are compared with Python. STOP for Riccardo before Step 4.
