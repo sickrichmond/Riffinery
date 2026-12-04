@@ -107,3 +107,14 @@ Tests and evidence (a clean-clone pytest count, plus a reproducible script):
 5. Cost per sample: ops per sample and Python time per minute of audio.
 6. One listening WAV: a drive sweep with the running match applied, in /workspace/riffinery-shots/a5/step2b/.
 Not in scope: Kotlin/Android, UI, cab, any change to the chain itself. Report with the plan template, then STOP.
+
+## 2026-12-04 10:35 — Step 3 brief: Android A/B + Kotlin port on the T1d chain (Android Lead)
+Riccardo approved T1d (f7c0452) and gave the go-ahead. Step 3 only; export is Step 4, after Riccardo approves Step 3.
+1. Port the T1d chain to Kotlin: the drive curve tested against the stored `drive_k_hex` values (no reliance on exp() bit equality), plus STARTER_PRESET (flat EQ, low cut 0 Hz, drive 3). Pickup and cab are NOT ported; they stay off.
+2. Port the Step 1 loudness match and the Step 2b running match with the lock rule, tested against tests/golden_a5.
+3. In-app input levelling: one whole-take BS.1770 pass at load to −18 LUFS, clamped to +24 dB. Above the clamp the take is flagged with the existing "too quiet" line, never rejected. Report the load time on the Xiaomi.
+4. A/B switch in the live player per the Sound frame (a9f5351 + 99212ae): the tag lights only on lock, and the level note uses the real number.
+5. Tests: Kotlin vs t1d goldens (state the tolerance); drive 0 equals dry after the 86-frame delay, within one float32 rounding; JVM counts reproducible on a clean clone.
+6. Device evidence (Xiaomi): p99 block usage and dropout count for 2 minutes of A/B toggling and knob moves; a WAV of the AcousticTwang phrase rendered on the device at drives 3 and 7, compared numerically with Python (max difference in dB); a click check on the A/B toggle.
+7. Design Lead, done first and in parallel (copy only, design/): Drive default 3; the Input gain caption ("your take is levelled first, then this adds or cuts"); no Speaker or Pickup rows. Android applies those strings before reporting.
+Not in scope: export, new knobs, pickup or cab, UI beyond the A/B switch. Report with the plan template, then STOP for Riccardo.
