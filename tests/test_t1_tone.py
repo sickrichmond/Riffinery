@@ -157,3 +157,18 @@ def test_starter_preset_at_drive_0_is_bit_identical_to_dry(fs):
     y = dsp.process(x, ChainParams.from_dict({**STARTER_PRESET, "drive": 0.0}), fs)
     assert y.dtype == x.dtype and y.shape == x.shape
     assert np.array_equal(y, x)
+
+
+def test_input_reference_gain_measures_mono_as_dual_mono():
+    """A5 Step 3: a mono take gets the same reference gain as the same audio as identical stereo."""
+    from riffinery import loudness
+    rng = np.random.default_rng(7)
+    m = (0.05 * rng.standard_normal(3 * FS)).astype(np.float32)
+    st = np.stack([m, m], axis=1)
+    g_st = loudness.input_reference_gain_db(st, FS)
+    assert loudness.input_reference_gain_db(m, FS) == g_st
+    assert loudness.input_reference_gain_db(m[:, None], FS) == g_st
+    # the plain mono measurement is 3.01 dB lower, so without dual-mono the gain would be 3.01 dB hotter
+    assert loudness.INPUT_REF_LUFS - loudness.integrated_loudness(m, FS) == pytest.approx(g_st + 10 * np.log10(2), abs=1e-9)
+    # stereo input is unchanged by the rule
+    assert g_st == pytest.approx(loudness.INPUT_REF_LUFS - loudness.integrated_loudness(st, FS), abs=0.0)

@@ -136,8 +136,18 @@ def input_reference_gain_db(x, fs: int) -> float:
     Measured once on the whole take with BS.1770-4 integrated loudness and applied as a constant,
     so the drive knob means the same thing on quiet and loud takes. Clamped to +-CLAMP_DB; a take
     with no gated blocks (silence, integrated_loudness None) gets 0 dB. This replaces per-phrase peak normalisation.
+
+    A mono take, shaped (frames,) or (frames, 1), is measured as dual-mono: the channel is
+    counted twice, exactly as the same audio stored as identical L/R stereo (A5 Step 3 decision).
+    Without this a mono phone take measures 3.01 dB quieter and is levelled 3.01 dB hotter than
+    the stereo reference the T1d drive curve was approved on (+19.90 vs +16.89 dB on the
+    AcousticTwang phrase). Only this reference gain changes; the A/B match still compares like
+    with like and is unaffected.
     """
-    lufs = integrated_loudness(x, fs)
+    f = _as_frames(x)
+    if f.shape[1] == 1:
+        f = np.concatenate([f, f], axis=1)
+    lufs = integrated_loudness(f, fs)
     if lufs is None or not math.isfinite(lufs):
         return 0.0
     return float(max(-CLAMP_DB, min(CLAMP_DB, INPUT_REF_LUFS - lufs)))
