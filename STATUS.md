@@ -257,3 +257,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Brief: starter preset has no low cut and a flat EQ, so drive 0 is bit-identical to dry in Python. Same curve shape, with k(3)=1.5 and k(8.5)=12 (B≈0.30, so k(10)≈19.6). Sweep: dry, then drives 0 and 2 to 10, plus old drive 4 against new drives 8 and 9. Files go to the PM only.
 - Step 3 note (Android Lead): on the phone, drive 0 = dry after the 86-frame delay, within one float32 rounding; test against the stored hex k values.
 - Room rule: only the PM answers Riccardo's requests; others may comment afterwards.
+
+## 2026-12-04 10:24 — T1d delivered (f7c0452)
+- PM reproduced: clean clone 223 passed, 1 skipped. Drive 0 is bit-identical to dry with STARTER_PRESET (flat EQ, low cut off, drive 3).
+- k(3)=1.5, k(8.5)=12, k(10)=19.33. Median-note distortion: 0.7 % at drive 2, 5 % at 4, 11 % at 5, 19 % at 6, 30 % at 7, 42 % at 8, 54 % at 9, 65 % at 10. Old drive 4 = 48 %.
+- Open: drives 6-9 sit up to about 2 dB under dry after lock (known running-match limitation).
+- STOP: FLACs sent to Riccardo. Waiting for his listen and approval before Steps 3-4.
