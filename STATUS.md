@@ -245,3 +245,9 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - Drive 4 per-note distortion: soft 0.13-0.51 %, hard 3.1-5.0 % (old: 10-26 % / 60-70 %). Numerically meets target; untested by ear.
 - Open: drives 0 and 2 sit ~4 dB under dry after lock (listening bias). Defaults for pickup/cab (on? switch?) are Riccardo's call; Design Lead recommends cab always on.
 - STOP: waiting for Riccardo to listen. A5 Steps 3-4 stay on hold.
+
+## 2026-12-04 09:12 — T1c (drive curve only)
+- Riccardo heard T1b as muffled: the pickup and cab filters stacked cut the highs, and drive 0 sat 4 dB under dry. Decision: pickup and cab stay off; keep only the new drive curve (k(4)=1.5, k(10)=12 = old drive 4).
+- T1c renders in /workspace/riffinery-shots/t1c/ (FLAC sent to Riccardo). All segments are within 0.6 dB of dry up to drive 6; drive 8 is −1.3 dB and drive 10 is −2.0 dB.
+- Drive 0 is not identical to dry: the starter preset's 80 Hz low cut plus ±1 dB EQ. Riccardo is asked whether 0 should equal dry.
+- STOP: waiting for Riccardo's listen.
