@@ -166,8 +166,16 @@ object Loudness {
     fun abGains(gainDb: Double): Pair<Double, Double> =
         if (gainDb <= 0.0) 0.0 to gainDb else -gainDb to 0.0
 
+    /**
+     * c834a90 (A5 Step 3): a 1-channel take is measured as dual-mono, i.e. the channel counted twice, exactly as
+     * the same audio stored as identical L/R. Only the input reference gain uses this; the A/B match does not.
+     * Stereo is returned unchanged. (Kotlin has no (frames,) vs (frames,1) distinction: both are one channel.)
+     */
+    private fun asReferenceChannels(channels: Array<FloatArray>): Array<FloatArray> =
+        if (channels.size == 1) arrayOf(channels[0], channels[0]) else channels
+
     fun inputReferenceGainDb(channels: Array<FloatArray>, fs: Int): Double {
-        val lufs = integratedLoudness(channels, fs)
+        val lufs = integratedLoudness(asReferenceChannels(channels), fs)
         if (lufs == null || !lufs.isFinite()) return 0.0
         return max(-CLAMP_DB, min(CLAMP_DB, INPUT_REF_LUFS - lufs))
     }
@@ -179,7 +187,7 @@ object Loudness {
     )
 
     fun inputLevel(channels: Array<FloatArray>, fs: Int): InputLevel {
-        val lufs = integratedLoudness(channels, fs)
+        val lufs = integratedLoudness(asReferenceChannels(channels), fs)
         val rawGainDb = if (lufs == null || !lufs.isFinite()) null else INPUT_REF_LUFS - lufs
         val gainDb = inputReferenceGainDb(channels, fs)
         val tooQuiet = rawGainDb == null || rawGainDb > CLAMP_DB
