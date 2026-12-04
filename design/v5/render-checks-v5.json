@@ -12,7 +12,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-record": {
   "overflowX": [],
@@ -27,7 +28,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-review": {
   "overflowX": [],
@@ -42,7 +44,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound": {
   "overflowX": [],
@@ -62,7 +65,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-matching": {
   "overflowX": [],
@@ -82,7 +86,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-original": {
   "overflowX": [],
@@ -102,7 +107,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-original-down": {
   "overflowX": [],
@@ -122,7 +128,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-silent": {
   "overflowX": [],
@@ -142,7 +149,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-run": {
   "overflowX": [],
@@ -162,7 +170,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-done": {
   "overflowX": [],
@@ -182,7 +191,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-cancel": {
   "overflowX": [],
@@ -202,7 +212,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-full": {
   "overflowX": [],
@@ -222,7 +233,8 @@
    "content": 663,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-tone": {
   "overflowX": [],
@@ -289,6 +301,7 @@
    }
   ],
   "speaker_text": false,
+  "pickup_text": false,
   "transport": {
    "top": 652,
    "bottom": 754,
@@ -341,8 +354,8 @@
     "above": 390.65625,
     "below": 385.34375,
     "scrolled": 0,
-    "need_up_dp": 176.0,
-    "need_down_dp": 208.0,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
     "full_sweep_dp": 384.0,
     "fits": true
    },
@@ -351,8 +364,8 @@
     "above": 390.65625,
     "below": 385.34375,
     "scrolled": 0,
-    "need_up_dp": 208.0,
-    "need_down_dp": 176.0,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
     "full_sweep_dp": 384.0,
     "fits": true
    },
@@ -381,7 +394,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-record-ready-fs200": {
   "overflowX": [],
@@ -396,7 +410,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-record-fs200": {
   "overflowX": [],
@@ -411,7 +426,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-review-fs200": {
   "overflowX": [],
@@ -426,7 +442,8 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-fs200": {
   "overflowX": [],
@@ -446,7 +463,8 @@
    "content": 1369,
    "scrolls": true
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-fs200-scrolled": {
   "overflowX": [],
@@ -486,7 +504,8 @@
    "content": 1239,
    "scrolls": true
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-matching-fs200-scrolled": {
   "overflowX": [],
@@ -526,7 +545,8 @@
    "content": 1369,
    "scrolls": true
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-original-fs200-scrolled": {
   "overflowX": [],
@@ -566,7 +586,8 @@
    "content": 1272,
    "scrolls": true
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-original-down-fs200-scrolled": {
   "overflowX": [],
@@ -606,7 +627,8 @@
    "content": 1138,
    "scrolls": true
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-silent-fs200-scrolled": {
   "overflowX": [],
@@ -646,7 +668,8 @@
    "content": 609,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-done-fs200": {
   "overflowX": [],
@@ -666,7 +689,8 @@
    "content": 609,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-cancel-fs200": {
   "overflowX": [],
@@ -686,7 +710,8 @@
    "content": 609,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-sound-export-full-fs200": {
   "overflowX": [],
@@ -706,7 +731,8 @@
    "content": 609,
    "scrolls": false
   },
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  },
  "v5-tone-fs200": {
   "overflowX": [],
@@ -773,13 +799,14 @@
    }
   ],
   "speaker_text": false,
+  "pickup_text": false,
   "transport": {
    "top": 609,
    "bottom": 754,
    "height": 145,
    "scrollArea": {
     "client": 581,
-    "content": 1053,
+    "content": 1056,
     "scrolls": true
    },
    "playSize": [
@@ -802,8 +829,8 @@
   "knob_room": [
    {
     "name": "Gain",
-    "above": 393.71875,
-    "below": 382.28125,
+    "above": 424.90625,
+    "below": 351.09375,
     "scrolled": 0,
     "need_up_dp": 192.0,
     "need_down_dp": 192.0,
@@ -812,9 +839,9 @@
    },
    {
     "name": "Bass",
-    "above": 518.390625,
-    "below": 257.609375,
-    "scrolled": 139,
+    "above": 518.578125,
+    "below": 257.421875,
+    "scrolled": 142,
     "need_up_dp": 192.0,
     "need_down_dp": 192.0,
     "full_sweep_dp": 384.0,
@@ -822,29 +849,29 @@
    },
    {
     "name": "Mid",
-    "above": 518.390625,
-    "below": 257.609375,
-    "scrolled": 139,
-    "need_up_dp": 176.0,
-    "need_down_dp": 208.0,
+    "above": 518.578125,
+    "below": 257.421875,
+    "scrolled": 142,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
     "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Treble",
-    "above": 518.390625,
-    "below": 257.609375,
-    "scrolled": 139,
-    "need_up_dp": 208.0,
-    "need_down_dp": 176.0,
+    "above": 518.578125,
+    "below": 257.421875,
+    "scrolled": 142,
+    "need_up_dp": 192.0,
+    "need_down_dp": 192.0,
     "full_sweep_dp": 384.0,
     "fits": true
    },
    {
     "name": "Drive",
-    "above": 519.0625,
-    "below": 256.9375,
-    "scrolled": 369,
+    "above": 518.25,
+    "below": 257.75,
+    "scrolled": 373,
     "need_up_dp": 112.0,
     "need_down_dp": 48.0,
     "full_sweep_dp": 160.0,
@@ -875,6 +902,7 @@
    "DSEG7"
   ],
   "chain_gaps": [],
-  "speaker_text": false
+  "speaker_text": false,
+  "pickup_text": false
  }
 }

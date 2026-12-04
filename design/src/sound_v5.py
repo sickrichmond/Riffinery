@@ -12,7 +12,7 @@ HHMM = "0941"                                          # the clock on the frame 
 WHERE = "Music/Riffinery"
 # A/B split gains from the golden table. The split never boosts: one side is 0, the other is negative (or both 0).
 SETTINGS = {
-    "starter": {"vals": {"Gain": 0, "Bass": 0, "Mid": 1, "Treble": -1, "Drive": 3},
+    "starter": {"vals": {"Gain": 0, "Bass": 0, "Mid": 0, "Treble": 0, "Drive": 3},
                 "dry_gain": 0.0, "toned_gain": -9.718161},
     "tone":    {"vals": {"Gain": -3, "Bass": 4, "Mid": -3, "Treble": 5, "Drive": 0},
                 "dry_gain": -3.094516, "toned_gain": 0.0},
@@ -57,7 +57,7 @@ def build(B, TS, ic):
     mss = B.mss; D = B.DUR; P = B.POS_SND
     def chain(vals=None):
         g = lambda n: B.fmt(n, None if vals is None else vals[n])
-        rows = [("Input gain", g("Gain"), ""), ("Low cut", "Always on", ""),
+        rows = [("Input gain", g("Gain"), ""), ("Low cut", "Off", ""),
                 ("EQ", f"Bass {g('Bass')} · Mid {g('Mid')} · Treble {g('Treble')}", ""), ("Drive", g("Drive"), ""),
                 ("Output guard", "Always on", "stops the sound from clipping")]
         r = "".join(f'<span class="st"><b>{n}</b><span class="sv">{v}</span>{f"<span class=sc>{c}</span>" if c else ""}</span>' for n, v, c in rows)

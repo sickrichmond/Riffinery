@@ -70,11 +70,12 @@ The note exists because matching often sits A/B playback quieter than the Tone s
 - Caps header: "Your tone · Amp-style preset"; action text on the right: "Edit tone" with a chevron.
 - Rows (name left, value right; same order as the real chain and the Tone frame). Starter (main frames):
   1. Input gain · **0 dB**
-  2. Low cut · **Always on**
-  3. EQ · **Bass 0 dB · Mid +1 dB · Treble −1 dB**
+  2. Low cut · **Off**
+  3. EQ · **Bass 0 dB · Mid 0 dB · Treble 0 dB**
   4. Drive · **3**
   5. Output guard · **Always on**, caption under it: **stops the sound from clipping**
-- On the Original-turned-down frame the values are the `tone` golden: Input gain **−3 dB**, Low cut Always on, EQ **Bass +4 dB · Mid −3 dB · Treble +5 dB**, Drive **0**, Output guard Always on with the same caption.
+- Low cut starts off (0 Hz) and has no switch in Step 3; a toggle comes later only if takes need it.
+- On the Original-turned-down frame the values are the `tone` golden: Input gain **−3 dB**, Low cut Off, EQ **Bass +4 dB · Mid −3 dB · Treble +5 dB**, Drive **0**, Output guard Always on with the same caption.
 - No "Speaker", no cab, no presets list, no FX, no per-stop on/off here (those live on Tone). The Tone frame's guard caption is the same words ("stops the sound from clipping").
 - The whole block is one target (at least 48 dp). It opens Tone. Flow: Review → Apply tone → Tone → close (×) → Sound; Sound → Edit tone → Tone → close (×) → Sound.
 
@@ -116,7 +117,7 @@ Tapping Export WAV **pauses playback** (PM confirmed), drops the controls below 
 | Original / Toned | radio group "Compare Original or Toned"; two RadioButtons "Original", "Toned" | selected state spoken by TalkBack ("selected, radio button 2 of 2"); `onClickLabel` = "Play Original from the same position". Still enabled in the silent state. |
 | Level tag | live region (polite): "Level-matched", "Matching level", or "Level can't be measured" | announced on each change only; no repeated or timed announcement |
 | Level sentence and note | plain text, read in order after the tag | silent state: "This take is too quiet to compare fairly." |
-| Edit tone (chain block) | "Edit tone", Button | description (starter): "Input gain 0 dB, Low cut always on, EQ bass 0 dB, mid plus 1 dB, treble minus 1 dB, Drive 3, Output guard always on, stops the sound from clipping. Opens the Tone screen." The five stop squares are decorative (no semantics). On the `tone` golden frame the values in the description follow that setting (input gain minus 3 dB, and so on). |
+| Edit tone (chain block) | "Edit tone", Button | description (starter): "Input gain 0 dB, Low cut off, flat EQ, Drive 3, Output guard always on, stops the sound from clipping. Opens the Tone screen." The five stop squares are decorative (no semantics). On the `tone` golden frame the values in the description follow that setting (input gain minus 3 dB, and so on) and Low cut is still off. |
 | Export WAV | "Export WAV", Button | description (starter): "Saves a new file named take 3, amp sim preview, d 3, 09 41, dot W A V, in Music slash Riffinery. Your original recording is never changed. The file is at full level." |
 | Export panel | region "Export WAV" | on entry focus goes to the headline |
 | Progress | ProgressBar, `ProgressBarRangeInfo(54f, 0f..100f)` | stateDescription "Exporting, 54 percent, 0:22 of 0:42 rendered". Announce (polite) only at 25, 50 and 75 % ("Exporting, 50 percent"), not on every update |
@@ -127,6 +128,19 @@ Tapping Export WAV **pauses playback** (PM confirmed), drops the controls below 
 | Storage full | Alert (assertive): "Not enough storage. Exporting this take needs about 6.1 megabytes free. Nothing was saved." | |
 
 All targets are at least 48 × 48 dp (the render check's `small` list is empty for every Sound frame). The unlit DSEG7 ghost segments stay hidden from TalkBack as before.
+
+## A5 Step 3 copy
+
+Final strings Android can paste. Flat starter EQ, low cut off, Drive 3; pickup and cab are not shipped.
+
+- **Drive default:** 3
+- **Input gain caption (Tone):** your take is levelled first, then this adds or cuts
+- **Chain summary rows (starter):** Input gain 0 dB; Low cut Off; EQ Bass 0 dB · Mid 0 dB · Treble 0 dB; Drive 3; Output guard Always on, caption "stops the sound from clipping"
+- **Edit tone TalkBack description (starter):** Input gain 0 dB, Low cut off, flat EQ, Drive 3, Output guard always on, stops the sound from clipping. Opens the Tone screen.
+- **Tone chain line:** Input gain → Low cut → EQ → Drive → Output guard
+- **Tone chain aria label:** Input gain, then Low cut, then EQ, then Drive, then Output guard
+- **Tone Low cut:** value Off, caption "trims phone-mic rumble", no switch, no lock, no Always on, no lit LED
+- **Output guard:** remains Always on, caption "stops the sound from clipping"
 
 ## Contrast (rendered, `v5/render-checks-v5.json`, `contrast-v5-rendered.md`)
 Text on the Sound frames at 1× and 200 %, 0 fail (AA 4.5:1; large text 3:1):
@@ -143,7 +157,7 @@ Text on the Sound frames at 1× and 200 %, 0 fail (AA 4.5:1; large text 3:1):
 Non-text (UI parts, need 3:1): dashed border and hollow LED of the unlit tag #4C5463 on #DCE9FF **6.22:1**; switch outline, chain stops, Cancel border #0E1420 on #DCE9FF **15.04:1**; lit LED #FF5A6A on #0C1220 **6.16:1**; progress fill #FF8A5C on its track #292F3D **5.77:1**. The lowest text on any frame stays "Clipped at" on Record, 5.88:1.
 
 ## Render checks (all frames, 1× and 200 %)
-`/home/box/pwv/bin/python src/render_mockups_v5.py` after `python3 src/build_mockups_v5.py`. Result: overflowX, overlap, clipped and small are empty on every frame and every scrolled capture; no text contains "Speaker" on any frame (the check fails the run if it does); only Archivo and DSEG7 are loaded and used; 540 text nodes, 0 below their threshold. 200 % uses Android 14's non-linear font table, which was checked against AOSP and **not on an emulator** (no adb on the design box), as in the earlier steps.
+`/home/box/pwv/bin/python src/render_mockups_v5.py` after `python3 src/build_mockups_v5.py`. Result: overflowX, overlap, clipped and small are empty on every frame and every scrolled capture; no text contains "Speaker" or "Pickup" on any frame (the check fails the run if it does); only Archivo and DSEG7 are loaded and used; 540 text nodes, 0 below their threshold (A5 Step 3 render). 200 % uses Android 14's non-linear font table, which was checked against AOSP and **not on an emulator** (no adb on the design box), as in the earlier steps.
 
 ## PM decisions (2026-12-02 01:40 and 01:45), how they were applied
 1. **Tag trigger** is the settled Step 1 measurement. Step 2b may move only the trigger. The frames and the tag rule are unchanged; the spec says so.

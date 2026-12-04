@@ -9,9 +9,11 @@ import palette_v5 as P5
 import sound_v5
 D = pathlib.Path(__file__).resolve().parent.parent; OUT = D / "v5"
 # Confirmed A4c knob ranges: gain +-12 dB, EQ +-12 dB per band, all in 0.5 steps
-B.PARAMS.update({"Gain": (-12, 12, 0.5, 0, " dB"), "Bass": (-12, 12, 0.5, 0, " dB"), "Mid": (-12, 12, 0.5, 1, " dB"), "Treble": (-12, 12, 0.5, 0, " dB")})
+B.PARAMS.update({"Gain": (-12, 12, 0.5, 0, " dB"), "Bass": (-12, 12, 0.5, 0, " dB"), "Mid": (-12, 12, 0.5, 0, " dB"), "Treble": (-12, 12, 0.5, 0, " dB")})
 # Drive (Skeptical Guitarist review, 19 Nov): 0-10 in 0.5 steps (20 steps), preset default 3
 B.PARAMS["Drive"] = (0, 10, 0.5, 3, ""); B.CUR["Drive"] = 3
+# A5 Step 3: the Tone frame shows the flat starter preset (no user edits on Mid/Treble)
+B.CUR["Mid"] = 0; B.CUR["Treble"] = 0
 B.COPY["sub"] = B.COPY["sub"].replace("Drive 6", "Drive 3"); assert "Drive 3" in B.COPY["sub"]
 DP_STEP = {"Gain": 8, "Drive": 8, "Bass": 8, "Mid": 8, "Treble": 8}   # coarse dp per step; fine mode = 4x the distance, same step size
 # v5.1: only Archivo and DSEG7 are embedded or named; BASE's Atkinson Hyperlegible Next (status bar, body, frame captions) is swapped for Archivo
@@ -101,21 +103,25 @@ def tone():
                 f'{B.knob(B.frac(name), 64, name, B.frac(name, B.PARAMS[name][3]))}'
                 f'<span class="caps">{name}</span><span class="kv">{B.fmt(name)}</span></div>')
     def hdr(name, sub, sw):
-        r = (f'<span class="aon">{B.ic("lock", 13)}<i class="led on"></i>Always on</span>'
-             if sw == "lock" else
-             f'<span class="sw"><i class="led on"></i>{B.toggle()}<b>On</b></span>')
+        if sw == "lock":
+            r = f'<span class="aon">{B.ic("lock", 13)}<i class="led on"></i>Always on</span>'
+        elif sw == "off":
+            r = '<span class="aon">Off</span>'
+        else:
+            r = f'<span class="sw"><i class="led on"></i>{B.toggle()}<b>On</b></span>'
         return f'<div class="mh"><div><b>{name}</b><span class="sub">{sub}</span></div>{r}</div>'
     chain = ["Input gain", "Low cut", "EQ", "Drive", "Output guard"]
     aria = "Input gain, then Low cut, then EQ, then Drive, then Output guard"
     flow = "".join(f'<span class="fb"><i></i><em>{n}</em></span>' for n in chain)
+    low_mod = f'<div class="mod w">{hdr("Low cut", "trims phone-mic rumble", "off")}</div>'
     h = f'''{B.status()}
 <div class="body tone">
  <div class="tscroll">
  <div class="row hd2"><h1 class="t1 s">Amp-style preset</h1><span class="rr"><button class="tb sm">Reset</button><button class="x" aria-label="Close">{B.ic("close", 20)}</button></span></div>
  <div class="flow" role="img" aria-label="{aria}">{flow}</div>
  <div class="panel">
-  <div class="mod w">{hdr("Input gain", "level going into the amp", "sw")}<div class="ks">{kb("Gain")}</div></div>
-  <div class="mod w">{hdr("Low cut", "trims phone-mic rumble", "lock")}</div>
+  <div class="mod w">{hdr("Input gain", "your take is levelled first, then this adds or cuts", "sw")}<div class="ks">{kb("Gain")}</div></div>
+  {low_mod}
   <div class="mod w">{hdr("EQ", "", "sw")}<div class="ks">{kb("Bass")}{kb("Mid")}{kb("Treble")}</div></div>
   <div class="mod w">{hdr("Drive", "how hard the amp is pushed", "sw")}<div class="ks">{kb("Drive")}</div></div>
   <div class="mod w">{hdr("Output guard", "stops the sound from clipping", "lock")}</div>
@@ -132,6 +138,8 @@ def tone():
     assert "trims phone-mic rumble" in h
     assert "stops the sound from clipping" in h and "stops the export" not in h
     assert "Always on" in h
+    assert '<span class="aon">Off</span>' in low_mod and "Always on" not in low_mod
+    assert B.ic("lock", 13) not in low_mod and 'class="led' not in low_mod and 'class="tg' not in low_mod
     return h
 _r, _c = TS["record"], TC["record"]
 SND = sound_v5.build(B, TS, B.ic)

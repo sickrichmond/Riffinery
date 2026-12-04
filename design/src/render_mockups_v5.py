@@ -66,6 +66,7 @@ def main():
                 r["chain_gaps"] = pg.evaluate(CHAIN, sid) if s == "tone" else []
                 if s.startswith("sound"): r["scroll"] = pg.evaluate("(id)=>{const sc=document.querySelector('#'+id+' .tscroll');return sc?{client:sc.clientHeight,content:sc.scrollHeight,scrolls:sc.scrollHeight>sc.clientHeight+1}:null}", sid)
                 r["speaker_text"] = pg.evaluate("(id)=>/speaker/i.test(document.getElementById(id).innerText)", sid)
+                r["pickup_text"] = pg.evaluate("(id)=>/pickup/i.test(document.getElementById(id).innerText)", sid)
                 if s == "tone":
                     r["transport"] = pg.evaluate(TPORT, sid)
                     r["knob_room"] = []
@@ -123,6 +124,9 @@ def main():
     spk = [k for k, r in rep.items() if r.get("speaker_text")]
     for k in spk: print("SPEAKER TEXT in", k)
     if spk: sys.exit("FAIL: speaker text found in " + ", ".join(spk))
+    pkp = [k for k, r in rep.items() if r.get("pickup_text")]
+    for k in pkp: print("PICKUP TEXT in", k)
+    if pkp: sys.exit("FAIL: pickup text found in " + ", ".join(pkp))
     lo = min(uniq.values(), key=lambda r: r[5])
     print("nodes", len(rows), "fails", len(fails), "wave-text", len(wv), "lowest", lo, "LM", [(r[3], r[4], r[5]) for r in lm])
     print("ghosts", len(ghosts), gh_pairs, "all hidden", all(g[4] for g in ghosts))
