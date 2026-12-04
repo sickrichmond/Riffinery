@@ -59,6 +59,7 @@ enum class V5Icon(val stroke: List<String>, val fill: List<String> = emptyList()
     Info(listOf("M12 3a9 9 0 1 0 0.001 0z", "M12 11v6M12 7.5v.01")),
     Fork(listOf("M9 3v7a3 3 0 0 0 6 0V3M12 13v8")),
     Close(listOf("M6 6l12 12M18 6L6 18")),
+    Check(listOf("M5 12.5l4.5 4.5L19 7.5")),
     Play(emptyList(), listOf("M8 5.5v13l11-6.5z")),
     Stop(emptyList(), listOf("M7 7h10v10h-10z")),
     Raw(listOf("M2.5 13c1.6-4.5 3-5.2 4.3-1.2 1.2 3.8 2.6 4.6 4-.3 1.3-4.6 2.8-5.4 4.2-.8 1.2 3.6 2.6 4.2 3.8 1.5L21.5 11")),

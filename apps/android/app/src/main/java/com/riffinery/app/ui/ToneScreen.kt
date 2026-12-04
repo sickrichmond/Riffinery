@@ -23,7 +23,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -31,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
@@ -40,6 +45,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,6 +71,7 @@ fun ToneScreen(
     positionSeconds: Double,
     durationSeconds: Double,
     dropouts: String?,
+    ab: AbUi?,
     onSettings: (ToneSettings) -> Unit,
     onReset: () -> Unit,
     onClose: () -> Unit,
@@ -73,10 +80,11 @@ fun ToneScreen(
     Column(Modifier.fillMaxSize().background(V5.surface).windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Header(onReset, onClose)
-            Module("Input gain", "level going into the amp", on = settings.gainOn, onToggle = { onSettings(settings.copy(gainOn = it)) }) {
+            Module("Input gain", ToneCopy.INPUT_GAIN_CAPTION, on = settings.gainOn, onToggle = { onSettings(settings.copy(gainOn = it)) }) {
                 Knob("Gain", settings.gainDb, KnobRange.GAIN, ::formatDb, { onSettings(settings.copy(gainDb = it)) })
             }
-            Module("Low cut", "trims phone-mic rumble", on = null)
+            // f58c84c: value Off, no switch, no lock, no Always on, no lit LED (low cut is off in the T1d starter).
+            Module("Low cut", ToneCopy.LOW_CUT_CAPTION, on = null, fixedValue = ToneCopy.LOW_CUT_VALUE)
             Module("EQ", null, on = settings.eqOn, onToggle = { onSettings(settings.copy(eqOn = it)) }) {
                 Knob("Bass", settings.bassDb, KnobRange.BASS, ::formatDb, { onSettings(settings.copy(bassDb = it)) }, Modifier.weight(1f))
                 Knob("Mid", settings.midDb, KnobRange.MID, ::formatDb, { onSettings(settings.copy(midDb = it)) }, Modifier.weight(1f))
@@ -85,11 +93,71 @@ fun ToneScreen(
             Module("Drive", "how hard the amp is pushed", on = settings.driveOn, onToggle = { onSettings(settings.copy(driveOn = it)) }) {
                 Knob("Drive", settings.drive, KnobRange.DRIVE, ::formatDrive, { onSettings(settings.copy(drive = it)) })
             }
-            Module("Output guard", "stops the sound from clipping", on = null, last = true)
+            Module("Output guard", ToneCopy.OUTPUT_GUARD_CAPTION, on = null, last = true)
         }
         Transport(playing, positionSeconds, durationSeconds, dropouts, onPlayToggle)
+        if (ab != null) AbPanel(ab)
     }
 }
+
+/** A5 Step 3 A/B state for the live player (Sound spec switch + tag + sentence + level note). */
+data class AbUi(
+    val tonedSelected: Boolean,
+    val tag: ToneCopy.Tag,
+    /** Runtime note (ToneCopy.levelNote) or null; shown only when the tag is lit. */
+    val note: String?,
+    /** Load-time levelling needed more than +24 dB (or the take is silent): the "too quiet" line. */
+    val tooQuiet: Boolean,
+    val onSelect: (toned: Boolean) -> Unit,
+)
+
+@Composable
+private fun AbPanel(ab: AbUi) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
+        // Two-cell segmented control: radio group "Compare Original or Toned", cells >= 52 dp, selected cell
+        // filled housing colour + check + bold (state never relies on colour alone).
+        Row(Modifier.fillMaxWidth().border(2.dp, V5.onSurface).selectableGroup()
+            .semantics { contentDescription = ToneCopy.AB_GROUP }) {
+            AbCell(ToneCopy.AB_ORIGINAL, !ab.tonedSelected, ToneCopy.AB_CLICK_ORIGINAL, Modifier.weight(1f)) { ab.onSelect(false) }
+            AbCell(ToneCopy.AB_TONED, ab.tonedSelected, ToneCopy.AB_CLICK_TONED, Modifier.weight(1f)) { ab.onSelect(true) }
+        }
+        Spacer(Modifier.height(8.dp))
+        val lit = ab.tag == ToneCopy.Tag.MATCHED
+        val (label, sentence) = when (ab.tag) {
+            ToneCopy.Tag.MATCHED -> ToneCopy.TAG_MATCHED to ToneCopy.TAG_MATCHED_SENTENCE
+            ToneCopy.Tag.MATCHING -> ToneCopy.TAG_MATCHING to ToneCopy.TAG_MATCHING_SENTENCE
+            ToneCopy.Tag.SILENT -> ToneCopy.TAG_SILENT to ToneCopy.TAG_SILENT_SENTENCE
+        }
+        val tagMod = if (lit) Modifier.background(V5.display) else Modifier.drawDashedBorder()
+        Row(tagMod.padding(horizontal = 10.dp, vertical = 6.dp).semantics(mergeDescendants = true) {
+            contentDescription = label; liveRegion = LiveRegionMode.Polite
+        }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (lit) Led(true) else Box(Modifier.size(10.dp).border(1.5.dp, V5.unlitTag, CircleShape))
+            Text(label, style = if (lit) V5Type.caps(13.sp) else V5Type.body(14.sp, FontWeight.Bold, 1f),
+                color = if (lit) V5.onDisplay else V5.onSurfaceVariant)
+        }
+        Text(sentence, style = V5Type.body(14.sp), color = V5.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+        if (lit && ab.note != null) Text(ab.note, style = V5Type.body(14.sp), color = V5.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        if (ab.tooQuiet && ab.tag != ToneCopy.Tag.SILENT)
+            Text(ToneCopy.TOO_QUIET, style = V5Type.body(14.sp), color = V5.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+@Composable
+private fun AbCell(text: String, selected: Boolean, clickLabel: String, modifier: Modifier, onClick: () -> Unit) {
+    Row(modifier.heightIn(min = 52.dp).background(if (selected) V5.display else V5.surface)
+        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+        .semantics { onClick(label = clickLabel) { onClick(); true } },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        if (selected) { V5IconView(V5Icon.Check, 18.dp, V5.onDisplay); Spacer(Modifier.width(6.dp)) }
+        Text(text, style = V5Type.body(17.sp, if (selected) FontWeight.Bold else FontWeight.Normal, 1f),
+            color = if (selected) V5.onDisplay else V5.onSurface)
+    }
+}
+
+private fun Modifier.drawDashedBorder(): Modifier = this.then(Modifier.drawBehind {
+    drawRect(V5.unlitTag, style = Stroke(width = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))))
+})
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -107,8 +175,8 @@ private fun Header(onReset: () -> Unit, onClose: () -> Unit) {
                 V5IconView(V5Icon.Close, 24.dp, V5.onSurface)
             }
         }
-        val steps = listOf("INPUT GAIN", "LOW CUT", "EQ", "DRIVE", "OUTPUT GUARD")
-        val chainDesc = "Chain: input gain, low cut, EQ, drive, output guard"
+        val steps = ToneCopy.CHAIN_STEPS.map { it.uppercase() }
+        val chainDesc = ToneCopy.CHAIN_LABEL
         if (large) {
             FlowRow(Modifier.fillMaxWidth().padding(top = 10.dp, end = 8.dp).clearAndSetSemantics { contentDescription = chainDesc },
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,11 +208,15 @@ private fun Header(onReset: () -> Unit, onClose: () -> Unit) {
     HorizontalDivider(thickness = 2.dp, color = V5.onSurface)
 }
 
-/** One chain module. [on] null = fixed "Always on" row (lock + lit LED, no control). */
+/**
+ * One chain module. [on] null = fixed row with no control: "Always on" (lock + lit LED) unless [fixedValue]
+ * is given, which is shown as plain text (Low cut "Off": no lock, no LED).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Module(
     title: String, caption: String?, on: Boolean?, last: Boolean = false, onToggle: (Boolean) -> Unit = {},
+    fixedValue: String? = null,
     knobs: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 4.dp)) {
@@ -153,7 +225,13 @@ private fun Module(
                 Text(title, style = V5Type.body(18.sp, FontWeight.Bold, 1.2f), color = V5.onSurface, modifier = Modifier.semantics { heading() })
                 if (caption != null) Text(caption, style = V5Type.body(14.sp), color = V5.onSurfaceVariant)
             }
-            if (on == null) AlwaysOn() else OnSwitch(title, on, onToggle)
+            when {
+                on != null -> OnSwitch(title, on, onToggle)
+                fixedValue != null -> Box(Modifier.heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(fixedValue, style = V5Type.body(15.sp, FontWeight.Bold, 1f), color = V5.onSurface)
+                }
+                else -> AlwaysOn()
+            }
         }
         if (knobs != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start, content = knobs)
     }
@@ -165,11 +243,11 @@ private fun Led(on: Boolean) = Box(Modifier.size(10.dp).background(if (on) V5.le
 
 @Composable
 private fun AlwaysOn() {
-    Row(Modifier.heightIn(min = 32.dp).semantics(mergeDescendants = true) { contentDescription = "Always on" },
+    Row(Modifier.heightIn(min = 32.dp).semantics(mergeDescendants = true) { contentDescription = ToneCopy.OUTPUT_GUARD_VALUE },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         V5IconView(V5Icon.Lock, 14.dp, V5.onSurface)
         Led(true)
-        Text("Always on", style = V5Type.body(15.sp, FontWeight.Bold, 1f), color = V5.onSurface)
+        Text(ToneCopy.OUTPUT_GUARD_VALUE, style = V5Type.body(15.sp, FontWeight.Bold, 1f), color = V5.onSurface)
     }
 }
 

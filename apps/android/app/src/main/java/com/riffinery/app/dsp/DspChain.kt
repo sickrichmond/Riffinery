@@ -7,11 +7,16 @@ import kotlin.math.pow
 import kotlin.math.tanh
 
 /**
- * Offline port of the a4a-2 reference chain (`src/riffinery/dsp.py` at e4f76d7, `precision="float64"`,
- * the mode the goldens come from). Pure Kotlin, no Android imports.
+ * Offline port of the T1d reference chain (`src/riffinery/dsp.py`, dsp_version t1-1 at f7c0452,
+ * `precision="float64"`, the mode the goldens come from). Pure Kotlin, no Android imports.
  *
- * Order: input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> drive (8x
- * oversampled) -> output_guard.
+ * Order: input_gain -> high_pass -> eq_low_shelf -> eq_mid_peak -> eq_high_shelf -> [pickup] -> drive
+ * (8x oversampled) -> [cab] -> output_guard. Pickup and cab are NOT ported (A5 Step 3: they stay off);
+ * params with either on are rejected.
+ *
+ * Drive curve (T1d): k = C * expm1(B * drive) with B = [DRIVE_B], C = [DRIVE_C] (k(3) = 1.5, k(8.5) = 12),
+ * S = 10^((-3/20)(1 - tanh(k)/k)), y = S * tanh(k u) / tanh(k). The goldens are checked with the k stored
+ * as a hex double in each sidecar (`drive_k_hex`), so the test does not depend on expm1's last bit.
  *
  * Precision, mirroring the reference: the float32 input is widened to double, every stage (gain,
  * biquad coefficients and state, FIR taps, tanh, S and tanh(k)) runs in double, and the result is
@@ -24,11 +29,13 @@ import kotlin.math.tanh
  * - zero latency, output length = input length; FIR edges treat samples outside the clip as 0.
  */
 object DspChain {
-    const val DSP_VERSION = "a4a-2"
+    const val DSP_VERSION = "t1-1"
+    /** Python's module order; "pickup" and "cab" are listed because the goldens list them, but not ported. */
     val MODULE_ORDER = listOf(
-        "input_gain", "high_pass", "eq_low_shelf", "eq_mid_peak", "eq_high_shelf", "drive", "output_guard",
+        "input_gain", "high_pass", "eq_low_shelf", "eq_mid_peak", "eq_high_shelf", "pickup", "drive", "cab", "output_guard",
     )
-    const val DRIVE_K_PER_UNIT = 3.0
+    const val DRIVE_B = 0.29733257189670953
+    const val DRIVE_C = 1.0416672378623126
     const val DRIVE_OUT_LEVEL_DB = -3.0
     const val OVERSAMPLE = OversamplingTaps.FACTOR
 
@@ -43,13 +50,21 @@ object DspChain {
     /** Base-rate samples per drive block; bounds memory to ~(BLOCK*8 + 689) doubles whatever the take length. */
     private const val BLOCK = 2048
 
-    fun driveK(drive: Double): Double = DRIVE_K_PER_UNIT * drive
+    /** T1d curve: k = C * expm1(B * drive); k(0) = 0 (module off). */
+    fun driveK(drive: Double): Double = if (drive == 0.0) 0.0 else DRIVE_C * Math.expm1(DRIVE_B * drive)
 
-    /** S(drive) = 10^((-3/20)(1 - tanh(k)/k)), k = 3*drive; S(0) = 1. */
-    fun driveLevel(drive: Double): Double {
-        val k = driveK(drive)
+    /** S(drive) = 10^((-3/20)(1 - tanh(k)/k)), k = [driveK]; S(0) = 1. */
+    fun driveLevel(drive: Double): Double = driveLevelForK(driveK(drive))
+
+    /** S for a given k (the goldens pass their stored k here). */
+    fun driveLevelForK(k: Double): Double {
         if (k == 0.0) return 1.0
         return 10.0.pow((DRIVE_OUT_LEVEL_DB / 20.0) * (1.0 - tanh(k) / k))
+    }
+
+    /** Pickup and cab are not ported; the app never turns them on. */
+    internal fun requirePorted(p: ChainParams) {
+        require(!p.pickup && !p.cab) { "pickup and cab are not ported to the app (A5 Step 3); got pickup=${p.pickup} cab=${p.cab}" }
     }
 
     /** Mono convenience: [process] on one channel. */
@@ -65,13 +80,21 @@ object DspChain {
      * Throws [IllegalArgumentException] for NaN/Inf input (checked before bypass, as in dsp.py), a
      * channel count other than 1 or 2, unequal lengths, or sampleRate <= 0.
      */
-    fun process(channels: Array<FloatArray>, params: ChainParams, sampleRate: Int): Array<FloatArray> {
+    fun process(channels: Array<FloatArray>, params: ChainParams, sampleRate: Int): Array<FloatArray> =
+        process(channels, params, sampleRate, driveK(params.drive))
+
+    /** As [process] with an explicit drive k (tests pass the golden's stored `drive_k_hex`). */
+    internal fun processMonoWithK(x: FloatArray, params: ChainParams, sampleRate: Int, k: Double): FloatArray =
+        process(arrayOf(x), params, sampleRate, k)[0]
+
+    internal fun process(channels: Array<FloatArray>, params: ChainParams, sampleRate: Int, k: Double): Array<FloatArray> {
         require(channels.size == 1 || channels.size == 2) { "expected 1 or 2 channels, got ${channels.size}" }
         val n = channels[0].size
         require(channels.all { it.size == n }) { "channels must have equal length" }
         for (ch in channels) for (v in ch) require(v.isFinite()) { "input contains NaN or Inf" }
         if (params.bypass) return Array(channels.size) { channels[it].copyOf() }
         require(sampleRate > 0) { "sampleRate must be > 0, got $sampleRate" }
+        requirePorted(params)
 
         val bqs = Biquad.active(params, sampleRate)
         val gain = if (params.inputGainDb != 0.0) 10.0.pow(params.inputGainDb / 20.0) else 1.0
@@ -84,7 +107,7 @@ object DspChain {
                 for (i in 0 until n) y[i] = src[i].toDouble()
             }
             for (bq in bqs) bq.filterInPlace(y)
-            val z = if (params.drive != 0.0) softClipOversampled(y, params.drive) else y
+            val z = if (params.drive != 0.0) softClipOversampled(y, k) else y
             FloatArray(n) { z[it].toFloat() }
         }
         guardInPlace(out)
@@ -115,7 +138,7 @@ object DspChain {
      * clip are zero. Computed block by block so memory does not grow with the take length; each output
      * sample is computed from exactly the same y values in the same order as a one-shot render.
      */
-    internal fun softClipOversampled(x: DoubleArray, drive: Double): DoubleArray {
+    internal fun softClipOversampled(x: DoubleArray, k: Double): DoubleArray {
         val n = x.size
         val out = DoubleArray(n)
         if (n == 0) return out
@@ -124,9 +147,8 @@ object DspChain {
         val h = OversamplingTaps.TAPS
         val nt = h.size
         val hu = DoubleArray(nt) { h[it] * l }
-        val k = driveK(drive)
         val norm = tanh(k)
-        val level = driveLevel(drive)
+        val level = driveLevelForK(k)
         val total = n.toLong() * l
         require(total + nt < Int.MAX_VALUE) { "take too long for the drive stage" }
         val totalI = total.toInt()

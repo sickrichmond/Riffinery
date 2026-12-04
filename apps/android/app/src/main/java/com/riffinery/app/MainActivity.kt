@@ -46,6 +46,12 @@ import androidx.core.content.ContextCompat
 import com.riffinery.app.audio.WavFloat32Reader
 import com.riffinery.app.audio.waveformLevels
 import com.riffinery.app.live.LivePlayer
+import com.riffinery.app.live.TakeLevel
+import com.riffinery.app.level.Loudness
+import com.riffinery.app.ui.AbUi
+import com.riffinery.app.ui.BenchA5Screen
+import androidx.compose.material3.OutlinedButton
+import com.riffinery.app.ui.ToneCopy
 import com.riffinery.app.live.ToneSettings
 import com.riffinery.app.record.Take
 import com.riffinery.app.record.TakePlayer
@@ -94,6 +100,7 @@ private sealed interface Screen {
     data object MicDenied : Screen
     data class Review(val take: Take) : Screen
     data class Tone(val take: Take) : Screen
+    data object Bench : Screen
 }
 
 private const val PREFS = "riffinery"
@@ -129,7 +136,9 @@ private fun AppRoot(recorder: TakeRecorder, player: TakePlayer, livePlayer: Live
         Screen.Home -> Box(inset) { HomeScreen(
             AppInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             onRecord = ::goRecord,
+            onBench = if (BuildConfig.SHOW_DROPOUTS) ({ screen = Screen.Bench }) else null,
         ) }
+        Screen.Bench -> Box(inset) { BenchA5Screen(livePlayer, onBack = { screen = Screen.Home }) }
         Screen.MicDenied -> Box(inset) { MicDeniedCard(
             onOpenSettings = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
@@ -194,37 +203,60 @@ private fun ReviewRoute(take: Take, player: TakePlayer, onReRecord: () -> Unit, 
  * A4c Tone: live preview of the take through the chain. Every settings change publishes an immutable
  * ChainParams snapshot; the audio thread picks it up at the next block. Play always starts at the take's
  * start with fresh state; leaving the screen (or the app going to the background) stops playback.
+ *
+ * A5 Step 3: at load the whole take gets one BS.1770 pass ([TakeLevel.measure]) that levels it to -18 LUFS
+ * (clamped at +24 dB; above that the "too quiet" line shows, the take is never rejected). The live player
+ * runs in A/B mode with the running level match; the Original/Toned switch never restarts playback.
  */
 @Composable
 private fun ToneRoute(take: Take, live: LivePlayer, settings: ToneSettings, onSettings: (ToneSettings) -> Unit, onClose: () -> Unit) {
     var samples by remember(take) { mutableStateOf<FloatArray?>(null) }
+    var level by remember(take) { mutableStateOf<TakeLevel?>(null) }
     var stats by remember(take) { mutableStateOf<LivePlayer.Stats?>(null) }
-    LaunchedEffect(take) { samples = withContext(Dispatchers.IO) { WavFloat32Reader.read(take.wav).samples } }
+    var toned by remember(take) { mutableStateOf(live.isToned) }
+    LaunchedEffect(take) {
+        val x = withContext(Dispatchers.IO) { WavFloat32Reader.read(take.wav).samples }
+        level = withContext(Dispatchers.Default) { TakeLevel.measure(x, take.sidecar.sampleRate) }
+        samples = x
+    }
     LaunchedEffect(settings) { live.publish(settings.toParams()) }
     DisposableEffect(take) { onDispose { live.stop() } }
     val rate = take.sidecar.sampleRate
     val st = stats
+    val lv = level
     val playing = st?.playing == true
+    val abState = st?.ab
+    val tag = ToneCopy.tag(takeSilent = lv?.silent == true, locked = abState?.locked == true)
+    val split = abState?.let { Loudness.abGains(it.targetDb) }
     ToneScreen(
         settings = settings,
         playing = playing,
         positionSeconds = (st?.positionFrames ?: 0) / rate.toDouble(),
         durationSeconds = take.sidecar.durationSeconds,
         dropouts = if (BuildConfig.SHOW_DROPOUTS && st != null)
-            "Dropouts: ${st.underruns} underruns · ${st.lateBlocks} late blocks / ${st.blocks}" else null,
+            "Dropouts: ${st.underruns} underruns · ${st.lateBlocks} late blocks / ${st.blocks} · p99 ${"%.1f".format(st.p99Usage * 100)}%" +
+                (lv?.let { " · levelling ${it.loadMs} ms, ${"%+.1f".format(it.gainDb)} dB" } ?: "")
+        else null,
+        ab = AbUi(
+            tonedSelected = toned,
+            tag = tag,
+            note = if (tag == ToneCopy.Tag.MATCHED && split != null) ToneCopy.levelNote(split.first, split.second) else null,
+            tooQuiet = lv?.tooQuiet == true,
+            onSelect = { toned = it; live.setToned(it) },
+        ),
         onSettings = onSettings,
         onReset = { onSettings(ToneSettings.STARTER) },
         onClose = onClose,
         onPlayToggle = {
             val data = samples
             if (playing) live.stop()
-            else if (data != null) live.play(data, rate) { s -> stats = s }
+            else if (data != null) live.play(data, rate, inputGain = lv?.gainLinear ?: 1f) { s -> stats = s }
         },
     )
 }
 
 @Composable
-fun HomeScreen(versionLabel: String, modifier: Modifier = Modifier, onRecord: () -> Unit = {}) {
+fun HomeScreen(versionLabel: String, modifier: Modifier = Modifier, onRecord: () -> Unit = {}, onBench: (() -> Unit)? = null) {
     Column(
         modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
@@ -234,6 +266,8 @@ fun HomeScreen(versionLabel: String, modifier: Modifier = Modifier, onRecord: ()
         Text(versionLabel, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(24.dp))
         Button(onClick = onRecord) { Text("Record a take") }
+        // non-release builds only (BuildConfig.SHOW_DROPOUTS): the A5 Step 3 device bench
+        if (onBench != null) { Spacer(Modifier.height(12.dp)); OutlinedButton(onClick = onBench) { Text("A5 bench") } }
     }
 }
 

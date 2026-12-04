@@ -142,9 +142,10 @@ class LoopAndEngineTest {
     fun toneSettingsOffMeansNeutralAndKnobsAreRemembered() {
         val s = ToneSettings(gainDb = 4.5, bassDb = 2.0, midDb = -3.0, trebleDb = 6.0, drive = 7.5)
         val off = s.copy(gainOn = false, eqOn = false, driveOn = false)
-        assertEquals(ChainParams(hpfHz = 80.0), off.toParams())
+        assertEquals(ChainParams(), off.toParams()) // low cut off in the T1d starter
         assertEquals(s.toParams(), off.copy(gainOn = true, eqOn = true, driveOn = true).toParams())
-        assertEquals(ChainParams(hpfHz = 80.0, eqMidDb = 1.0, eqHighDb = -1.0, drive = 3.0), ToneSettings.STARTER.toParams())
+        assertEquals(ChainParams.STARTER_PRESET, ToneSettings.STARTER.toParams())
+        assertEquals(0.0, KnobRange.MID.default, 0.0); assertEquals(0.0, KnobRange.TREBLE.default, 0.0); assertEquals(3.0, KnobRange.DRIVE.default, 0.0)
         assertEquals(48, KnobRange.GAIN.steps); assertEquals(20, KnobRange.DRIVE.steps)
         assertEquals(3.5, KnobRange.DRIVE.snap(3.4), 0.0); assertEquals(12.0, KnobRange.MID.snap(40.0), 0.0)
         assertEquals(-12.0, KnobRange.GAIN.valueAt(-5), 0.0)

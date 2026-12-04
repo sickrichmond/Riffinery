@@ -25,6 +25,10 @@ internal object GoldenFiles {
 
     fun json(rel: String) = JSONObject(File(dir, rel).readText())
 
+    /** A file relative to tests/golden (e.g. "../golden_a5/level_match.json"). */
+    fun jsonAt(rel: String) = JSONObject(File(dir, rel).canonicalFile.readText())
+    fun repoFile(rel: String): File = File(dir.parentFile.parentFile, rel)
+
     fun samples(rel: String): Pair<Int, FloatArray> = WavFloat32Reader.read(File(dir, rel)).let { it.sampleRate to it.samples }
 
     fun sha256(rel: String): String =

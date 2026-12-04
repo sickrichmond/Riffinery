@@ -86,8 +86,9 @@ data class WavFloatData(val sampleRate: Int, val samples: FloatArray)
 
 /** Reads the mono float32 WAVs we write (chunk-walking, so extra chunks are skipped). */
 object WavFloat32Reader {
-    fun read(file: File): WavFloatData {
-        val bytes = file.readBytes()
+    fun read(file: File): WavFloatData = read(file.readBytes())
+
+    fun read(bytes: ByteArray): WavFloatData {
         val b = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
         fun tag(at: Int) = String(bytes, at, 4, Charsets.US_ASCII)
         if (bytes.size < 12 || tag(0) != "RIFF" || tag(8) != "WAVE") throw IOException("not a RIFF/WAVE file")

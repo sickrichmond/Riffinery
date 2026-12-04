@@ -77,6 +77,7 @@ class LiveChain(private val sampleRate: Int) {
         require(out.size >= input.size)
         for (v in input) require(v.isFinite()) { "input contains NaN or Inf" }
         require(!p.bypass) { "bypass is not a live setting (A5 does A/B)" }
+        DspChain.requirePorted(p)
         val prev = params
         val gainTarget = if (p.inputGainDb != 0.0) 10.0.pow(p.inputGainDb / 20.0) else 1.0
         val gainStart = if (prev == null) gainTarget else gainNow

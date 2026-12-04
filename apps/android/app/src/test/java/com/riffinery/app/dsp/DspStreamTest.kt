@@ -7,7 +7,7 @@ import java.util.Random
 
 /**
  * A4c0: [DspStream] fed in blocks (state carried across blocks) must reproduce [DspChain.processMono]
- * bit for bit once its latency is dropped: on all 48 goldens' inputs and params, for block sizes from 1
+ * bit for bit once its latency is dropped: on the 48 ported T1d goldens' inputs and params (cab_drive skipped), for block sizes from 1
  * frame to longer than the take, and on short takes shorter than the latency.
  */
 class DspStreamTest {
@@ -42,11 +42,12 @@ class DspStreamTest {
     fun allGoldenCasesStreamEqualsOffline() {
         val files = GoldenFiles.json("manifest.json").getJSONObject("files")
         val cases = files.keySet().filter { it.startsWith("cases/") && it.endsWith(".json") }.sorted()
-        assertEquals(48, cases.size)
+        assertEquals(56, cases.size)
         var compared = 0
         for (rel in cases) {
             val c = GoldenFiles.json(rel)
             val p = GoldenFiles.params(c.getJSONObject("params"))
+            if (p.pickup || p.cab) continue // not ported
             val (rate, x) = GoldenFiles.samples(c.getString("input"))
             val offline = DspChain.processMono(x, p, rate)
             for (block in intArrayOf(1, 97, 256, 1024, 100_000)) {
@@ -54,7 +55,8 @@ class DspStreamTest {
                 compared++
             }
         }
-        println("A4c0 stream==offline bit-identical: $compared renders (48 cases x 5 block sizes)")
+        assertEquals(48 * 5, compared)
+        println("A4c0 stream==offline bit-identical: $compared renders (48 ported cases x 5 block sizes)")
     }
 
     @Test

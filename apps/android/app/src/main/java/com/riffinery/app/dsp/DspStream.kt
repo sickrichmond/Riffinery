@@ -22,6 +22,7 @@ import kotlin.math.tanh
  * finite (checked per block).
  */
 class DspStream(private val params: ChainParams, sampleRate: Int) {
+    init { DspChain.requirePorted(params) }
     private val bypass = params.bypass
     private val gain = if (params.inputGainDb != 0.0) 10.0.pow(params.inputGainDb / 20.0) else 1.0
     private val useGain = params.inputGainDb != 0.0

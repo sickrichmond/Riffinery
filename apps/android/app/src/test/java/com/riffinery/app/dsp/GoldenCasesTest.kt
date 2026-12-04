@@ -9,8 +9,10 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * A4b acceptance A and B: every case in tests/golden/manifest.json (48 = 8 signals x 6 param sets),
- * read in place from the repo root. Bypass cases must be bit-identical; all others same length,
+ * T1d goldens (A5 Step 3): tests/golden/manifest.json holds 56 cases (8 signals x 7 param sets). The 8
+ * `cab_drive` cases (pickup + cab on) are skipped because pickup and cab are not ported; the other 48 run,
+ * read in place from the repo root. Drive uses the sidecar's stored k (`drive_k_hex`, an exact double),
+ * never the rounded `drive_k` and never the port's own expm1, so no exp() bit equality is assumed. Bypass cases must be bit-identical; all others same length,
  * sample-aligned (index by index, no shift search), max abs error <= 1e-5.
  *
  * Writes a per-case CSV to `riffinery.a4bCsv` / RIFFINERY_A4B_CSV if set, else
@@ -34,9 +36,12 @@ class GoldenCasesTest {
         // Goldens untouched: every listed file hashes to its manifest sha256.
         for (rel in files.keySet()) assertEquals("sha256 $rel", files.getString(rel), GoldenFiles.sha256(rel))
         val cases = files.keySet().filter { it.startsWith("cases/") && it.endsWith(".json") }.sorted()
-        assertEquals("golden case count", 48, cases.size)
+        assertEquals("golden case count", 56, cases.size)
+        val (skipped, ported) = cases.partition { GoldenFiles.json(it).getString("param_set") == "cab_drive" }
+        assertEquals("cab_drive cases skipped (pickup/cab not ported)", 8, skipped.size)
+        println("T1d goldens: ${ported.size} run, ${skipped.size} skipped (cab_drive: pickup/cab not ported)")
 
-        val rows = cases.map { runCase(it) }
+        val rows = ported.map { runCase(it) }
         writeCsv(rows)
         val worst = rows.groupBy { it.paramSet }.mapValues { (_, r) -> r.maxBy { it.maxAbsErr } }
         worst.toSortedMap().forEach { (ps, r) -> println("A4b worst per param set: $ps ${r.case} maxAbsErr=${r.maxAbsErr}") }
@@ -74,11 +79,13 @@ class GoldenCasesTest {
             }
         }
         assertTrue("$rel biquad coefficient diff $coeffDiff", coeffDiff <= 1e-12)
-        val sDiff = abs(DspChain.driveLevel(params.drive) - c.getDouble("drive_output_level_S"))
+        val k = java.lang.Double.parseDouble(c.getString("drive_k_hex"))
+        assertTrue("$rel stored k vs port expm1 within 2 ulp", params.drive == 0.0 && k == 0.0 ||
+            abs(DspChain.driveK(params.drive) - k) <= 2 * Math.ulp(k))
+        val sDiff = abs(DspChain.driveLevelForK(k) - c.getDouble("drive_output_level_S"))
         assertTrue("$rel S diff $sDiff", sDiff <= 1e-15)
-        assertEquals(c.getDouble("drive_k"), DspChain.driveK(params.drive), 0.0)
 
-        val out = DspChain.processMono(input, params, rate)
+        val out = DspChain.processMonoWithK(input, params, rate, k)
         assertArrayEquals("$rel input must not be modified", inputCopy, input, 0f)
 
         val match = c.getString("match")

@@ -27,9 +27,9 @@ object BenchKit {
     val EXTREMES = ChainParams(inputGainDb = 12.0, hpfHz = 200.0, eqLowDb = 12.0, eqMidDb = -12.0, eqHighDb = 12.0, drive = 10.0)
     val SETS = linkedMapOf("moderate" to MODERATE, "extremes" to EXTREMES)
 
-    /** Reference checksums computed on the JVM (asserted by BenchKitTest in testDebugUnitTest). */
+    /** Reference checksums computed on the JVM (asserted by BenchKitTest in testDebugUnitTest). Output sums: T1d curve (t1-1, A5 Step 3). */
     const val EXPECTED_INPUT_SHA = "fdd6a3413d7923fc"
-    val EXPECTED_OUTPUT_SHA = mapOf("moderate" to "9cd7186b19bf399d", "extremes" to "cf49f88a9f00239d")
+    val EXPECTED_OUTPUT_SHA = mapOf("moderate" to "4c19ef767690af7e", "extremes" to "8d3a29fad64230e3")
 
     val totalRuns: Int get() = SETS.size * (1 + BLOCKS.size) * (WARMUPS + RUNS)
 

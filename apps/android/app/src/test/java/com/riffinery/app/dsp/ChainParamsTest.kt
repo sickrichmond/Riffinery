@@ -24,7 +24,9 @@ class ChainParamsTest {
     )
 
     private fun accepted(input: Map<String, Any?>, expected: Map<String, Any>) {
-        assertEquals(expected, ChainParams.fromMap(input).toMap())
+        // T1d (t1-1) params.to_dict adds pickup and cab (default False); the a4a-2 table predates them.
+        val t1d = linkedMapOf<String, Any>("pickup" to false, "cab" to false).apply { putAll(expected) }
+        assertEquals(t1d, ChainParams.fromMap(input).toMap())
     }
 
     private fun rejected(input: Map<String, Any?>, pythonError: String) {

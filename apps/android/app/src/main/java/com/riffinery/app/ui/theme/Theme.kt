@@ -31,6 +31,7 @@ object V5 {
     val waveDim = Color(0xFF474D5A)
     val led = Color(0xFFFF5A6A)
     val ledOff = Color(0xFF393F4D)
+    val unlitTag = Color(0xFF4C5463)      // Sound spec: dashed border + hollow LED of the unlit level tag (6.22:1)
     val meterSafe = Color(0xFF7BE495)
     val meterHot = Color(0xFFFF5A6A)
     val meterTrack = Color(0xFF292F3D)
