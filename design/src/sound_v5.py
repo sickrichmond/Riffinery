@@ -1,7 +1,7 @@
 """A5 Step 2: the Sound frame (A/B switch, level-match tag, chain summary, Export WAV and its states).
 Imported by build_mockups_v5.py (which owns B = build_mockups_v4 and the A2b take). Design only: nothing here is code for the app.
 All numbers come from real data: take 42.18 s, 48 kHz mono, 2,024,640 frames (take-v5-strum.json); export = native rate, 24-bit PCM WAV (STATUS 2026-11-19 16:40);
-match gains from tests/golden_a5/level_match.json (starter −9.718161 dB on Toned, tone setting −3.094516 dB on Original).
+match gains from tests/golden_a5/level_match.json (starter −2.496649 dB on Toned, tone setting −3.094516 dB on Original).
 File name: take-<n>_amp-sim-preview_d<drive>_<HHMM>.wav (PM, 2026-12-02 01:45). 0941 matches the 9:41 status bar."""
 FRAMES, RATE, CH, BYTES = 2024640, 48000, 1, 3
 SIZE_B = FRAMES * CH * BYTES + 44                      # 24-bit mono PCM + 44-byte header
@@ -13,7 +13,7 @@ WHERE = "Music/Riffinery"
 # A/B split gains from the golden table. The split never boosts: one side is 0, the other is negative (or both 0).
 SETTINGS = {
     "starter": {"vals": {"Gain": 0, "Bass": 0, "Mid": 0, "Treble": 0, "Drive": 3},
-                "dry_gain": 0.0, "toned_gain": -9.718161},
+                "dry_gain": 0.0, "toned_gain": -2.496649},
     "tone":    {"vals": {"Gain": -3, "Bass": 4, "Mid": -3, "Treble": 5, "Drive": 0},
                 "dry_gain": -3.094516, "toned_gain": 0.0},
 }
@@ -32,10 +32,10 @@ def note_copy(dry_g, toned_g):
     return f"To match them, Original is turned down about {nd} dB."
 FILE = file_name(SETTINGS["starter"]["vals"]["Drive"])  # export frames are the starter setting
 assert FILE == "take-3_amp-sim-preview_d3_0941.wav"
-assert note_copy(0.0, -9.718161) == "To match them, Toned is turned down about 10 dB, so this is quieter than the Tone screen."
+assert note_copy(0.0, -2.496649) == "To match them, Toned is turned down about 2 dB, so this is quieter than the Tone screen."
 assert note_copy(-3.094516, 0.0) == "To match them, Original is turned down about 3 dB."
 assert note_copy(0.0, 0.0) is None
-assert round_db(-11.804428) == 12 and round_db(-10.607683) == 11 and round_db(-13.14118) == 13
+assert round_db(-11.26478) == 11 and round_db(-4.917315) == 5 and round_db(-12.990828) == 13
 assert round_db(-9.884633) == 10 and round_db(0.4) == 0 and round_db(0.5) == 1
 COPY = dict(
     tag_on="Level-matched", tag_off="Matching level…", tag_silent="Level can't be measured",
@@ -105,7 +105,7 @@ def build(B, TS, ic):
             assert "Original is turned down about 3 dB" in h and "quieter than the Tone screen" not in h
             assert "d0_0941" in h and "not turned down like Toned here" not in h
         if state == "matched" and setting == "starter":
-            assert "Toned is turned down about 10 dB" in h and "d3_0941" in h
+            assert "Toned is turned down about 2 dB" in h and "d3_0941" in h
         return h
     def export(state):
         m_run = f'''<div class="disp xd"><div class="xr"><span class="xs">{B.seg7(mss(RENDERED / RATE))}</span><span class="xo">of {mss(D)} rendered</span><span class="xp2">{PCT}%</span></div>

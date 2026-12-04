@@ -7,7 +7,7 @@ Brief: `tasks/TASK_A5.md` (0d2e332 review and two fixes; cf58211 file-name and g
 
 | State | 1× | 200 % font |
 |---|---|---|
-| **Sound, Toned playing, tag lit** (starter; Toned turned down about 10 dB) | `mockups-v5-sound.png` | `mockups-v5-sound-fs200.png` (top), `-fs200-scrolled-chain.png` (middle), `-fs200-scrolled.png` (end) |
+| **Sound, Toned playing, tag lit** (starter; Toned turned down about 2 dB) | `mockups-v5-sound.png` | `mockups-v5-sound-fs200.png` (top), `-fs200-scrolled-chain.png` (middle), `-fs200-scrolled.png` (end) |
 | **Sound, tag unlit: "Matching level…"** (after a tone change) | `mockups-v5-sound-matching.png` | `-matching-fs200.png`, `-matching-fs200-scrolled-chain.png`, `-matching-fs200-scrolled.png` |
 | **Sound, Original playing, tag lit** (starter) | `mockups-v5-sound-original.png` | `-original-fs200.png`, `-original-fs200-scrolled-chain.png`, `-original-fs200-scrolled.png` |
 | **Sound, Original turned down about 3 dB** (`tone` golden, tag lit, Toned playing) | `mockups-v5-sound-original-down.png` | `-original-down-fs200.png`, `-original-down-fs200-scrolled-chain.png`, `-original-down-fs200-scrolled.png` |
@@ -56,13 +56,15 @@ The note is driven by the real A/B split gains from the match (`ab_dry_gain_db` 
 
 **The three variants, with the goldens**
 
+These rows are examples, not stored copy: the app computes *n* at runtime from the template above (and the live golden), so the number follows the measurement.
+
 | Variant | When | Copy | Drawn? |
 |---|---|---|---|
-| Toned turned down | starter: Toned −9.718161 dB → *n* = 10 | "To match them, Toned is turned down about 10 dB, so this is quieter than the Tone screen." | yes, main Sound frame |
+| Toned turned down | starter: Toned −2.496649 dB → *n* = 2 | "To match them, Toned is turned down about 2 dB, so this is quieter than the Tone screen." | yes, main Sound frame |
 | Original turned down | `tone` golden: Original −3.094516 dB → *n* = 3 | "To match them, Original is turned down about 3 dB." | yes, `sound-original-down` |
 | No note | bypass: 0 dB on both → *n* = 0 | (line omitted) | specified, not drawn as its own frame |
 
-Other goldens, same Toned-down template: drive_moderate −10.607683 → about 11 dB; drive_max −11.804428 → about 12 dB; extremes −13.14118 → about 13 dB; hot_clean −9.884633 → about 10 dB.
+Other goldens, same Toned-down template: drive_moderate −4.917315 → about 5 dB; drive_max −11.26478 → about 11 dB; extremes −12.990828 → about 13 dB; hot_clean −9.884633 → about 10 dB.
 
 The note exists because matching often sits A/B playback quieter than the Tone screen. The user will hear a drop when they come from Tone; the note says why, and uses the real number.
 
