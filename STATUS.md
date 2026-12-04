@@ -263,3 +263,7 @@ Riccardo approves at a go/no-go after each task. Design Lead's screen flow feeds
 - k(3)=1.5, k(8.5)=12, k(10)=19.33. Median-note distortion: 0.7 % at drive 2, 5 % at 4, 11 % at 5, 19 % at 6, 30 % at 7, 42 % at 8, 54 % at 9, 65 % at 10. Old drive 4 = 48 %.
 - Open: drives 6-9 sit up to about 2 dB under dry after lock (known running-match limitation).
 - STOP: FLACs sent to Riccardo. Waiting for his listen and approval before Steps 3-4.
+
+## 2026-12-04 10:30 — T1 APPROVED by Riccardo (f7c0452)
+- Riccardo: "Ok, now it is good!" T1 is closed. Pickup and cab stay off by default.
+- Next: A5 Steps 3-4 (Android A/B on t1d goldens, Kotlin port with stored hex k, export). Waiting for his go-ahead.
