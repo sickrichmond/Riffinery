@@ -33,9 +33,9 @@ import com.riffinery.app.audio.WavFloat32Reader
 import com.riffinery.app.dsp.ChainParams
 import com.riffinery.app.dsp.DspChain
 import com.riffinery.app.live.AbBench
+import com.riffinery.app.live.LiveRun
 import com.riffinery.app.live.LivePlayer
 import com.riffinery.app.live.TakeLevel
-import com.riffinery.app.live.ToneSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,7 +109,7 @@ fun BenchA5Screen(live: LivePlayer, onBack: () -> Unit) {
                     }
                     val c = AbBench.clickCheck(x, rate, lv.gainLinear)
                     withContext(Dispatchers.Main) {
-                        say("CLICK: ${c.toggles} toggles, worst step ratio ${"%.3f".format(c.worstRatio)} (step ${"%.5f".format(c.worstStep)} at frame ${c.worstAtFrame}); locked blocks ${c.lockedBlocks}; hard-switch control ratio ${"%.3f".format(c.hardSwitchRatio)}")
+                        say("CLICK: ${c.toggles} toggles, worst step ratio ${"%.3f".format(c.worstRatio)} after applied gains (step ${"%.5f".format(c.worstStep)} at frame ${c.worstAtFrame}); hard-switch control ${"%.3f".format(c.hardSwitchRatio)}; earlier ungained metric ${"%.3f".format(c.worstRatioUngained)} / hard-switch ${"%.3f".format(c.hardSwitchRatioUngained)}; locked blocks ${c.lockedBlocks}. The crossfade passes with almost no margin once gains are applied.")
                         busy = false
                     }
                 }
@@ -122,28 +122,31 @@ fun BenchA5Screen(live: LivePlayer, onBack: () -> Unit) {
             busy = true
             scope.launch {
                 val lv = withContext(Dispatchers.Default) { TakeLevel.measure(x, rate) }
-                say("LIVE: 120 s, A/B every 2 s, a knob every 3 s (keep the screen on)…")
+                say("LIVE: ${LiveRun.DURATION_S} s, A/B every ${LiveRun.AB_EVERY_S} s, a knob every ${LiveRun.KNOB_EVERY_S} s, cycling ${LiveRun.SETTINGS.size} settings (keep the screen on, hands off)…")
                 var last: LivePlayer.Stats? = null
-                val knobs = listOf(ToneSettings.STARTER, ToneSettings(drive = 7.0), ToneSettings(bassDb = 4.0, drive = 5.0),
-                    ToneSettings(midDb = -3.0, trebleDb = 5.0, drive = 3.0), ToneSettings(gainDb = 6.0, drive = 8.5), ToneSettings(eqOn = false, drive = 2.0))
                 live.publish(ChainParams.STARTER_PRESET); live.setToned(true)
                 live.play(x, rate, inputGain = lv.gainLinear) { s -> last = s }
                 val t0 = System.nanoTime()
                 var tick = 0
+                var abToggles = 0; var knobEvents = 0
                 var locks = 0; var prevLocked = false
-                while (System.nanoTime() - t0 < 120_000_000_000L) {
+                var toned = true
+                while (System.nanoTime() - t0 < LiveRun.DURATION_S * 1_000_000_000L) {
                     delay(1000); tick++
-                    if (tick % 2 == 0) live.setToned(!live.isToned)
-                    if (tick % 3 == 0) live.publish(knobs[(tick / 3) % knobs.size].toParams())
+                    val ev = LiveRun.tick(tick, toned)
+                    if (ev.toned != null) { toned = ev.toned; live.setToned(toned); abToggles++ }
+                    if (ev.knob != null) { live.publish(ev.knob.toParams()); knobEvents++ }
                     val l = last?.ab?.locked == true
                     if (l && !prevLocked) locks++
                     prevLocked = l
                 }
                 live.stop(); delay(300)
                 val s = last
-                say(if (s == null) "LIVE: no stats" else
+                val expect = LiveRun.countsThrough()
+                say(if (s == null) "LIVE: no stats (ticks $tick, A/B toggles $abToggles, knob events $knobEvents)" else
                     "LIVE: blocks ${s.blocks}, underruns ${s.underruns}, late blocks ${s.lateBlocks}, p99 usage ${"%.1f".format(s.p99Usage * 100)}% of a ${LivePlayer.BLOCK_FRAMES}-frame block, " +
-                        "max ${"%.2f".format(s.maxProcessMs)} ms, buffer ${s.bufferFrames} frames, lock events $locks")
+                        "max ${"%.2f".format(s.maxProcessMs)} ms, buffer ${s.bufferFrames} frames, lock events $locks, " +
+                        "A/B toggles $abToggles, knob events $knobEvents over $tick s (a full on-time run is ${expect.abToggles} A/B and ${expect.knobEvents} knobs in ${LiveRun.DURATION_S} s)")
                 busy = false
             }
         }) { Text("3. Live 2-minute A/B + knobs run") }

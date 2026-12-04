@@ -144,8 +144,10 @@ class AbEngineTest {
             val r = AbBench.clickCheck(x, rate, 1f, ChainParams.STARTER_PRESET.copy(drive = 7.0), seconds = 12.0, toggleEveryS = 0.75)
             println("click $name: $r")
             assertTrue(r.toggles >= 14)
-            assertTrue("worst step ratio ${r.worstRatio}", r.worstRatio <= 1.05)
+            println("click $name ungained (old): ${r.worstRatioUngained} / hard ${r.hardSwitchRatioUngained}")
+            assertTrue("gained worst step ratio ${r.worstRatio}", r.worstRatio <= 1.05)
             assertTrue("negative control: an instant switch would step ${r.hardSwitchRatio}x", r.hardSwitchRatio > 2 * r.worstRatio)
+            assertTrue("ungained metric is the flatter one (${r.worstRatioUngained} vs gained ${r.worstRatio})", r.worstRatioUngained <= r.worstRatio + 1e-12)
         }
     }
 
